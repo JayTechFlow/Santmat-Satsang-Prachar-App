@@ -5,10 +5,14 @@
   "targets": {
     "santmat-satsang-prachar": {
       "hosting": {
-        "site": [
+        "admin": [
           "santmat-satsang-prachar"
+        ],
+        "public": [
+          "santmat-satsang-prachar-public"
         ]
       }
     }
-  }
+  },
+  "etags": {}
 }

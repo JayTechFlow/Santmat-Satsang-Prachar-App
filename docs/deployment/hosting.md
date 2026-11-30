@@ -1,91 +1,40 @@
-# Unified Firebase Hosting Deployment Guide
+# Firebase Hosting: public-site isolation
 
-## Overview
+## Production site mapping
 
-Santmat Satsang Prachar utilizes a **Unified Hosting** architecture where both the Public Website (`apps/website`) and the Web Admin Dashboard (`apps/web`) are served by a single Firebase Hosting site under the canonical domain:
+| Target | Hosting site ID | Content | Domains |
+| --- | --- | --- | --- |
+| `admin` | `santmat-satsang-prachar` | Existing Admin deployment, unchanged | `santmat-satsang-prachar.web.app`, `santmat-satsang-prachar.firebaseapp.com` |
+| `public` | `santmat-satsang-prachar-public` | `apps/website/dist` | `santmat-satsang-prachar-public.web.app`; custom domain migration pending |
 
-- **Public Business Website**: `https://santmatsatsangparchar.in` (mapped to root `/`)
-- **Admin CMS Dashboard**: `https://santmatsatsangparchar.in/admin` (mapped to `/admin/*`)
-- **Default Firebase Domains**: `santmat-satsang-prachar.web.app` and `santmat-satsang-prachar.firebaseapp.com` automatically redirect root traffic to `/admin/` to preserve operational access.
+The Admin target keeps its existing build command, output directory, rewrites, headers, and cache policy. A public release must use only `hosting:public`; it must never deploy the Admin target.
 
-## Build Pipeline
+The public website has an independent Vite build output and its own SPA rewrite, headers, asset caching, legacy legal-page redirects, and website-owned not-found screen. It contains no hostname redirect to the Admin site.
 
-The unified build is orchestrated by `scripts/build-hosting.mjs`:
+## Public release
 
-```bash
-npm run build:hosting
+```powershell
+# Validate the public app
+npm --prefix apps/website run lint
+npm --prefix apps/website run test
+npm --prefix apps/website run build
+
+# Deploy public content only
+firebase deploy --only hosting:public --project santmat-satsang-prachar
 ```
 
-### Build Guarantees
-1. `apps/website` builds into `dist/` with base `/`.
-2. `apps/web` builds into `dist/admin/` with base `/admin/`.
-3. Asset paths are isolated:
-   - Website assets: `/assets/*`
-   - Admin assets: `/admin/assets/*`
-4. The build verifies that both `dist/index.html` and `dist/admin/index.html` exist and contain the correct asset paths.
+Do not run `firebase deploy --only hosting:admin` as part of a public release.
 
-## Pre-Deployment Verification
+## Custom-domain migration: Firebase Console
 
-Before executing any deployment, run the full verification suite:
+Firebase Hosting permits a custom domain to be connected to only one Hosting site. The custom domain is currently attached to the Admin/default site, so move it only after the public default URL has been verified.
 
-```bash
-# 1. Typecheck & Lint
-npm run lint
+1. Open [Firebase Hosting Sites](https://console.firebase.google.com/project/santmat-satsang-prachar/hosting/sites).
+2. Select `santmat-satsang-prachar` and record the status of `santmatsatsangparchar.in`. Do **not** modify either Firebase default domain.
+3. Remove **only** `santmatsatsangparchar.in` from that site.
+4. Select `santmat-satsang-prachar-public` and choose **Add custom domain**.
+5. Enter `santmatsatsangparchar.in`. Follow the wizard's verification steps exactly. Preserve all unrelated DNS records (especially MX, SPF, DKIM, and unrelated TXT records).
+6. If offered, use the migration/advanced setup path so Firebase can verify ownership and provision SSL before traffic is switched. The existing A record is `199.36.158.100`; change DNS only if the Firebase wizard explicitly requires it.
+7. Wait until the public site's domain status is **Connected**, then verify `/`, `/privacy-policy`, `/terms`, and an unknown route over HTTPS.
 
-# 2. Run unit & integration test suites
-npm run test
-
-# 3. Assemble unified hosting distribution
-npm run build:hosting
-```
-
-All commands must exit with code `0`.
-
-## Deployment Procedure
-
-Deploy the compiled distribution to Firebase Hosting:
-
-```bash
-# Deploy to the production Firebase project
-firebase deploy --only hosting --project santmat-satsang-prachar
-```
-
-> **Note**: Do not include `--force` or deploy without running the pre-deployment test suite.
-
-## Post-Deployment Smoke Verification
-
-Immediately following deployment, verify HTTP 200 status and correct asset delivery:
-
-```bash
-# Verify public landing page
-curl -s -o /dev/null -w "%{http_code}\n" https://santmatsatsangparchar.in/
-
-# Verify admin login entry point
-curl -s -o /dev/null -w "%{http_code}\n" https://santmatsatsangparchar.in/admin/login
-
-# Verify Firebase default domain redirect
-curl -s -I https://santmat-satsang-prachar.web.app/ | grep -i "location"
-```
-
-### Manual Acceptance Checklist
-- [ ] Public site loads hero banner, business details, and links.
-- [ ] Admin login renders properly at `/admin/login`.
-- [ ] Google authentication succeeds for authorized administrators.
-- [ ] Category labels display canonical `शाही भजनावली`.
-- [ ] Audio, Banners, and Devotees manager screens load without console errors.
-
-## Rollback Procedure
-
-If a critical regression is detected post-deployment:
-
-### Method 1: Instant Firebase Hosting Rollback (Recommended)
-1. Open the [Firebase Console](https://console.firebase.google.com/project/santmat-satsang-prachar/hosting/sites).
-2. Navigate to **Hosting** > **Release History**.
-3. Locate the previous known-healthy deployment version.
-4. Click the three dots (`...`) and select **Rollback**. The change takes effect globally within seconds.
-
-### Method 2: Git Rollback Re-deploy
-1. Identify the previous release commit or git tag.
-2. Check out the clean release commit.
-3. Re-run `npm run build:hosting`.
-4. Re-deploy with `firebase deploy --only hosting`.
+Firebase's custom-domain documentation confirms that a custom domain can attach to one Hosting site at a time and documents the Console setup/SSL workflow. The multi-site documentation confirms that sites in one project can share Firebase backend resources while serving separate content.

@@ -5,7 +5,7 @@
  * CANONICAL PUBLIC ORIGIN: https://santmatsatsangparchar.in
  *
  * This application owns ONLY the public website pages.
- * The Admin Dashboard lives in apps/web and is served under /admin/**.
+ * The Admin Dashboard is an independent application on a separate Hosting site.
  *
  * Public Routes:
  * - /               -> Home (Sole Proprietorship Business Presentation)
@@ -20,8 +20,7 @@
  * Unknown public paths fall back cleanly to the homepage (SPA).
  * The public website contains ZERO admin links or login CTAs.
  */
-import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { PublicLayout } from '../features/public/layout/PublicLayout';
 import { HomePage } from '../features/public/pages/HomePage';
@@ -32,16 +31,9 @@ import { ContactPage } from '../features/public/pages/ContactPage';
 import { PrivacyPolicyPage } from '../features/public/pages/PrivacyPolicyPage';
 import { TermsPage } from '../features/public/pages/TermsPage';
 import { AccountDeletionPage } from '../features/public/pages/AccountDeletionPage';
-import { getFirebaseRootAdminRedirect } from '../config/siteConfig';
+import { NotFoundPage } from '../features/public/pages/NotFoundPage';
 
 export default function App() {
-  useEffect(() => {
-    const redirectTarget = getFirebaseRootAdminRedirect();
-    if (redirectTarget) {
-      window.location.replace(redirectTarget);
-    }
-  }, []);
-
   return (
     <ErrorBoundary>
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -55,8 +47,7 @@ export default function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/delete-account" element={<AccountDeletionPage />} />
-            {/* Unknown public paths fall back to the homepage */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </Router>

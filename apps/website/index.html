@@ -9,26 +9,6 @@
     <!-- Canonical URL (Single Source of Truth) -->
     <link rel="canonical" href="https://santmatsatsangparchar.in/" />
 
-    <!-- Host-specific root routing: Firebase default domains redirect root to /admin/ -->
-    <script>
-      (function () {
-        try {
-          var host = (window.location.hostname || '').toLowerCase();
-          var path = window.location.pathname || '';
-          var isFirebaseDomain =
-            host === 'santmat-satsang-prachar.web.app' ||
-            host === 'santmat-satsang-prachar.firebaseapp.com';
-          var isRoot = path === '/' || path === '' || path === '/index.html';
-          if (isFirebaseDomain && isRoot) {
-            var target = '/admin/' + (window.location.search || '') + (window.location.hash || '');
-            window.location.replace(target);
-          }
-        } catch (e) {
-          /* fail gracefully if window.location access is restricted */
-        }
-      })();
-    </script>
-
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://santmatsatsangparchar.in/" />

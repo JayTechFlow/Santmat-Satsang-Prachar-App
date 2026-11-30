@@ -22,4 +22,4 @@ npm run build   # production bundle (base: /)
 - React 19 + TypeScript + Vite + Tailwind v4.
 - Static content and public information pages (Home, About, Services, Mobile App, Contact, Privacy Policy, Terms, Account Deletion).
 - Central configuration source: `shared/siteConfig.ts` (business registration, GSTIN, Udyam, contact data).
-- The public website bundle is assembled into `dist/` by `npm run build:hosting` (repo root) together with the admin dashboard (`apps/web` into `dist/admin/`).
+- The public website bundle is built directly to `dist/` and deployed by the separate `public` Hosting target.
