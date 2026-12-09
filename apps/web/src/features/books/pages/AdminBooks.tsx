@@ -535,7 +535,7 @@ export const AdminBooks: React.FC = () => {
         badgeText="LITERATURE & PDFS"
         badgeVariant="success"
         breadcrumbs={[
-          { label: 'डैशबोर्ड', href: '/admin' },
+          { label: 'डैशबोर्ड', href: '/' },
           { label: 'पुस्तकालय' },
         ]}
         actions={

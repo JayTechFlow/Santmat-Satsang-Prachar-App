@@ -107,7 +107,7 @@ export const ProfilePopover: React.FC<ProfilePopoverProps> = ({ isOpen, onClose,
 
   const handleProfile = () => {
     onClose();
-    navigate('/admin/settings');
+    navigate('/settings');
   };
 
   if (!isOpen) return null;

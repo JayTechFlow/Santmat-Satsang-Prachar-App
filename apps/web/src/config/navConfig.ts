@@ -49,7 +49,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'dashboard',
         label: 'डैशबोर्ड',
-        path: '/admin/dashboard',
+        path: '/dashboard',
         icon: LayoutDashboard,
       },
     ],
@@ -61,7 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'bhajans',
         label: 'भजन प्रबंधन',
-        path: '/admin/bhajan-list',
+        path: '/bhajan-list',
         icon: Music,
         permission: 'audio.manage',
         featureFlag: 'feature.audio',
@@ -69,7 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             id: 'add-bhajan',
             label: 'नया भजन जोड़ें',
-            path: '/admin/add-bhajan',
+            path: '/add-bhajan',
             icon: PlusCircle,
             permission: 'audio.upload',
             featureFlag: 'feature.audio',
@@ -77,7 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
           {
             id: 'bhajan-list',
             label: 'भजन सूची',
-            path: '/admin/bhajan-list',
+            path: '/bhajan-list',
             icon: List,
             permission: 'audio.manage',
             featureFlag: 'feature.audio',
@@ -87,14 +87,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'stuti',
         label: 'स्तुति-विनती',
-        path: '/admin/stuti-vinati',
+        path: '/stuti-vinati',
         icon: BookOpen,
         permission: 'stuti.manage',
       },
       {
         id: 'books',
         label: 'पुस्तकें',
-        path: '/admin/books',
+        path: '/books',
         icon: BookMarked,
         permission: 'books.manage',
         featureFlag: 'feature.books',
@@ -102,14 +102,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'categories',
         label: 'श्रेणियाँ',
-        path: '/admin/categories',
+        path: '/categories',
         icon: FolderTree,
         permission: 'categories.manage',
       },
       {
         id: 'banners',
         label: 'बैनर प्रबंधन',
-        path: '/admin/banners',
+        path: '/banners',
         icon: Image,
         permission: 'banners.manage',
         featureFlag: 'feature.banners',
@@ -123,7 +123,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'playlists',
         label: 'प्लेलिस्ट्स',
-        path: '/admin/playlists',
+        path: '/playlists',
         icon: ListMusic,
         permission: 'playlists.manage',
         featureFlag: 'feature.playlists',
@@ -131,7 +131,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'notifications',
         label: 'सूचनाएँ',
-        path: '/admin/notifications',
+        path: '/notifications',
         icon: Bell,
         permission: 'notifications.manage',
         featureFlag: 'feature.notifications',
@@ -139,7 +139,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'media',
         label: 'मीडिया नियंत्रण केंद्र',
-        path: '/admin/media',
+        path: '/media',
         icon: HardDrive,
         permission: 'media.manage',
         featureFlag: 'feature.media',
@@ -153,14 +153,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'users',
         label: 'उपयोगकर्ता प्रबंधन',
-        path: '/admin/users',
+        path: '/users',
         icon: Users,
         permission: 'users.view',
       },
       {
         id: 'reports',
         label: 'रिपोर्ट और एनालिटिक्स',
-        path: '/admin/reports',
+        path: '/reports',
         icon: BarChart3,
         permission: 'reports.view',
         featureFlag: 'feature.analytics',
@@ -168,14 +168,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'settings',
         label: 'ऐप सेटिंग्स',
-        path: '/admin/settings',
+        path: '/settings',
         icon: Settings,
         permission: 'settings.manage',
       },
       {
         id: 'support',
         label: 'समर्थन',
-        path: '/admin/support',
+        path: '/support',
         icon: MessageSquare,
         permission: 'support.view',
       },
@@ -188,7 +188,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'search',
         label: 'वैश्विक खोज',
-        path: '/admin/search',
+        path: '/search',
         icon: Search,
         permission: 'search.execute',
       },
@@ -199,22 +199,22 @@ export const NAV_GROUPS: NavGroup[] = [
 // ── Route → Title Lookup ───────────────────────────────────────────────────
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/admin': 'डैशबोर्ड एवं सांख्यिकी',
-  '/admin/dashboard': 'डैशबोर्ड एवं सांख्यिकी',
-  '/admin/users': 'सत्संगी भक्त समुदाय',
-  '/admin/playlists': 'भजन प्लेलिस्ट्स',
-  '/admin/notifications': 'सूचनाएँ',
-  '/admin/banners': 'बैनर प्रबंधन',
-  '/admin/categories': 'श्रेणियाँ',
-  '/admin/reports': 'रिपोर्ट',
-  '/admin/settings': 'सेटिंग्स',
-  '/admin/support': 'समर्थन',
-  '/admin/books': 'पुस्तकें',
-  '/admin/search': 'खोज',
-  '/admin/stuti-vinati': 'स्तुति-बिनती',
-  '/admin/add-bhajan': 'भजन प्रबंधन',
-  '/admin/bhajan-list': 'भजन प्रबंधन',
-  '/admin/media': 'मीडिया नियंत्रण केंद्र',
+  '/': 'डैशबोर्ड एवं सांख्यिकी',
+  '/dashboard': 'डैशबोर्ड एवं सांख्यिकी',
+  '/users': 'सत्संगी भक्त समुदाय',
+  '/playlists': 'भजन प्लेलिस्ट्स',
+  '/notifications': 'सूचनाएँ',
+  '/banners': 'बैनर प्रबंधन',
+  '/categories': 'श्रेणियाँ',
+  '/reports': 'रिपोर्ट',
+  '/settings': 'सेटिंग्स',
+  '/support': 'समर्थन',
+  '/books': 'पुस्तकें',
+  '/search': 'खोज',
+  '/stuti-vinati': 'स्तुति-बिनती',
+  '/add-bhajan': 'भजन प्रबंधन',
+  '/bhajan-list': 'भजन प्रबंधन',
+  '/media': 'मीडिया नियंत्रण केंद्र',
 };
 
 export function getRouteTitle(pathname: string): string {

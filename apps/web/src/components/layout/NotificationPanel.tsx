@@ -141,7 +141,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, on
   const handleNotificationClick = (id: string) => {
     markAsRead(id);
     onClose();
-    navigate('/admin/notifications');
+    navigate('/notifications');
   };
 
   if (!isOpen) return null;
@@ -233,7 +233,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({ isOpen, on
           <button
             onClick={() => {
               onClose();
-              navigate('/admin/notifications');
+              navigate('/notifications');
             }}
             className="w-full text-center font-['Mukta'] text-xs font-bold text-amber-700 hover:text-amber-800 active:text-amber-900 transition-colors py-1"
           >

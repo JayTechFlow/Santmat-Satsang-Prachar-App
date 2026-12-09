@@ -99,7 +99,7 @@ describe('Public Website Comprehensive Verification Suite', () => {
   it('7. /mobile-app exists and showcases digital product capabilities', () => {
     const html = render(<MobileAppPage />);
     expect(html).toContain('Santmat Satsang Prachar');
-    expect(html).toContain('in.santmatsatsangparchar.app');
+    expect(html).toContain('com.santmat.santmat_satsang_prachar');
     expect(html).toContain('High-Quality Audio Streaming');
     expect(html).toContain('Background Playback');
     expect(html).toContain('Sleep Timer Functionality');
@@ -218,12 +218,13 @@ describe('Public Website Comprehensive Verification Suite', () => {
     expect(content).toContain('AdminPermissionProvider');
   });
 
-  // 18. /admin direct access still works
-  it('18. /admin direct route declaration remains intact in apps/web', () => {
+  // 18. Admin root and legacy /admin routes remain intact
+  it('18. Admin root / and /login route declarations remain intact in apps/web', () => {
     const adminAppPath = path.resolve(__dirname, '../../../web/src/app/App.tsx');
     const content = fs.readFileSync(adminAppPath, 'utf8');
-    expect(content).toContain('SITE_CONFIG.adminPath');
-    expect(content).toContain('SITE_CONFIG.routes.adminLogin');
+    expect(content).toContain('path="/" element={<AdminRootRedirect />}');
+    expect(content).toContain('path="/login" element={<LoginRoute />}');
+    expect(content).toContain('path="/admin" element={<AdminRootRedirect />}');
   });
 
   // 19. Admin authentication remains intact

@@ -28,7 +28,6 @@ import { ProtectedRoute } from './guards/ProtectedRoute';
 import { LoadingOverlay } from '../components/ui/LoadingOverlay';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { ToastProvider } from '../components/ui/ToastProvider';
-import { SITE_CONFIG } from '../config/siteConfig';
 
 /**
  * Helper to lazy load components with automatic retry/reload when dynamic import fails
@@ -103,8 +102,8 @@ const AdminMediaLibrary = lazyWithRetry(() =>
 );
 
 /**
- * Secure admin entry point for "/" (i.e. the /admin path on the public origin).
- * Authenticated admins land on the dashboard, everyone else on the login page.
+ * Secure admin entry point for "/" (and legacy "/admin").
+ * Authenticated admins land on /dashboard, everyone else on /login.
  */
 const AdminRootRedirect: React.FC = () => {
   const { user, loading, isAnyAdmin, isSuspended } = usePermissions();
@@ -114,16 +113,28 @@ const AdminRootRedirect: React.FC = () => {
   }
 
   if (user && isAnyAdmin && !isSuspended) {
-    return <Navigate to={SITE_CONFIG.routes.adminDashboard} replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
-  return <Navigate to={SITE_CONFIG.routes.adminLogin} replace />;
+  return <Navigate to="/login" replace />;
+};
+
+/**
+ * Redirects legacy /admin/* URLs to the corresponding root route.
+ */
+const LegacyAdminRedirect: React.FC = () => {
+  const location = useLocation();
+  const stripped = location.pathname.replace(/^\/admin(?=\/|$)/, '') || '/';
+  if (stripped === '/') {
+    return <AdminRootRedirect />;
+  }
+  return <Navigate to={`${stripped}${location.search}${location.hash}`} replace />;
 };
 
 /**
  * LoginRoute handler:
  * Unauthenticated -> LoginPage
- * Authenticated Admin -> /admin/dashboard (or originally requested admin path)
+ * Authenticated Admin -> /dashboard (or originally requested admin path)
  */
 const LoginRoute: React.FC = () => {
   const { user, loading, isAnyAdmin, isSuspended } = usePermissions();
@@ -134,10 +145,12 @@ const LoginRoute: React.FC = () => {
   }
 
   if (user && isAnyAdmin && !isSuspended) {
-    const fromPath = (location.state as any)?.from?.pathname;
-    const targetPath = fromPath && fromPath.startsWith(SITE_CONFIG.adminPath)
-      ? fromPath
-      : SITE_CONFIG.routes.adminDashboard;
+    const fromPath = (location.state as any)?.from?.pathname as string | undefined;
+    const normalizedFrom = fromPath?.replace(/^\/admin(?=\/|$)/, '') || '';
+    const targetPath =
+      normalizedFrom && normalizedFrom !== '/' && normalizedFrom !== '/login'
+        ? normalizedFrom
+        : '/dashboard';
     return <Navigate to={targetPath} replace />;
   }
 
@@ -152,21 +165,16 @@ export default function App() {
           <AppProvider>
             <ToastProvider>
               <Routes>
-                {/* Authentication (canonical: /admin/login) */}
-                <Route path={SITE_CONFIG.routes.adminLogin} element={<LoginRoute />} />
+                {/* Root entry & authentication */}
+                <Route path="/" element={<AdminRootRedirect />} />
+                <Route path="/login" element={<LoginRoute />} />
 
-                {/* Legacy alias: /login -> /admin/login (backward compatibility) */}
-                <Route
-                  path="/login"
-                  element={<Navigate to={SITE_CONFIG.routes.adminLogin} replace />}
-                />
-
-                {/* Secure admin entry: /admin and /admin/ */}
-                <Route path={SITE_CONFIG.adminPath} element={<AdminRootRedirect />} />
+                {/* Legacy /admin and /admin/* redirects */}
+                <Route path="/admin" element={<AdminRootRedirect />} />
+                <Route path="/admin/*" element={<LegacyAdminRedirect />} />
 
                 {/* Protected Admin Module Routes */}
                 <Route
-                  path={`${SITE_CONFIG.adminPath}/*`}
                   element={
                     <ProtectedRoute>
                       <Suspense

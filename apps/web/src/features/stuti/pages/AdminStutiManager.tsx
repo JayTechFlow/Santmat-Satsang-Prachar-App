@@ -35,7 +35,7 @@ export const AdminStutiManager: React.FC = () => {
         badgeText="EXACTLY 2 FIXED SLOTS"
         badgeVariant="warning"
         breadcrumbs={[
-          { label: 'डैशबोर्ड', href: '/admin' },
+          { label: 'डैशबोर्ड', href: '/' },
           { label: 'स्तुति-विनती' },
         ]}
       />

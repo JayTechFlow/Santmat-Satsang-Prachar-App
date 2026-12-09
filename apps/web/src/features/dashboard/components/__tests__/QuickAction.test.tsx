@@ -13,7 +13,7 @@ import { Users } from 'lucide-react';
 
 describe('QuickAction', () => {
   const mockIcon = <Users />;
-  const mockRoute = '/admin/users';
+  const mockRoute = '/users';
 
   it('renders correctly with label and description', () => {
     render(

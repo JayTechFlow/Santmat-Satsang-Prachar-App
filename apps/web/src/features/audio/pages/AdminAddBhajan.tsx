@@ -433,7 +433,7 @@ export const AdminAddBhajan: React.FC = () => {
           `यह ऑडियो पहले से ही "${linkedBhajan.title}" रिकॉर्ड से जुड़ा हुआ है। क्या आप उस भजन के संपादन पृष्ठ पर जाना चाहते हैं?`
         )
       ) {
-        navigate('/admin/bhajan-list');
+        navigate('/bhajan-list');
         return;
       }
     }
@@ -657,7 +657,7 @@ export const AdminAddBhajan: React.FC = () => {
         setTimeout(() => {
           setToastMessage(null);
           setPublishProgress(null);
-          navigate('/admin/bhajan-list');
+          navigate('/bhajan-list');
         }, 1500);
       } else {
         setToastMessage(res.error || 'प्रकाशन प्रक्रिया विफल रही।');
@@ -705,15 +705,15 @@ export const AdminAddBhajan: React.FC = () => {
         badgeVariant="primary"
         icon={<Music2 className="w-4 h-4" />}
         breadcrumbs={[
-          { label: 'डैशबोर्ड', href: '/admin/dashboard' },
-          { label: 'भजन प्रबंधन', href: '/admin/bhajan-list' },
+          { label: 'डैशबोर्ड', href: '/dashboard' },
+          { label: 'भजन प्रबंधन', href: '/bhajan-list' },
           { label: 'नया भजन जोड़ें' },
         ]}
         actions={
           <AdminButton
             variant="secondary"
             size="sm"
-            onClick={() => navigate('/admin/bhajan-list')}
+            onClick={() => navigate('/bhajan-list')}
           >
             ← सूची पर वापस
           </AdminButton>
@@ -1413,7 +1413,7 @@ export const AdminAddBhajan: React.FC = () => {
         <div className="flex flex-wrap items-center justify-end gap-3 font-bold text-xs pt-4">
           <AdminButton
             type="button"
-            onClick={() => navigate('/admin/bhajan-list')}
+            onClick={() => navigate('/bhajan-list')}
             variant="tertiary"
             size="md"
           >

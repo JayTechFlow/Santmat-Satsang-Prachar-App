@@ -203,7 +203,7 @@ export const SITE_CONFIG = {
   mobileApp: {
     name: 'संतमत सत्संग प्रचार',
     englishName: 'Santmat Satsang Prachar',
-    packageId: 'in.santmatsatsangparchar.app',
+    packageId: 'com.santmat.santmat_satsang_prachar',
     /**
      * CRITICAL: Do NOT use fake or placeholder Play Store URLs.
      * Before Play Store publication: show "Coming Soon".

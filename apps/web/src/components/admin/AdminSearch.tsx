@@ -21,9 +21,9 @@ import { searchService, SearchResultItem } from '../../services/shared/searchSer
 import { AdminPageHeader } from './AdminPageHeader';
 
 const TYPE_ROUTES: Record<SearchResultItem['type'], string> = {
-  bhajan: '/admin/bhajan-list',
-  stuti: '/admin/stuti-vinati',
-  book: '/admin/books',
+  bhajan: '/bhajan-list',
+  stuti: '/stuti-vinati',
+  book: '/books',
 };
 
 const TYPE_LABELS: Record<SearchResultItem['type'], { label: string; className: string; icon: React.ReactNode }> = {
@@ -132,7 +132,7 @@ export const AdminSearch: React.FC = () => {
         <div className="space-y-3">
           {results.map((item) => {
             const typeInfo = TYPE_LABELS[item.type];
-            const targetRoute = TYPE_ROUTES[item.type] || '/admin/bhajan-list';
+            const targetRoute = TYPE_ROUTES[item.type] || '/bhajan-list';
             return (
               <div
                 key={item.id}

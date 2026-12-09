@@ -478,7 +478,7 @@ export const AdminBhajanList: React.FC = () => {
         badgeText="AUDIO PIPELINE"
         badgeVariant="primary"
         breadcrumbs={[
-          { label: 'डैशबोर्ड', href: '/admin' },
+          { label: 'डैशबोर्ड', href: '/' },
           { label: 'भजन प्रबंधन' },
         ]}
         actions={
@@ -486,7 +486,7 @@ export const AdminBhajanList: React.FC = () => {
             variant="primary"
             size="md"
             icon={<Plus className="w-4 h-4" />}
-            onClick={() => navigate('/admin/add-bhajan')}
+            onClick={() => navigate('/add-bhajan')}
           >
             नया भजन जोड़ें
           </AdminButton>

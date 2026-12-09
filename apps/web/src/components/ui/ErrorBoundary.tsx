@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleReset = () => {
     this.setState({ hasError: false, error: null });
-    window.location.href = '/admin';
+    window.location.href = '/';
   };
 
   public override render() {

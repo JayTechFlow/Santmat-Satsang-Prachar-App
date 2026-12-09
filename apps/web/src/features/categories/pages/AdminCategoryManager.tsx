@@ -142,7 +142,7 @@ export const AdminCategoryManager: React.FC = () => {
         badgeText="SYSTEM CATEGORIES"
         badgeVariant="primary"
         breadcrumbs={[
-          { label: 'डैशबोर्ड', href: '/admin' },
+          { label: 'डैशबोर्ड', href: '/' },
           { label: 'श्रेणी प्रबंधन' },
         ]}
       />
@@ -347,7 +347,7 @@ export const AdminCategoryManager: React.FC = () => {
                     </div>
 
                     <button
-                      onClick={() => navigate('/admin/bhajan-list')}
+                      onClick={() => navigate('/bhajan-list')}
                       className="text-xs font-bold text-amber-800 hover:underline"
                     >
                       {isAllSentinel ? 'सभी भजन देखें →' : 'इस श्रेणी के भजन देखें →'}

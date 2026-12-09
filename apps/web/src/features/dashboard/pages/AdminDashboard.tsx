@@ -274,7 +274,7 @@ export const AdminDashboard: React.FC = () => {
         id: 'unread-notifs',
         text: `${unreadNotifs} अपठित सूचनाएँ`,
         severity: 'warning',
-        route: '/admin/notifications',
+        route: '/notifications',
       });
     }
 
@@ -285,7 +285,7 @@ export const AdminDashboard: React.FC = () => {
           id: 'no-audio',
           text: `${noAudio} भजनों में ऑडियो फ़ाइल नहीं`,
           severity: 'warning',
-          route: '/admin/bhajan-list',
+          route: '/bhajan-list',
         });
       }
     }
@@ -297,7 +297,7 @@ export const AdminDashboard: React.FC = () => {
           id: 'no-lyrics',
           text: `${noLyrics} भजनों में बोल/lyrics नहीं`,
           severity: 'info',
-          route: '/admin/bhajan-list',
+          route: '/bhajan-list',
         });
       }
     }
@@ -309,7 +309,7 @@ export const AdminDashboard: React.FC = () => {
           id: 'no-image',
           text: `${noImage} भजनों में थंबनेल नहीं`,
           severity: 'info',
-          route: '/admin/bhajan-list',
+          route: '/bhajan-list',
         });
       }
     }
@@ -321,12 +321,12 @@ export const AdminDashboard: React.FC = () => {
 
   const contentHealth = useMemo(() => {
     const items = [
-      { label: 'भजन', count: bhajans.length, route: '/admin/bhajan-list', icon: <Music className="w-4 h-4" /> },
-      { label: 'स्तुति', count: stutis.length, route: '/admin/stuti-vinati', icon: <BookOpen className="w-4 h-4" /> },
-      { label: 'पुस्तकें', count: booksCount ?? 0, route: '/admin/books', icon: <BookMarked className="w-4 h-4" />, loading: booksCount === null },
-      { label: 'बैनर', count: bannersCount ?? 0, route: '/admin/banners', icon: <Image className="w-4 h-4" />, loading: bannersCount === null },
-      { label: 'श्रेणियाँ', count: categories.length, route: '/admin/categories', icon: <FolderTree className="w-4 h-4" /> },
-      { label: 'प्लेलिस्ट', count: playlists.length, route: '/admin/playlists', icon: <ListMusic className="w-4 h-4" /> },
+      { label: 'भजन', count: bhajans.length, route: '/bhajan-list', icon: <Music className="w-4 h-4" /> },
+      { label: 'स्तुति', count: stutis.length, route: '/stuti-vinati', icon: <BookOpen className="w-4 h-4" /> },
+      { label: 'पुस्तकें', count: booksCount ?? 0, route: '/books', icon: <BookMarked className="w-4 h-4" />, loading: booksCount === null },
+      { label: 'बैनर', count: bannersCount ?? 0, route: '/banners', icon: <Image className="w-4 h-4" />, loading: bannersCount === null },
+      { label: 'श्रेणियाँ', count: categories.length, route: '/categories', icon: <FolderTree className="w-4 h-4" /> },
+      { label: 'प्लेलिस्ट', count: playlists.length, route: '/playlists', icon: <ListMusic className="w-4 h-4" /> },
     ];
     return items;
   }, [bhajans, stutis, booksCount, bannersCount, categories, playlists]);
@@ -341,7 +341,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'नया भजन प्रकाशित करें',
         description: 'ऑडियो, बोल एवं थंबनेल जोड़ें',
         icon: <Music className="w-5 h-5" />,
-        route: '/admin/add-bhajan',
+        route: '/add-bhajan',
         color: 'bg-[#EA580C]',
         permission: 'audio.upload',
       });
@@ -351,7 +351,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'भजन प्रबंधन',
         description: 'भजन सूची देखें एवं संपादित करें',
         icon: <ListMusic className="w-5 h-5" />,
-        route: '/admin/bhajan-list',
+        route: '/bhajan-list',
         color: 'bg-orange-600',
         permission: 'audio.manage',
       });
@@ -361,7 +361,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'स्तुति-विनती प्रबंधन',
         description: 'प्रातः व संध्या स्तुति पद संभालें',
         icon: <NamasteIcon className="w-5 h-5" />,
-        route: '/admin/stuti-vinati',
+        route: '/stuti-vinati',
         color: 'bg-purple-600',
         permission: 'stuti.manage',
       });
@@ -371,7 +371,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'होम बैनर एवं विचार वाणी',
         description: 'कस्टम इमेज बदलें',
         icon: <Layers className="w-5 h-5" />,
-        route: '/admin/banners',
+        route: '/banners',
         color: 'bg-amber-600',
         permission: 'banners.manage',
       });
@@ -381,7 +381,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'पुस्तक प्रबंधन',
         description: 'PDF पुस्तकें अपलोड एवं प्रबंधित करें',
         icon: <BookMarked className="w-5 h-5" />,
-        route: '/admin/books',
+        route: '/books',
         color: 'bg-emerald-600',
         permission: 'books.manage',
       });
@@ -391,7 +391,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'सूचनाएँ एवं घोषणाएँ',
         description: 'भक्तों को तत्काल अलर्ट भेजें',
         icon: <Smartphone className="w-5 h-5" />,
-        route: '/admin/notifications',
+        route: '/notifications',
         color: 'bg-emerald-700',
         permission: 'notifications.manage',
       });
@@ -401,7 +401,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'उपयोगकर्ता प्रबंधन',
         description: 'सत्संगी भक्त समुदाय देखें',
         icon: <Users className="w-5 h-5" />,
-        route: '/admin/users',
+        route: '/users',
         color: 'bg-sky-600',
         permission: 'users.view',
       });
@@ -411,7 +411,7 @@ export const AdminDashboard: React.FC = () => {
         label: 'विस्तृत रिपोर्ट',
         description: 'एनालिटिक्स एवं प्रदर्शन रिपोर्ट देखें',
         icon: <BarChart3 className="w-5 h-5" />,
-        route: '/admin/reports',
+        route: '/reports',
         color: 'bg-indigo-600',
         permission: 'reports.view',
       });
@@ -488,7 +488,7 @@ export const AdminDashboard: React.FC = () => {
           value={formatIndian(analyticsKpis.totalPlays)}
           label="कुल भजन प्ले (Total Plays)"
           icon={<Headphones className="w-6 h-6" />}
-          drillDown="/admin/bhajan-list"
+          drillDown="/bhajan-list"
           loading={analyticsLoading}
           error={!!analyticsError}
           onRetry={fetchAnalytics}
@@ -498,7 +498,7 @@ export const AdminDashboard: React.FC = () => {
           value={analyticsKpis.totalHours === null ? '—' : `${formatIndian(analyticsKpis.totalHours)} घंटे`}
           label="सत्संग श्रवण समय (Listening Hours)"
           icon={<Clock className="w-6 h-6" />}
-          drillDown="/admin/reports"
+          drillDown="/reports"
           loading={analyticsLoading}
           error={!!analyticsError}
           onRetry={fetchAnalytics}
@@ -509,7 +509,7 @@ export const AdminDashboard: React.FC = () => {
           label="सक्रिय सत्संगी भक्त (Active Devotees)"
           icon={<Users className="w-6 h-6" />}
           trend={analyticsKpis.newRegistrations !== null && analyticsKpis.newRegistrations > 0 ? { value: `+${formatIndian(analyticsKpis.newRegistrations)} नए`, positive: true } : undefined}
-          drillDown="/admin/users"
+          drillDown="/users"
           loading={analyticsLoading}
           error={!!analyticsError}
           onRetry={fetchAnalytics}
@@ -520,7 +520,7 @@ export const AdminDashboard: React.FC = () => {
           label="संग्रह स्थिति (Collection Status)"
           icon={<Music className="w-6 h-6" />}
           trend={{ value: `${stutis.length} स्तुति • ${categories.length} श्रेणियाँ`, positive: true }}
-          drillDown="/admin/categories"
+          drillDown="/categories"
           loading={appDataLoading}
           error={!!appDataError}
           iconBg="bg-purple-50 border-purple-200 text-purple-700"
@@ -716,7 +716,7 @@ export const AdminDashboard: React.FC = () => {
               <span>श्रेणी वितरण (Category Distribution)</span>
             </h3>
             <button
-              onClick={() => navigate('/admin/categories')}
+              onClick={() => navigate('/categories')}
               className="text-xs font-semibold text-brand hover:underline cursor-pointer"
             >
               प्रबंधन →
@@ -760,7 +760,7 @@ export const AdminDashboard: React.FC = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/admin/bhajan-list')}
+              onClick={() => navigate('/bhajan-list')}
               className="text-xs font-semibold text-brand hover:underline shrink-0 cursor-pointer"
             >
               सभी {bhajans.length} भजन देखें →

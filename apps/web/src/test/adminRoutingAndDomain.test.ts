@@ -46,23 +46,22 @@ describe('Admin Dashboard: Router Source Contract (apps/web/src/app/App.tsx)', (
   const guardPath = path.resolve(__dirname, '../app/guards/ProtectedRoute.tsx');
   const guardSource = fs.readFileSync(guardPath, 'utf8');
 
-  it('declares the canonical /admin/login authentication route', () => {
-    expect(appSource).toContain(`SITE_CONFIG.routes.adminLogin`);
-    expect(appSource).toContain('element={<LoginRoute />}');
+  it('declares the root /login authentication route and / root entry', () => {
+    expect(appSource).toContain('path="/" element={<AdminRootRedirect />}');
+    expect(appSource).toContain('path="/login" element={<LoginRoute />}');
   });
 
-  it('legacy /login is redirected to the canonical admin login', () => {
-    expect(appSource).toMatch(/path="\/login"/);
-    expect(appSource).toContain(`<Navigate to={SITE_CONFIG.routes.adminLogin} replace />`);
+  it('redirects legacy /admin and /admin/* routes cleanly to root equivalents', () => {
+    expect(appSource).toContain('path="/admin" element={<AdminRootRedirect />}');
+    expect(appSource).toContain('path="/admin/*" element={<LegacyAdminRedirect />}');
   });
 
-  it('protected /admin/* shell gates every module route', () => {
-    expect(appSource).toContain(`path={\`\${SITE_CONFIG.adminPath}/*\`}`);
+  it('protected root layout gates every module route', () => {
     expect(appSource).toContain('<ProtectedRoute>');
     expect(appSource).toContain('<AdminLayout />');
   });
 
-  it('declares every required admin module route as a relative child of /admin', () => {
+  it('declares every required admin module route as a root child route', () => {
     for (const mod of [
       'dashboard', 'users', 'playlists', 'notifications', 'banners', 'categories',
       'reports', 'settings', 'support', 'books', 'search', 'stuti-vinati',
@@ -76,8 +75,8 @@ describe('Admin Dashboard: Router Source Contract (apps/web/src/app/App.tsx)', (
     expect(appSource).toContain('<Route path="*" element={<AdminRootRedirect />} />');
   });
 
-  it('ProtectedRoute redirects to the canonical admin login when unauthenticated', () => {
-    expect(guardSource).toContain('SITE_CONFIG.routes.adminLogin');
+  it('ProtectedRoute redirects to /login when unauthenticated', () => {
+    expect(guardSource).toContain('to="/login"');
     expect(guardSource).toContain('state={{ from: location }}');
   });
 

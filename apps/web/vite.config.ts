@@ -5,8 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    // Admin application is served under the /admin/ path of the public origin.
-    base: '/admin/',
+    // Admin application is served at the root "/" of its dedicated Firebase Hosting site.
+    base: '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

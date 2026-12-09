@@ -7,7 +7,6 @@
     "build:functions": "npm --prefix firebase/functions run build",
     "build:website": "npm --prefix apps/website run build",
     "build:admin": "npm --prefix apps/web run build",
-    "build:hosting": "node scripts/build-hosting.mjs",
     "lint:website": "npm --prefix apps/website run lint",
     "lint:admin": "npm --prefix apps/web run lint",
     "lint": "npm run lint:website && npm run lint:admin",
@@ -17,7 +16,6 @@
     "test:functions": "npm --prefix firebase/functions run test",
     "deploy:public": "firebase deploy --only hosting:public --project santmat-satsang-prachar",
     "deploy:admin": "firebase deploy --only hosting:admin --project santmat-satsang-prachar",
-    "deploy:hosting": "firebase deploy --only hosting --project santmat-satsang-prachar",
     "emulators:test": "firebase emulators:start --only auth,firestore,storage,database=false --project demo-santmat-wave5-security 2>/dev/null || firebase emulators:start --only auth,firestore,storage --project demo-santmat-wave5-security",
     "test:security:rules": "node --test firebase/security-tests/security.rules.test.mjs",
     "test:security": "firebase emulators:exec --only auth,firestore,storage --project demo-santmat-wave5-security \"node --test firebase/security-tests/security.rules.test.mjs\""

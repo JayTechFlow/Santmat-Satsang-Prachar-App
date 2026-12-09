@@ -62,7 +62,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
         const titleStr = (b.title || '').toLowerCase();
         const descStr = (b.description || '').toLowerCase();
         if (titleStr.includes(q) || descStr.includes(q)) {
-          items.push({ id: String(b.id), title: b.title || 'अनाम भजन', subtitle: b.description || 'ऑडियो भजन / प्रवचन', type: 'Audio', link: '/admin/bhajan-list' });
+          items.push({ id: String(b.id), title: b.title || 'अनाम भजन', subtitle: b.description || 'ऑडियो भजन / प्रवचन', type: 'Audio', link: '/bhajan-list' });
         }
       });
 
@@ -70,7 +70,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
         const titleStr = (b.title || '').toLowerCase();
         const authorStr = (b.author || '').toLowerCase();
         if (titleStr.includes(q) || authorStr.includes(q)) {
-          items.push({ id: String(b.id), title: b.title || 'अनाम ग्रंथ', subtitle: b.author || 'ग्रंथ / पुस्तक PDF', type: 'Book', link: '/admin/books' });
+          items.push({ id: String(b.id), title: b.title || 'अनाम ग्रंथ', subtitle: b.author || 'ग्रंथ / पुस्तक PDF', type: 'Book', link: '/books' });
         }
       });
 
@@ -78,14 +78,14 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
         const titleStr = (s.title || '').toLowerCase();
         const contentStr = (s.lyrics || s.content || '').toLowerCase();
         if (titleStr.includes(q) || contentStr.includes(q)) {
-          items.push({ id: String(s.id), title: s.title || 'अनाम पाठ', subtitle: s.type || 'स्तुति एवं विनती', type: 'StutiVinati', link: '/admin/stuti-vinati' });
+          items.push({ id: String(s.id), title: s.title || 'अनाम पाठ', subtitle: s.type || 'स्तुति एवं विनती', type: 'StutiVinati', link: '/stuti-vinati' });
         }
       });
 
       categoryList.forEach((c: any) => {
         const nameStr = (c.name || '').toLowerCase();
         if (nameStr.includes(q)) {
-          items.push({ id: String(c.id), title: c.name || c.id, subtitle: c.description || 'श्रेणी', type: 'Category', link: '/admin/categories' });
+          items.push({ id: String(c.id), title: c.name || c.id, subtitle: c.description || 'श्रेणी', type: 'Category', link: '/categories' });
         }
       });
 
