@@ -49,22 +49,23 @@ void main() {
     );
 
     expect(find.text('Child'), findsOneWidget);
-    expect(fakeReporter.pings, 0);
+    // Immediate initial heartbeat ping on mount
+    expect(fakeReporter.pings, 1);
 
     // Advance 1 second: timer fires
     await tester.pump(const Duration(seconds: 1));
-    expect(fakeReporter.pings, 1);
+    expect(fakeReporter.pings, 2);
 
     // Advance another second: timer fires again
     await tester.pump(const Duration(seconds: 1));
-    expect(fakeReporter.pings, 2);
+    expect(fakeReporter.pings, 3);
 
     // Dispose widget
     await tester.pumpWidget(const SizedBox());
 
     // Advance time: timer was cancelled, pings should not increment
     await tester.pump(const Duration(seconds: 5));
-    expect(fakeReporter.pings, 2);
+    expect(fakeReporter.pings, 3);
   });
 
   testWidgets('AnalyticsHeartbeat handles app lifecycle changes', (tester) async {
@@ -86,14 +87,52 @@ void main() {
       ),
     );
 
+    // Initial ping on mount
+    expect(fakeReporter.pings, 1);
+
     // Simulate app resume
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    expect(fakeReporter.pings, 1);
+    expect(fakeReporter.pings, 2);
 
     // Simulate app detached (teardown): triggers flush
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.detached);
     await tester.pump();
     expect(fakeAnalytics.flushCount, 1);
   });
+
+  testWidgets('AnalyticsHeartbeat swallows initial and periodic ping errors safely', (tester) async {
+    final throwingReporter = _ThrowingReporter();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playbackSessionReporterProvider.overrideWithValue(throwingReporter),
+        ],
+        child: const MaterialApp(
+          home: AnalyticsHeartbeat(
+            interval: Duration(seconds: 1),
+            child: Text('Safe Child'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Safe Child'), findsOneWidget);
+    expect(throwingReporter.attempts, 1);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(throwingReporter.attempts, 2);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _ThrowingReporter extends PlaybackSessionReporter {
+  int attempts = 0;
+
+  @override
+  Future<bool> touchActiveUser() async {
+    attempts++;
+    throw Exception('Network unreachable');
+  }
 }

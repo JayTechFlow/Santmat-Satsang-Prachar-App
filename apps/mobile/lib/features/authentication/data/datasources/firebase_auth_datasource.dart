@@ -13,7 +13,11 @@ class FirebaseAuthDataSource {
 
   Future<UserCredential?> signInWithGoogle() async {
     final googleSignIn = GoogleSignIn.instance;
-    await googleSignIn.initialize();
+    // Web OAuth client from google-services.json (client_type 3).
+    await googleSignIn.initialize(
+      serverClientId:
+          '488234518159-n8slcs9rk9759g69dq0av83gml8214jq.apps.googleusercontent.com',
+    );
     final GoogleSignInAccount account = await googleSignIn.authenticate();
     final String? idToken = account.authentication.idToken;
     final AuthCredential credential = GoogleAuthProvider.credential(

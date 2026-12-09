@@ -35,25 +35,30 @@ class _AnalyticsHeartbeatState extends ConsumerState<AnalyticsHeartbeat>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_ping());
     _start();
   }
 
   void _start() {
     _timer?.cancel();
-    _timer = Timer.periodic(widget.interval, (_) => _ping());
+    _timer = Timer.periodic(widget.interval, (_) => unawaited(_ping()));
   }
 
-  void _ping() {
-    // Read the reporter through the same provider graph as playback analytics so
-    // tests can substitute a fake without touching this widget.
-    // ignore: discarded_futures
-    ref.read(analyticsHeartbeatProvider).ping();
+  Future<void> _ping() async {
+    if (!mounted) return;
+    try {
+      // Read the reporter through the same provider graph as playback analytics so
+      // tests can substitute a fake without touching this widget.
+      await ref.read(analyticsHeartbeatProvider).ping();
+    } catch (_) {
+      // Heartbeat is best-effort; never surface errors to the widget tree.
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _ping();
+      unawaited(_ping());
       _start();
     } else if (state == AppLifecycleState.detached) {
       ref.read(playbackAnalyticsServiceProvider).unawaitedFlush();

@@ -57,17 +57,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   Future<void> _storeAuthTokens(User user) async {
     try {
-      final idToken = await user.getIdToken();
-      final refreshToken = await user.getIdToken(true);
-
-      if (idToken != null) {
-        await _ref.read(secureStorageServiceProvider).setAccessToken(idToken);
-      }
-      if (refreshToken != null) {
-        await _ref
-            .read(secureStorageServiceProvider)
-            .setRefreshToken(refreshToken);
-      }
+      // Firebase Auth owns persistence and refresh of its credentials. Do not
+      // duplicate short-lived ID tokens in app storage; they are unused by the
+      // client and can become stale. Clean up copies written by older builds.
+      await _ref
+          .read(secureStorageServiceProvider)
+          .clearLegacyFirebaseTokenCopies();
       await _ref.read(secureStorageServiceProvider).setUserId(user.uid);
     } catch (e) {
       if (kDebugMode) {
@@ -86,6 +81,46 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  Future<void> _syncLoginMetadata(
+    User user, {
+    bool syncGooglePhoto = false,
+  }) async {
+    try {
+      final firestoreService = _ref.read(firestoreServiceProvider);
+      final doc = await firestoreService.getDocument(
+        FirestoreCollections.users,
+        user.uid,
+      );
+      if (!doc.exists) return;
+
+      final updates = <String, dynamic>{
+        'lastLogin': FieldValue.serverTimestamp(),
+      };
+
+      if (syncGooglePhoto) {
+        final googlePhoto = user.photoURL ?? '';
+        if (googlePhoto.isNotEmpty) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final customPhoto = (data?['customPhotoUrl'] as String?)?.trim() ?? '';
+          if (customPhoto.isEmpty) {
+            updates['photoUrl'] = googlePhoto;
+            updates['photoURL'] = googlePhoto;
+          }
+        }
+      }
+
+      await firestoreService.updateDocument(
+        FirestoreCollections.users,
+        user.uid,
+        updates,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        developer.log('Failed to sync login metadata: $e');
+      }
+    }
+  }
+
   @override
   Future<Result<UserEntity>> signInWithPhone(
     String verificationId,
@@ -98,6 +133,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       final user = credential.user!;
       await _storeAuthTokens(user);
+      await _syncLoginMetadata(user);
       return Result.success(user.toEntity());
     } on Exception catch (e) {
       return Result.failure(e);
@@ -113,6 +149,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       final user = credential.user!;
       await _storeAuthTokens(user);
+      await _syncLoginMetadata(user, syncGooglePhoto: true);
       return Result.success(user.toEntity());
     } on Exception catch (e) {
       return Result.failure(e);
@@ -160,7 +197,9 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = _dataSource.currentUser;
       if (user == null) {
         return Result.failure(
-          Exception('No authenticated Google user found. Please sign in first.'),
+          Exception(
+            'No authenticated Google user found. Please sign in first.',
+          ),
         );
       }
       final firestoreService = _ref.read(firestoreServiceProvider);
@@ -177,23 +216,21 @@ class AuthRepositoryImpl implements AuthRepository {
       final effectiveEmail = (email != null && email.isNotEmpty)
           ? email
           : (user.email ?? '');
-      await firestoreService.setDocument(
-        FirestoreCollections.users,
-        uid,
-        {
-          'uid': uid,
-          'phone': user.phoneNumber ?? '',
-          'name': name,
-          'displayName': name,
-          if (effectiveEmail.isNotEmpty) 'email': effectiveEmail,
-          'photoUrl': user.photoURL ?? '',
-          'role': 'mobile_user',
-          'status': 'active',
-          'accountStatus': 'active',
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-      );
+      final photoUrl = user.photoURL ?? '';
+      await firestoreService.setDocument(FirestoreCollections.users, uid, {
+        'uid': uid,
+        'phone': user.phoneNumber ?? '',
+        'name': name,
+        'displayName': name,
+        if (effectiveEmail.isNotEmpty) 'email': effectiveEmail,
+        'photoUrl': photoUrl,
+        'photoURL': photoUrl,
+        'role': 'mobile_user',
+        'status': 'active',
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'lastLogin': FieldValue.serverTimestamp(),
+      });
       return Result.success(user.toEntity());
     } on Exception catch (e) {
       return Result.failure(e);
@@ -230,22 +267,18 @@ class AuthRepositoryImpl implements AuthRepository {
       }
       final phoneNum = user.phoneNumber ?? '';
       try {
-        await firestoreService.setDocument(
-          FirestoreCollections.users,
-          uid,
-          {
-            'uid': uid,
-            'phone': phoneNum,
-            'name': name,
-            'displayName': name,
-            if (email != null && email.isNotEmpty) 'email': email,
-            'role': 'mobile_user',
-            'status': 'active',
-            'accountStatus': 'active',
-            'createdAt': FieldValue.serverTimestamp(),
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-        );
+        await firestoreService.setDocument(FirestoreCollections.users, uid, {
+          'uid': uid,
+          'phone': phoneNum,
+          'name': name,
+          'displayName': name,
+          if (email != null && email.isNotEmpty) 'email': email,
+          'role': 'mobile_user',
+          'status': 'active',
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+          'lastLogin': FieldValue.serverTimestamp(),
+        });
         return Result.success(user.toEntity());
       } on Exception catch (profileError) {
         // Rollback: if the profile could not be created, delete the Firebase

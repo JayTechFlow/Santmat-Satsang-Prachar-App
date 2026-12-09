@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/profile_providers.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_section.dart';
 import '../widgets/profile_font_scale_tile.dart';
@@ -21,6 +22,30 @@ import '../../../../shared/design_system/tokens/spacing/ssp_spacing.dart';
 import '../../../../shared/design_system/tokens/typography/ssp_typography.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 
+Future<void> _openLegalPage(BuildContext context, String url) async {
+  try {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to open the page. Please try again.'),
+        ),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to open the page. Please try again.'),
+        ),
+      );
+    }
+  }
+}
+
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
@@ -32,8 +57,9 @@ class ProfilePage extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? SSPColors.darkBackground : SSPColors.lightBackground,
+      backgroundColor: isDark
+          ? SSPColors.darkBackground
+          : SSPColors.lightBackground,
       appBar: SSPAppBar.standard(
         title: l10n?.profile ?? 'मेरी प्रोफ़ाइल',
         subtitle: '॥ सत्य ही हमारा धर्म है ॥',
@@ -154,7 +180,8 @@ class ProfilePage extends ConsumerWidget {
                             SSPListItem(
                               leading: Icon(
                                 themeMode == ThemeMode.dark ||
-                                        (themeMode == ThemeMode.system && isDark)
+                                        (themeMode == ThemeMode.system &&
+                                            isDark)
                                     ? Icons.dark_mode_outlined
                                     : Icons.light_mode_outlined,
                                 color: SSPColors.textPrimary(context),
@@ -163,17 +190,19 @@ class ProfilePage extends ConsumerWidget {
                               subtitle: themeMode == ThemeMode.dark
                                   ? 'डार्क थीम चालू'
                                   : (themeMode == ThemeMode.light
-                                      ? 'लाइट थीम चालू'
-                                      : 'सिस्टम थीम चालू'),
+                                        ? 'लाइट थीम चालू'
+                                        : 'सिस्टम थीम चालू'),
                               trailing: Switch(
-                                value: themeMode == ThemeMode.dark ||
+                                value:
+                                    themeMode == ThemeMode.dark ||
                                     (themeMode == ThemeMode.system && isDark),
                                 activeTrackColor: isDark
                                     ? SSPColors.darkPrimary
                                     : SSPColors.lightPrimary,
                                 onChanged: (val) {
-                                  final newThemeMode =
-                                      val ? ThemeMode.dark : ThemeMode.light;
+                                  final newThemeMode = val
+                                      ? ThemeMode.dark
+                                      : ThemeMode.light;
                                   final newModeStr = val ? 'dark' : 'light';
                                   ref
                                       .read(themeModeProvider.notifier)
@@ -196,10 +225,9 @@ class ProfilePage extends ConsumerWidget {
                                 color: SSPColors.textPrimary(context),
                               ),
                               title: l10n?.language ?? 'भाषा (Language)',
-                              subtitle:
-                                  profile.preferences.languageCode == 'en'
-                                      ? 'English'
-                                      : 'हिंदी (Hindi)',
+                              subtitle: profile.preferences.languageCode == 'en'
+                                  ? 'English'
+                                  : 'हिंदी (Hindi)',
                               trailing: Icon(
                                 SSPIcons.chevronRight,
                                 color: SSPColors.textTertiary(context),
@@ -316,14 +344,10 @@ class ProfilePage extends ConsumerWidget {
                                 SSPIcons.chevronRight,
                                 color: SSPColors.textTertiary(context),
                               ),
-                              onTap: () {
-                                _showInfoModal(
-                                  context,
-                                  title: 'गोपनीयता नीति (Privacy Policy)',
-                                  content:
-                                      'संतमत सत्संग प्रचार ऐप आपकी निजता का पूर्ण सम्मान करता है। आपका डेटा सुरक्षित और गोपनीय रखा जाता है।\n\nआधिकारिक गोपनीयता नीति:\nhttps://santmatsatsangparchar.in/privacy-policy',
-                                );
-                              },
+                              onTap: () => _openLegalPage(
+                                context,
+                                'https://santmatsatsangparchar.in/privacy-policy',
+                              ),
                             ),
                             SSPListItem(
                               leading: Icon(
@@ -335,14 +359,10 @@ class ProfilePage extends ConsumerWidget {
                                 SSPIcons.chevronRight,
                                 color: SSPColors.textTertiary(context),
                               ),
-                              onTap: () {
-                                _showInfoModal(
-                                  context,
-                                  title: 'नियम एवं शर्तें (Terms & Conditions)',
-                                  content:
-                                      'संतमत सत्संग प्रचार ऐप के माध्यम से अध्यात्म, स्तुति, और सत्संग विचारों का प्रसार किया जाता है।\n\nआधिकारिक नियम एवं शर्तें:\nhttps://santmatsatsangparchar.in/terms',
-                                );
-                              },
+                              onTap: () => _openLegalPage(
+                                context,
+                                'https://santmatsatsangparchar.in/terms',
+                              ),
                             ),
                             SSPListItem(
                               leading: Icon(
@@ -360,13 +380,10 @@ class ProfilePage extends ConsumerWidget {
 
                         // Logout action button with SSPConfirmationDialog
                         Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: SSPSpacing.xl,
-                          ),
+                          padding: const EdgeInsets.only(bottom: SSPSpacing.xl),
                           child: OutlinedButton.icon(
                             onPressed: () async {
-                              final confirmed =
-                                  await SSPConfirmationDialog.show(
+                              final confirmed = await SSPConfirmationDialog.show(
                                 context,
                                 title: 'लॉगआउट (Logout)',
                                 message:
@@ -443,7 +460,9 @@ class ProfilePage extends ConsumerWidget {
             onPressed: () {
               Navigator.pop(dialogContext);
               ref.read(localeProvider.notifier).setLocale(const Locale('hi'));
-              ref.read(profileStateProvider.notifier).updatePreferences(
+              ref
+                  .read(profileStateProvider.notifier)
+                  .updatePreferences(
                     profile.preferences.copyWith(languageCode: 'hi'),
                   );
             },
@@ -466,7 +485,9 @@ class ProfilePage extends ConsumerWidget {
             onPressed: () {
               Navigator.pop(dialogContext);
               ref.read(localeProvider.notifier).setLocale(const Locale('en'));
-              ref.read(profileStateProvider.notifier).updatePreferences(
+              ref
+                  .read(profileStateProvider.notifier)
+                  .updatePreferences(
                     profile.preferences.copyWith(languageCode: 'en'),
                   );
             },
@@ -505,7 +526,9 @@ class ProfilePage extends ConsumerWidget {
           SimpleDialogOption(
             onPressed: () {
               Navigator.pop(dialogContext);
-              ref.read(profileStateProvider.notifier).updatePreferences(
+              ref
+                  .read(profileStateProvider.notifier)
+                  .updatePreferences(
                     profile.preferences.copyWith(audioQuality: 'high'),
                   );
             },
@@ -514,7 +537,9 @@ class ProfilePage extends ConsumerWidget {
           SimpleDialogOption(
             onPressed: () {
               Navigator.pop(dialogContext);
-              ref.read(profileStateProvider.notifier).updatePreferences(
+              ref
+                  .read(profileStateProvider.notifier)
+                  .updatePreferences(
                     profile.preferences.copyWith(audioQuality: 'standard'),
                   );
             },
@@ -523,7 +548,9 @@ class ProfilePage extends ConsumerWidget {
           SimpleDialogOption(
             onPressed: () {
               Navigator.pop(dialogContext);
-              ref.read(profileStateProvider.notifier).updatePreferences(
+              ref
+                  .read(profileStateProvider.notifier)
+                  .updatePreferences(
                     profile.preferences.copyWith(audioQuality: 'low'),
                   );
             },
@@ -562,23 +589,4 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  static void _showInfoModal(
-    BuildContext context, {
-    required String title,
-    required String content,
-  }) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(content),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('ठीक है'),
-          ),
-        ],
-      ),
-    );
-  }
 }

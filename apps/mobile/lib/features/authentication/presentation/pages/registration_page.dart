@@ -40,7 +40,8 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
       currentUser = ref.read(authStateProvider).value?.user;
     }
     if (currentUser != null) {
-      if (currentUser.displayName != null && currentUser.displayName!.isNotEmpty) {
+      if (currentUser.displayName != null &&
+          currentUser.displayName!.isNotEmpty) {
         _nameController.text = currentUser.displayName!;
       }
       if (currentUser.email != null && currentUser.email!.isNotEmpty) {
@@ -71,13 +72,17 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
 
     if (currentUser == null) {
       // User is not signed in with Google yet — launch Google sign in first
-      debugPrint('[APP_AUTH] Registration: No Firebase user active, initiating Google Sign-In.');
+      debugPrint(
+        '[APP_AUTH] Registration: No Firebase user active, initiating Google Sign-In.',
+      );
       final result = await notifier.signInWithGoogle();
       if (!mounted) return;
-      if (!result.isNotRegistered && !result.isSuccess) {
+      if (!result.isNotRegistered) {
         setState(() => _isCreating = false);
         if (result.isFailure && result.error != null) {
-          context.showSnackBar(result.error.toString().replaceAll('Exception: ', ''));
+          context.showSnackBar(
+            'Google sign-in could not be completed. Please try again.',
+          );
         }
         return;
       }
@@ -104,8 +109,9 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
 
     ref.listen<AsyncValue<SessionModel>>(authStateProvider, (previous, next) {
       if (next.hasError && !next.isLoading) {
-        final errorMsg = next.error.toString().replaceAll('Exception: ', '');
-        context.showSnackBar(errorMsg);
+        context.showSnackBar(
+          'Registration could not be completed. Please try again.',
+        );
       }
     });
 
@@ -161,7 +167,9 @@ class _RegistrationPageState extends ConsumerState<RegistrationPage> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) return null;
+                          if (value == null || value.trim().isEmpty) {
+                            return null;
+                          }
                           return Validators.email(value);
                         },
                       ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:santmat_satsang_prachar/core/error/user_facing_error.dart';
 import 'package:santmat_satsang_prachar/core/utils/phone_number_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../providers/profile_providers.dart';
 import '../../../../shared/design_system/components/ssp_confirmation_dialog.dart';
 import '../../../../shared/design_system/components/ssp_loading_state.dart';
@@ -37,9 +39,10 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
     if (confirmed == true && mounted) {
       try {
         final authUser = FirebaseAuth.instance.currentUser;
-        if (authUser != null) {
-          await authUser.delete();
+        if (authUser == null) {
+          throw StateError('No signed-in account to delete');
         }
+        await authUser.delete();
         if (!mounted) return;
         ref.read(profileStateProvider.notifier).logout();
         context.go('/login');
@@ -55,15 +58,22 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('खाता हटाने में विफल: ${e.message ?? e.code}'),
+            const SnackBar(
+              content: Text(
+                'Account deletion could not be completed. Please try again.',
+              ),
             ),
           );
         }
-      } catch (e) {
+      } catch (_) {
         if (!mounted) return;
-        ref.read(profileStateProvider.notifier).logout();
-        context.go('/login');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Account deletion could not be completed. Please try again.',
+            ),
+          ),
+        );
       }
     }
   }
@@ -83,7 +93,7 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
       ),
       body: profileState.when(
         loading: () => const SSPLoadingState(),
-        error: (error, _) => SSPErrorState(message: error.toString()),
+        error: (error, _) => SSPErrorState(message: formatUserFacingError(error)),
         data: (profile) {
           final formattedMemberDate =
               "${profile.accountInfo.memberSince.day}/${profile.accountInfo.memberSince.month}/${profile.accountInfo.memberSince.year}";
@@ -230,6 +240,38 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
                               borderRadius: SSPRadius.brPill,
                             ),
                           ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            try {
+                              final opened = await launchUrl(
+                                Uri.parse(
+                                  'https://santmatsatsangparchar.in/delete-account',
+                                ),
+                                mode: LaunchMode.externalApplication,
+                              );
+                              if (!opened && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Unable to open account deletion help.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (_) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Unable to open account deletion help.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          child: const Text('Account deletion information'),
                         ),
                       ],
                     ),

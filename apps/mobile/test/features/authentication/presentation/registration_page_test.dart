@@ -14,6 +14,9 @@ class StubRegisterNotifier extends AuthStateNotifier {
   String? registeredName;
   String? registeredEmail;
   bool registerUserProfileCalled = false;
+  GoogleLoginResult googleLoginResult = const GoogleLoginResult.notRegistered(
+    UserEntity(id: 'google_uid_123', email: 'sadhak@santmat.org', displayName: 'Test User', isAnonymous: false),
+  );
 
   @override
   AsyncValue<SessionModel> build() {
@@ -28,9 +31,7 @@ class StubRegisterNotifier extends AuthStateNotifier {
 
   @override
   Future<GoogleLoginResult> signInWithGoogle() async {
-    return const GoogleLoginResult.notRegistered(
-      UserEntity(id: 'google_uid_123', email: 'sadhak@santmat.org', displayName: 'Test User', isAnonymous: false),
-    );
+    return googleLoginResult;
   }
 
   @override
@@ -89,6 +90,22 @@ void main() {
       expect(notifier.registerUserProfileCalled, isTrue);
       expect(notifier.registeredName, 'Swami Sadhak');
       expect(notifier.registeredEmail, 'swami@santmat.org');
+    });
+
+    testWidgets('Tapping Complete Profile when Google sign-in returns existing user does not call registerUserProfile', (tester) async {
+      final notifier = StubRegisterNotifier()
+        ..googleLoginResult = const GoogleLoginResult.success(
+          UserEntity(id: 'google_uid_123', email: 'sadhak@santmat.org', displayName: 'Test User', isAnonymous: false),
+        );
+      await tester.pumpWidget(wrap(notifier));
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Swami Sadhak');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'swami@santmat.org');
+
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Complete Profile'));
+      await tester.pump();
+
+      expect(notifier.registerUserProfileCalled, isFalse);
     });
   });
 }

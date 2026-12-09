@@ -7,7 +7,7 @@
 
     <application
         android:networkSecurityConfig="@xml/network_security_config"
-        android:label="santmat_satsang_prachar"
+        android:label="Santmat Bhajan"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

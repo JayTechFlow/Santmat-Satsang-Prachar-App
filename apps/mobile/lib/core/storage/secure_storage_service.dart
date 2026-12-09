@@ -113,6 +113,19 @@ class SecureStorageService {
     ]);
   }
 
+  /// Removes legacy copies of Firebase-managed credentials.
+  ///
+  /// The Firebase SDK already persists and refreshes its own session securely.
+  /// Keeping separate ID-token copies here creates stale credentials and an
+  /// unnecessary sensitive-data footprint.
+  Future<void> clearLegacyFirebaseTokenCopies() async {
+    await Future.wait([
+      _storage.delete(key: SecureStorageKeys.accessToken),
+      _storage.delete(key: SecureStorageKeys.refreshToken),
+      _storage.delete(key: SecureStorageKeys.idToken),
+    ]);
+  }
+
   /// Clear all secure storage
   Future<void> clearAll() async {
     await _storage.deleteAll();

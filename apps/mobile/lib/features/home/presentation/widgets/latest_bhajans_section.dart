@@ -16,7 +16,7 @@ class LatestBhajansSection extends ConsumerWidget {
 
   List<AudioEntity> _resolveBhajans(List<LatestAudioEntity> items) {
     if (items.isNotEmpty) {
-      return items.map((item) {
+      return items.where((item) => item.audioUrl.isNotEmpty).map((item) {
         return AudioEntity(
           id: item.id,
           title: item.title,
@@ -30,130 +30,24 @@ class LatestBhajansSection extends ConsumerWidget {
           ),
           duration: item.duration,
           language: 'हिंदी',
-          thumbnailUrl:
-              'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80',
-          artworkUrl:
-              'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80',
+          // LatestAudioEntity does not currently include artwork. An empty URL
+          // deliberately renders the existing neutral music-note fallback.
+          thumbnailUrl: '',
+          artworkUrl: '',
           releaseDate: DateTime.now(),
           playCount: 100,
           favoriteCount: 10,
           isFeatured: true,
           isRecentlyAdded: true,
           isPopular: true,
-          audioUrl: item.audioUrl.isNotEmpty
-              ? item.audioUrl
-              : 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+          audioUrl: item.audioUrl,
         );
       }).toList();
     }
 
-    // Default authentic bhajans matching HomeScreen.tsx
-    return [
-      AudioEntity(
-        id: 'bhajan-1',
-        title: 'प्रभु से प्रीत लगाई रे',
-        subtitle: 'स्वर : पूज्य श्री',
-        description: 'पदावली भजन',
-        speaker: 'स्वर : पूज्य श्री',
-        category: const AudioCategoryEntity(
-          id: 'bhajan',
-          name: 'भजन',
-          description: '',
-        ),
-        duration: const Duration(minutes: 10, seconds: 30),
-        language: 'हिंदी',
-        thumbnailUrl:
-            'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80',
-        artworkUrl:
-            'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=80',
-        releaseDate: DateTime.now(),
-        playCount: 15263,
-        favoriteCount: 120,
-        isFeatured: true,
-        isRecentlyAdded: true,
-        isPopular: true,
-        audioUrl:
-            'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-      ),
-      AudioEntity(
-        id: 'bhajan-2',
-        title: 'मनवा रे सत्संग कर ले',
-        subtitle: 'स्वर : पूज्य श्री',
-        description: 'पदावली भजन',
-        speaker: 'स्वर : पूज्य श्री',
-        category: const AudioCategoryEntity(
-          id: 'bhajan',
-          name: 'भजन',
-          description: '',
-        ),
-        duration: const Duration(minutes: 8, seconds: 42),
-        language: 'हिंदी',
-        thumbnailUrl:
-            'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&auto=format&fit=crop&q=80',
-        artworkUrl:
-            'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600&auto=format&fit=crop&q=80',
-        releaseDate: DateTime.now(),
-        playCount: 12985,
-        favoriteCount: 95,
-        isFeatured: true,
-        isRecentlyAdded: true,
-        isPopular: true,
-        audioUrl:
-            'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-      ),
-      AudioEntity(
-        id: 'bhajan-3',
-        title: 'गुरु चरणन की सेवा',
-        subtitle: 'स्वर : स्वामी वेदानंद',
-        description: 'गुरु वंदना',
-        speaker: 'स्वर : स्वामी वेदानंद',
-        category: const AudioCategoryEntity(
-          id: 'bhajan',
-          name: 'भजन',
-          description: '',
-        ),
-        duration: const Duration(minutes: 7, seconds: 15),
-        language: 'हिंदी',
-        thumbnailUrl:
-            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&auto=format&fit=crop&q=80',
-        artworkUrl:
-            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&auto=format&fit=crop&q=80',
-        releaseDate: DateTime.now(),
-        playCount: 9840,
-        favoriteCount: 80,
-        isFeatured: true,
-        isRecentlyAdded: true,
-        isPopular: false,
-        audioUrl:
-            'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
-      ),
-      AudioEntity(
-        id: 'bhajan-4',
-        title: 'आरती तन मन धन से',
-        subtitle: 'स्वर : आश्रम साधक',
-        description: 'आरती',
-        speaker: 'स्वर : आश्रम साधक',
-        category: const AudioCategoryEntity(
-          id: 'bhajan',
-          name: 'भजन',
-          description: '',
-        ),
-        duration: const Duration(minutes: 6, seconds: 10),
-        language: 'हिंदी',
-        thumbnailUrl:
-            'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=600&auto=format&fit=crop&q=80',
-        artworkUrl:
-            'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=600&auto=format&fit=crop&q=80',
-        releaseDate: DateTime.now(),
-        playCount: 8410,
-        favoriteCount: 65,
-        isFeatured: false,
-        isRecentlyAdded: true,
-        isPopular: false,
-        audioUrl:
-            'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
-      ),
-    ];
+    // Production media is sourced from Firestore. Do not present demonstration
+    // audio or stock imagery when the catalogue is empty.
+    return const [];
   }
 
   String _formatDuration(Duration d) {

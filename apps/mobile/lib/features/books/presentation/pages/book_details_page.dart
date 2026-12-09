@@ -8,7 +8,6 @@ import '../../../../shared/theme/app_radius.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import 'package:santmat_satsang_prachar/shared/widgets/ssp_image.dart';
 
-
 class BookDetailsPage extends ConsumerWidget {
   final String bookId;
 
@@ -20,12 +19,7 @@ class BookDetailsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(icon: const Icon(Icons.share), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.bookmark_border), onPressed: () {}),
-        ],
-      ),
+      appBar: AppBar(),
       body: bookAsync.when(
         loading: () => const BooksLoadingWidget(),
         error: (err, stack) => BooksErrorWidget(

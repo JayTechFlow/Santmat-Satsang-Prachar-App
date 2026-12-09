@@ -260,8 +260,8 @@ class AuthStateNotifier extends Notifier<AsyncValue<SessionModel>> {
     state = const AsyncValue.loading();
     final useCase = ref.read(registerUserProfileUseCaseProvider);
     final result = await useCase.call(name: name, email: email);
-    endRegistration();
     if (result.isSuccess) {
+      _registrationInProgress = false;
       await checkSession();
     } else {
       state = AsyncValue.error(result.error!, StackTrace.current);

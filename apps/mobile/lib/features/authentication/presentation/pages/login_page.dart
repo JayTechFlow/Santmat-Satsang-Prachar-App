@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../providers/auth_state_provider.dart';
@@ -18,27 +19,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _isSigningIn = false;
 
   Future<void> _signInWithGoogle() async {
+    if (_isSigningIn) return;
     setState(() => _isSigningIn = true);
     try {
       final notifier = ref.read(authStateProvider.notifier);
       final result = await notifier.signInWithGoogle();
       if (!mounted) return;
-      setState(() => _isSigningIn = false);
 
       if (result.isNotRegistered) {
-        debugPrint('[APP_AUTH] Google auth succeeded for new user. Navigating to registration profile completion.');
+        debugPrint(
+          '[APP_AUTH] Google auth succeeded for new user. Navigating to registration profile completion.',
+        );
         context.go('/register');
       } else if (result.isSuccess) {
-        debugPrint('[APP_AUTH] Google auth succeeded for existing user. Navigating to Home.');
-      } else if (result.isFailure && result.error != null) {
-        final errorMsg = result.error.toString().replaceAll('Exception: ', '');
-        context.showSnackBar(errorMsg);
+        debugPrint(
+          '[APP_AUTH] Google auth succeeded for existing user. Navigating to Home.',
+        );
+      } else if (result.isFailure) {
+        context.showSnackBar(_googleErrorMessage(result.error));
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isSigningIn = false);
-      context.showSnackBar(e.toString().replaceAll('Exception: ', ''));
+      context.showSnackBar(_googleErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
     }
+  }
+
+  String _googleErrorMessage(Object? error) {
+    if (error is GoogleSignInException &&
+        error.code == GoogleSignInExceptionCode.canceled &&
+        (error.description == null || error.description!.isEmpty)) {
+      return 'Google sign-in was canceled. Please try again.';
+    }
+    return 'Google sign-in could not be completed. Please try again.';
   }
 
   @override
@@ -48,8 +62,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     ref.listen<AsyncValue<SessionModel>>(authStateProvider, (previous, next) {
       if (next.hasError && !next.isLoading) {
-        final errorMsg = next.error.toString().replaceAll('Exception: ', '');
-        context.showSnackBar(errorMsg);
+        if (!_isSigningIn) {
+          context.showSnackBar(_googleErrorMessage(next.error));
+        }
       }
     });
 
@@ -96,9 +111,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     const SizedBox(height: 24),
                     TextButton(
                       onPressed: () => context.go('/register'),
-                      child: const Text(
-                        "First time here? Complete Profile",
-                      ),
+                      child: const Text("First time here? Complete Profile"),
                     ),
                   ],
                 ),

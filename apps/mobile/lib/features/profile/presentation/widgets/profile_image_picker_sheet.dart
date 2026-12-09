@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../../core/error/user_facing_error.dart';
 import '../../../../shared/design_system/tokens/colors/ssp_colors.dart';
 import '../../../../shared/design_system/tokens/spacing/ssp_spacing.dart';
 import '../../../../shared/design_system/tokens/typography/ssp_typography.dart';
@@ -222,7 +223,12 @@ class ProfileImagePickerSheet {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('अपलोड त्रुटि: ${uploadResult.error?.toString() ?? "अज्ञात त्रुटि"}'),
+              content: Text(
+                formatUserFacingError(
+                  uploadResult.error,
+                  fallback: 'फ़ोटो अपलोड नहीं हो सकी। कृपया पुनः प्रयास करें।',
+                ),
+              ),
               backgroundColor: SSPColors.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -234,7 +240,12 @@ class ProfileImagePickerSheet {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('अपलोड में त्रुटि: ${e.toString()}'),
+            content: Text(
+              formatUserFacingError(
+                e,
+                fallback: 'फ़ोटो अपलोड में त्रुटि हुई। कृपया पुनः प्रयास करें।',
+              ),
+            ),
             backgroundColor: SSPColors.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -263,7 +274,7 @@ class ProfileImagePickerSheet {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('त्रुटि: ${result.error?.toString()}'),
+              content: Text(formatUserFacingError(result.error)),
               backgroundColor: SSPColors.error,
             ),
           );
@@ -273,7 +284,7 @@ class ProfileImagePickerSheet {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('त्रुटि: ${e.toString()}'),
+            content: Text(formatUserFacingError(e)),
             backgroundColor: SSPColors.error,
           ),
         );

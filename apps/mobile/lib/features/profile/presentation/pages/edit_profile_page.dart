@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/error/user_facing_error.dart';
 import '../../../../core/utils/phone_number_utils.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/profile_avatar.dart';
@@ -92,7 +93,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('त्रुटि: ${result.error?.toString() ?? "अज्ञात त्रुटि"}'),
+                content: Text(formatUserFacingError(result.error)),
                 backgroundColor: SSPColors.error,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -103,7 +104,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('त्रुटि: ${e.toString()}'),
+              content: Text(formatUserFacingError(e)),
               backgroundColor: SSPColors.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -148,7 +149,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       body: profileState.when(
         loading: () => const SSPLoadingState(),
         error: (error, _) => SSPErrorState(
-          message: error.toString(),
+          message: formatUserFacingError(error),
           onRetry: () => ref.read(profileStateProvider.notifier).loadProfile(),
         ),
         data: (profile) {

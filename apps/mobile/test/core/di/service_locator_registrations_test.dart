@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:santmat_satsang_prachar/core/di/service_locator_registrations.dart';
 import 'package:santmat_satsang_prachar/core/config/environment_configuration.dart';
@@ -12,6 +13,14 @@ import 'package:santmat_satsang_prachar/core/services/firebase_analytics_service
 import 'package:santmat_satsang_prachar/core/services/crashlytics_service.dart';
 import 'package:santmat_satsang_prachar/core/services/remote_config_service.dart';
 import 'package:santmat_satsang_prachar/core/services/cloud_functions_service.dart';
+
+class TestConnectivityService extends ConnectivityService {
+  @override
+  Future<bool> get isConnected async => true;
+
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream<bool>.empty();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,8 +88,15 @@ void main() {
   });
 
   test('DI registers NetworkMonitorService', () {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        connectivityServiceProvider.overrideWithValue(
+          TestConnectivityService(),
+        ),
+      ],
+    );
     final service = container.read(networkMonitorServiceProvider);
     expect(service, isA<NetworkMonitorService>());
+    container.dispose();
   });
 }

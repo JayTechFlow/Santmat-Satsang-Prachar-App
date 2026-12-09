@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import '../../../../core/error/user_facing_error.dart';
 import '../../../../shared/design_system/tokens/colors/ssp_colors.dart';
 import '../../../../shared/design_system/tokens/radius/ssp_radius.dart';
 import '../../../../shared/design_system/tokens/spacing/ssp_spacing.dart';
@@ -68,7 +69,12 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('क्रॉप करने में त्रुटि: ${e.toString()}'),
+            content: Text(
+              formatUserFacingError(
+                e,
+                fallback: 'फ़ोटो क्रॉप करने में त्रुटि हुई। कृपया पुनः प्रयास करें।',
+              ),
+            ),
             backgroundColor: SSPColors.error,
           ),
         );

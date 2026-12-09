@@ -55,7 +55,10 @@ android {
                 }
                 signingConfig = releaseSigning
             } else {
-                signingConfig = signingConfigs.getByName("debug")
+                throw GradleException(
+                    "Production signing is required. Create android/key.properties " +
+                        "with the existing Google Play upload key configuration."
+                )
             }
             isMinifyEnabled = true
             isShrinkResources = true

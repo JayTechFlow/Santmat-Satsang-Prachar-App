@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "488234518159-of7vcj7q8bn3cav0spm9793tt4iqsi7b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.santmat.santmat_satsang_prachar",
+            "certificate_hash": "5cc0ca545136deda44e3d13d996a275b94c9d6dc"
+          }
+        },
+        {
           "client_id": "488234518159-pni31tnd5k4idemf3tau8q0ki11q6rfa.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
