@@ -4,7 +4,6 @@ import '../../../../shared/theme/app_radius.dart';
 import '../../domain/entities/reading_progress_entity.dart';
 import 'package:santmat_satsang_prachar/shared/widgets/ssp_image.dart';
 
-
 class ContinueReadingCard extends StatelessWidget {
   final ReadingProgressEntity progress;
   final VoidCallback onTap;

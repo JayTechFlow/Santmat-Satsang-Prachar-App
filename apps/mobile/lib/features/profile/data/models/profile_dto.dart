@@ -51,7 +51,8 @@ class ProfileDto {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     final customPhoto = data['customPhotoUrl'] as String?;
     final googlePhoto = data['googlePhotoUrl'] as String?;
-    final legacyPhoto = data['photoUrl'] as String? ?? data['photoURL'] as String?;
+    final legacyPhoto =
+        data['photoUrl'] as String? ?? data['photoURL'] as String?;
 
     return ProfileDto(
       id: doc.id,
@@ -70,7 +71,8 @@ class ProfileDto {
       languageCode: data['languageCode'] as String? ?? 'hi',
       themeMode: data['themeMode'] as String? ?? 'system',
       notificationsEnabled: data['notificationsEnabled'] as bool? ?? true,
-      devanagariFontScale: (data['devanagariFontScale'] as num?)?.toDouble() ?? 1.0,
+      devanagariFontScale:
+          (data['devanagariFontScale'] as num?)?.toDouble() ?? 1.0,
       audioQuality: data['audioQuality'] as String? ?? 'standard',
       memberSince:
           (data['memberSince'] as Timestamp?)?.toDate() ??

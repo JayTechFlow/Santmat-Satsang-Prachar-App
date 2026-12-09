@@ -18,7 +18,11 @@ import 'playback_session_reporter.dart';
 /// The server throttles writes (5 minutes), so these calls are cheap and are
 /// expected to no-op server-side for the common case.
 class AnalyticsHeartbeat extends ConsumerStatefulWidget {
-  const AnalyticsHeartbeat({super.key, required this.child, this.interval = const Duration(minutes: 5)});
+  const AnalyticsHeartbeat({
+    super.key,
+    required this.child,
+    this.interval = const Duration(minutes: 5),
+  });
 
   final Widget child;
   final Duration interval;

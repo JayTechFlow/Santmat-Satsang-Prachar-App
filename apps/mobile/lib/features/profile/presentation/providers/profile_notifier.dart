@@ -98,10 +98,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
 
     if (result.isSuccess && state.hasValue) {
       state = AsyncValue.data(
-        state.value!.copyWith(
-          customPhotoUrl: photoPath,
-          photoUrl: photoPath,
-        ),
+        state.value!.copyWith(customPhotoUrl: photoPath, photoUrl: photoPath),
       );
     }
     return result;
@@ -122,7 +119,9 @@ class ProfileNotifier extends Notifier<ProfileState> {
     return result;
   }
 
-  Future<Result<void>> updatePreferences(UserPreferenceEntity preferences) async {
+  Future<Result<void>> updatePreferences(
+    UserPreferenceEntity preferences,
+  ) async {
     final useCase = ref.read(updatePreferencesUseCaseProvider);
     final result = await useCase(preferences);
 

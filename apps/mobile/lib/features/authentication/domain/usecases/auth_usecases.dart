@@ -28,12 +28,11 @@ class VerifyPhoneNumberUseCase {
     required String phoneNumber,
     required Function(String verificationId) codeSent,
     required Function(Exception error) verificationFailed,
-  }) =>
-      _repository.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        codeSent: codeSent,
-        verificationFailed: verificationFailed,
-      );
+  }) => _repository.verifyPhoneNumber(
+    phoneNumber: phoneNumber,
+    codeSent: codeSent,
+    verificationFailed: verificationFailed,
+  );
 }
 
 /// Use case for signing in with phone verification code.
@@ -59,10 +58,7 @@ class RegisterWithPhoneUseCase {
   final AuthRepository _repository;
   const RegisterWithPhoneUseCase(this._repository);
 
-  Future<Result<UserEntity>> call({
-    required String name,
-    String? email,
-  }) =>
+  Future<Result<UserEntity>> call({required String name, String? email}) =>
       _repository.registerWithPhone(name: name, email: email);
 }
 
@@ -79,10 +75,7 @@ class RegisterUserProfileUseCase {
   final AuthRepository _repository;
   const RegisterUserProfileUseCase(this._repository);
 
-  Future<Result<UserEntity>> call({
-    required String name,
-    String? email,
-  }) =>
+  Future<Result<UserEntity>> call({required String name, String? email}) =>
       _repository.registerUserProfile(name: name, email: email);
 }
 

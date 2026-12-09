@@ -38,11 +38,15 @@ final mediaRepositoryProvider = Provider<IMediaRepository>((ref) {
   return MediaRepositoryImpl(ref.watch(mediaRemoteDataSourceProvider));
 });
 
-final playbackSessionReporterProvider = Provider<PlaybackSessionReporter>((ref) {
+final playbackSessionReporterProvider = Provider<PlaybackSessionReporter>((
+  ref,
+) {
   return PlaybackSessionReporter();
 });
 
-final playbackAnalyticsServiceProvider = Provider<PlaybackAnalyticsService>((ref) {
+final playbackAnalyticsServiceProvider = Provider<PlaybackAnalyticsService>((
+  ref,
+) {
   return PlaybackAnalyticsService(
     ref.watch(firebaseAnalyticsServiceProvider),
     sessionReporter: ref.watch(playbackSessionReporterProvider),
@@ -57,33 +61,43 @@ final offlineMediaServiceProvider = Provider<OfflineMediaService>((ref) {
   );
 });
 
-final mediaAssetDetailProvider = FutureProvider.family<MediaAsset, String>((ref, id) async {
+final mediaAssetDetailProvider = FutureProvider.family<MediaAsset, String>((
+  ref,
+  id,
+) async {
   final repo = ref.watch(mediaRepositoryProvider);
   final result = await repo.getById(id);
   if (result.isError) throw Exception(result.error);
   return result.data!;
 });
 
-final mediaAssetsListProvider = FutureProvider.family<List<MediaAsset>, ({
-  MediaType? type,
-  MediaCategory? category,
-  MediaStatus? status,
-  String? linkedEntityId,
-  int? limit,
-})>((ref, filter) async {
-  final repo = ref.watch(mediaRepositoryProvider);
-  final result = await repo.getAll(
-    type: filter.type,
-    category: filter.category,
-    status: filter.status,
-    linkedEntityId: filter.linkedEntityId,
-    limit: filter.limit,
-  );
-  if (result.isError) throw Exception(result.error);
-  return result.data!;
-});
+final mediaAssetsListProvider =
+    FutureProvider.family<
+      List<MediaAsset>,
+      ({
+        MediaType? type,
+        MediaCategory? category,
+        MediaStatus? status,
+        String? linkedEntityId,
+        int? limit,
+      })
+    >((ref, filter) async {
+      final repo = ref.watch(mediaRepositoryProvider);
+      final result = await repo.getAll(
+        type: filter.type,
+        category: filter.category,
+        status: filter.status,
+        linkedEntityId: filter.linkedEntityId,
+        limit: filter.limit,
+      );
+      if (result.isError) throw Exception(result.error);
+      return result.data!;
+    });
 
-final resolvedMediaUrlProvider = FutureProvider.family<String, String>((ref, path) async {
+final resolvedMediaUrlProvider = FutureProvider.family<String, String>((
+  ref,
+  path,
+) async {
   final resolver = ref.watch(mediaUrlResolverProvider);
   return await resolver.resolveDownloadUrl(path);
 });

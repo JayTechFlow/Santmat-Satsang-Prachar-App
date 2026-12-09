@@ -29,14 +29,19 @@ class SSPRadius {
   static final BorderRadius brPill = BorderRadius.circular(pill);
 
   // ShapeBorders for Material 3 Components
-  static final RoundedRectangleBorder shapeSmall =
-      RoundedRectangleBorder(borderRadius: brSmall);
-  static final RoundedRectangleBorder shapeMedium =
-      RoundedRectangleBorder(borderRadius: brMedium);
-  static final RoundedRectangleBorder shapeLarge =
-      RoundedRectangleBorder(borderRadius: brLarge);
-  static final RoundedRectangleBorder shapeExtraLarge =
-      RoundedRectangleBorder(borderRadius: brExtraLarge);
-  static final RoundedRectangleBorder shapePill =
-      RoundedRectangleBorder(borderRadius: brPill);
+  static final RoundedRectangleBorder shapeSmall = RoundedRectangleBorder(
+    borderRadius: brSmall,
+  );
+  static final RoundedRectangleBorder shapeMedium = RoundedRectangleBorder(
+    borderRadius: brMedium,
+  );
+  static final RoundedRectangleBorder shapeLarge = RoundedRectangleBorder(
+    borderRadius: brLarge,
+  );
+  static final RoundedRectangleBorder shapeExtraLarge = RoundedRectangleBorder(
+    borderRadius: brExtraLarge,
+  );
+  static final RoundedRectangleBorder shapePill = RoundedRectangleBorder(
+    borderRadius: brPill,
+  );
 }

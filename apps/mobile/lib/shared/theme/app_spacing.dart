@@ -49,4 +49,3 @@ class AppSpacing {
   static const SizedBox gapW48 = SSPSpacing.gapW48;
   static const SizedBox gapW64 = SizedBox(width: SSPSpacing.xxxl);
 }
-

@@ -12,8 +12,7 @@ import 'package:santmat_satsang_prachar/features/authentication/presentation/pro
 // A mock that only overrides methods that EXIST on the real AuthStateNotifier.
 // Dead email auth methods have been removed from the live codebase.
 // ---------------------------------------------------------------------------
-class MockTamperedAuthStateNotifier
-    extends Notifier<AsyncValue<SessionModel>>
+class MockTamperedAuthStateNotifier extends Notifier<AsyncValue<SessionModel>>
     implements AuthStateNotifier {
   UserEntity? _user;
   bool _tamperedToken = false;
@@ -59,15 +58,13 @@ class MockTamperedAuthStateNotifier
   Future<PhoneLoginResult> signInWithPhone(
     String verificationId,
     String smsCode,
-  ) async =>
-      const PhoneLoginResult.notRegistered();
+  ) async => const PhoneLoginResult.notRegistered();
 
   @override
   Future<Result<UserEntity>> authenticateForRegistration(
     String verificationId,
     String smsCode,
-  ) async =>
-      Result.failure(Exception('not implemented in mock'));
+  ) async => Result.failure(Exception('not implemented in mock'));
 
   @override
   Future<void> registerWithPhone({required String name, String? email}) async {}
@@ -77,7 +74,10 @@ class MockTamperedAuthStateNotifier
       const GoogleLoginResult.canceled();
 
   @override
-  Future<void> registerUserProfile({required String name, String? email}) async {}
+  Future<void> registerUserProfile({
+    required String name,
+    String? email,
+  }) async {}
 
   @override
   Future<void> signOut() async {}
@@ -89,9 +89,7 @@ void main() {
       final authNotifier = MockTamperedAuthStateNotifier();
 
       final container = ProviderContainer(
-        overrides: [
-          authStateProvider.overrideWith(() => authNotifier),
-        ],
+        overrides: [authStateProvider.overrideWith(() => authNotifier)],
       );
 
       // Force Riverpod to initialize the provider
@@ -103,7 +101,10 @@ void main() {
 
       final state = container.read(authStateProvider);
       expect(state.hasError, true);
-      expect(state.error.toString(), contains('Invalid or tampered token signatures'));
+      expect(
+        state.error.toString(),
+        contains('Invalid or tampered token signatures'),
+      );
     });
 
     test('Custom claims check prevents unauthorized role escalation', () {
@@ -114,7 +115,10 @@ void main() {
       );
 
       final engine = permissionEngine;
-      final hasAdminAccess = engine.hasPermission(regularContext.role, 'rbac.manage');
+      final hasAdminAccess = engine.hasPermission(
+        regularContext.role,
+        'rbac.manage',
+      );
       expect(hasAdminAccess, false);
 
       final adminContext = PermissionContext(
@@ -122,8 +126,10 @@ void main() {
         role: Role.developerSuperAdmin,
         isSuspended: false,
       );
-      final hasAdminAccessAfterEscalation =
-          engine.hasPermission(adminContext.role, 'rbac.manage');
+      final hasAdminAccessAfterEscalation = engine.hasPermission(
+        adminContext.role,
+        'rbac.manage',
+      );
       expect(hasAdminAccessAfterEscalation, true);
     });
 

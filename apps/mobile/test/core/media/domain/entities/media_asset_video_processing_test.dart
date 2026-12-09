@@ -9,30 +9,33 @@ import 'package:santmat_satsang_prachar/core/media/domain/value_objects/media_fo
 
 void main() {
   group('MediaAsset Sprint M3.4 Video Processing Engine Tests', () {
-    test('Video MediaMetadata parses resolution, duration, frame rate, codec, and posterUrl', () {
-      final meta = MediaMetadata(
-        filename: 'satsang_video.mp4',
-        originalFilename: 'satsang_video.mp4',
-        mimeType: 'video/mp4',
-        sizeBytes: 45000000,
-        extension: 'mp4',
-        width: 1920,
-        height: 1080,
-        duration: 600.0,
-        bitrate: 4500,
-        frameRate: 29.97,
-        videoCodec: 'H.264 (AVC)',
-        posterUrl: 'https://example.com/videos/satsang_poster.jpg',
-      );
+    test(
+      'Video MediaMetadata parses resolution, duration, frame rate, codec, and posterUrl',
+      () {
+        final meta = MediaMetadata(
+          filename: 'satsang_video.mp4',
+          originalFilename: 'satsang_video.mp4',
+          mimeType: 'video/mp4',
+          sizeBytes: 45000000,
+          extension: 'mp4',
+          width: 1920,
+          height: 1080,
+          duration: 600.0,
+          bitrate: 4500,
+          frameRate: 29.97,
+          videoCodec: 'H.264 (AVC)',
+          posterUrl: 'https://example.com/videos/satsang_poster.jpg',
+        );
 
-      expect(meta.width, equals(1920));
-      expect(meta.height, equals(1080));
-      expect(meta.duration, equals(600.0));
-      expect(meta.humanReadableDuration, equals('10m 0s'));
-      expect(meta.frameRate, equals(29.97));
-      expect(meta.videoCodec, equals('H.264 (AVC)'));
-      expect(meta.posterUrl, contains('poster.jpg'));
-    });
+        expect(meta.width, equals(1920));
+        expect(meta.height, equals(1080));
+        expect(meta.duration, equals(600.0));
+        expect(meta.humanReadableDuration, equals('10m 0s'));
+        expect(meta.frameRate, equals(29.97));
+        expect(meta.videoCodec, equals('H.264 (AVC)'));
+        expect(meta.posterUrl, contains('poster.jpg'));
+      },
+    );
 
     test('Video MediaAsset correctly identifies video type and status', () {
       final asset = MediaAsset(

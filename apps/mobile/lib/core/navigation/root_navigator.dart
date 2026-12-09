@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 ///
 /// Lives in `core/navigation` so both the router and the navigation policy can
 /// reach it without depending on the router file itself.
-final GlobalKey<NavigatorState> rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'sspRootNavigator');
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'sspRootNavigator',
+);
 
 /// Number of pages currently held by the root navigator.
 ///

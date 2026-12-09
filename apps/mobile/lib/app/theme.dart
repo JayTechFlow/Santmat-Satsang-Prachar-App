@@ -189,4 +189,3 @@ class AppTheme {
   static ThemeData get lightTheme => SSPTheme.lightTheme;
   static ThemeData get darkTheme => SSPTheme.darkTheme;
 }
-

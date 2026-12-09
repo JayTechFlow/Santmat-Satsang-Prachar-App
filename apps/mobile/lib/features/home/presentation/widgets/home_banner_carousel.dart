@@ -18,10 +18,7 @@ import 'home_banner_card.dart';
 class HomeBannerCarousel extends StatefulWidget {
   final List<FeaturedBannerEntity> banners;
 
-  const HomeBannerCarousel({
-    super.key,
-    required this.banners,
-  });
+  const HomeBannerCarousel({super.key, required this.banners});
 
   @override
   State<HomeBannerCarousel> createState() => _HomeBannerCarouselState();
@@ -147,8 +144,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                   color: isActive
                       ? const Color(0xFFD97706) // Warm devotional amber
                       : Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0x559CA3AF)
-                          : const Color(0x4078350F),
+                      ? const Color(0x559CA3AF)
+                      : const Color(0x4078350F),
                   borderRadius: BorderRadius.circular(3.0),
                 ),
               );

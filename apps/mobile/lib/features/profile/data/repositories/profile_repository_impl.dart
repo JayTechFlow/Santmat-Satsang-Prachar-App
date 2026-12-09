@@ -35,17 +35,21 @@ class ProfileRepositoryImpl implements ProfileRepository {
         // Retain user's custom application profile name if set; fallback to Google displayName
         name: profile.name.trim().isNotEmpty
             ? profile.name
-            : ((authName != null && authName.trim().isNotEmpty) ? authName : 'सत्संग प्रेमी'),
+            : ((authName != null && authName.trim().isNotEmpty)
+                  ? authName
+                  : 'सत्संग प्रेमी'),
         email: (profile.email != null && profile.email!.trim().isNotEmpty)
             ? profile.email
             : authEmail,
         googlePhotoUrl: googlePhoto,
         // photoUrl reflects effective photo: custom photo first, then Google photo
-        photoUrl: (profile.customPhotoUrl != null && profile.customPhotoUrl!.trim().isNotEmpty)
+        photoUrl:
+            (profile.customPhotoUrl != null &&
+                profile.customPhotoUrl!.trim().isNotEmpty)
             ? profile.customPhotoUrl
             : ((googlePhoto != null && googlePhoto.trim().isNotEmpty)
-                ? googlePhoto
-                : profile.photoUrl),
+                  ? googlePhoto
+                  : profile.photoUrl),
       );
 
       return Result.success(merged);
@@ -83,7 +87,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
       final fileName = 'avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final storagePath = 'avatars/$_userId/$fileName';
 
-      final downloadUrl = await _storageService.uploadFile(storagePath, imageFile);
+      final downloadUrl = await _storageService.uploadFile(
+        storagePath,
+        imageFile,
+      );
       await _dataSource.updateProfilePhoto(
         userId: _userId,
         photoPath: downloadUrl,
@@ -113,10 +120,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       if (_userId.isEmpty) {
         return Result.failure(Exception('User not authenticated'));
       }
-      await _dataSource.updateProfilePhoto(
-        userId: _userId,
-        photoPath: null,
-      );
+      await _dataSource.updateProfilePhoto(userId: _userId, photoPath: null);
       return const Result.success(null);
     } on Exception catch (e) {
       return Result.failure(e);

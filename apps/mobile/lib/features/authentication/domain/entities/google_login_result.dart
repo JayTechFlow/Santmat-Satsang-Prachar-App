@@ -8,21 +8,21 @@ class GoogleLoginResult {
   final Exception? error;
 
   const GoogleLoginResult.success(this.user)
-      : status = GoogleLoginStatus.success,
-        error = null;
+    : status = GoogleLoginStatus.success,
+      error = null;
 
   const GoogleLoginResult.notRegistered(this.user)
-      : status = GoogleLoginStatus.notRegistered,
-        error = null;
+    : status = GoogleLoginStatus.notRegistered,
+      error = null;
 
   const GoogleLoginResult.canceled()
-      : status = GoogleLoginStatus.canceled,
-        user = null,
-        error = null;
+    : status = GoogleLoginStatus.canceled,
+      user = null,
+      error = null;
 
   const GoogleLoginResult.failure([this.error])
-      : status = GoogleLoginStatus.failure,
-        user = null;
+    : status = GoogleLoginStatus.failure,
+      user = null;
 
   bool get isSuccess => status == GoogleLoginStatus.success;
   bool get isNotRegistered => status == GoogleLoginStatus.notRegistered;

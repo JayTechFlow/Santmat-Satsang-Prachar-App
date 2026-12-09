@@ -73,7 +73,9 @@ Future<void> bootstrap(Widget Function() builder) async {
         options: DefaultFirebaseOptions.currentPlatform,
       );
 
-      developer.log('BOOTSTRAP: 2. Parallelizing independent initializations...');
+      developer.log(
+        'BOOTSTRAP: 2. Parallelizing independent initializations...',
+      );
       final results = await Future.wait([
         _activateAppCheck(),
         _initCrashlytics(),

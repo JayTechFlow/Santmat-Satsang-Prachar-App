@@ -34,27 +34,28 @@ class FirestoreAudioDataSource implements AudioDataSource {
   /// across all pages, not just the first one.
   @override
   Future<List<AudioEntity>> getLatestAudio() async {
-    final docs = await fetchAllPages<
-      QueryDocumentSnapshot<Map<String, dynamic>>,
-      QueryDocumentSnapshot<Map<String, dynamic>>
-    >(
-      pageSize: cataloguePageSize,
-      fetchPage: (cursor) async {
-        Query<Map<String, dynamic>> page = FirebaseFirestore.instance
-            .collection(FirestoreCollections.audio)
-            .where('status', isEqualTo: 'प्रकाशित')
-            .orderBy('createdAt', descending: true)
-            .limit(cataloguePageSize);
-        if (cursor != null) {
-          page = page.startAfterDocument(cursor);
-        }
-        final snapshot = await page.get();
-        return FetchPage(
-          items: snapshot.docs,
-          nextCursor: snapshot.docs.isEmpty ? null : snapshot.docs.last,
+    final docs =
+        await fetchAllPages<
+          QueryDocumentSnapshot<Map<String, dynamic>>,
+          QueryDocumentSnapshot<Map<String, dynamic>>
+        >(
+          pageSize: cataloguePageSize,
+          fetchPage: (cursor) async {
+            Query<Map<String, dynamic>> page = FirebaseFirestore.instance
+                .collection(FirestoreCollections.audio)
+                .where('status', isEqualTo: 'प्रकाशित')
+                .orderBy('createdAt', descending: true)
+                .limit(cataloguePageSize);
+            if (cursor != null) {
+              page = page.startAfterDocument(cursor);
+            }
+            final snapshot = await page.get();
+            return FetchPage(
+              items: snapshot.docs,
+              nextCursor: snapshot.docs.isEmpty ? null : snapshot.docs.last,
+            );
+          },
         );
-      },
-    );
 
     return distinctBy(
       docs.map((doc) => AudioDto.fromFirestore(doc).toEntity()),

@@ -14,10 +14,12 @@ void main() {
   group('A1 — exact four labels and exact order', () {
     test('registry holds exactly the four product categories', () {
       expect(SearchCategories.all, hasLength(4));
-      expect(
-        SearchCategories.uiLabels,
-        <String>['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत'],
-      );
+      expect(SearchCategories.uiLabels, <String>[
+        'सभी भजन',
+        'शाही भजनावली',
+        'पदावली भजन',
+        'स्वागत गीत',
+      ]);
     });
 
     test('order values are 0..3 and match list position', () {
@@ -49,8 +51,10 @@ void main() {
     });
 
     test('registry is unmodifiable — no custom categories can be appended', () {
-      expect(() => SearchCategories.all.add(SearchCategories.allBhajan),
-          throwsUnsupportedError);
+      expect(
+        () => SearchCategories.all.add(SearchCategories.allBhajan),
+        throwsUnsupportedError,
+      );
     });
 
     test('exactly one ALL sentinel exists and it is the default', () {
@@ -65,24 +69,31 @@ void main() {
   });
 
   group('A3 — canonical production mapping is preserved', () {
-    test('शाही भजनावली maps to both canonical and legacy stored data values', () {
-      expect(
-        SearchCategories.shahiBhajanavali.canonicalDataValues,
-        contains('शाही भजनावली'),
-      );
-      expect(
-        SearchCategories.shahiBhajanavali.canonicalDataValues,
-        contains('शाही भजनवाली'),
-      );
-      expect(
-        SearchCategories.shahiBhajanavali.matches(cat('bhajan', 'शाही भजनावली')),
-        isTrue,
-      );
-      expect(
-        SearchCategories.shahiBhajanavali.matches(cat('bhajan', 'शाही भजनवाली')),
-        isTrue,
-      );
-    });
+    test(
+      'शाही भजनावली maps to both canonical and legacy stored data values',
+      () {
+        expect(
+          SearchCategories.shahiBhajanavali.canonicalDataValues,
+          contains('शाही भजनावली'),
+        );
+        expect(
+          SearchCategories.shahiBhajanavali.canonicalDataValues,
+          contains('शाही भजनवाली'),
+        );
+        expect(
+          SearchCategories.shahiBhajanavali.matches(
+            cat('bhajan', 'शाही भजनावली'),
+          ),
+          isTrue,
+        );
+        expect(
+          SearchCategories.shahiBhajanavali.matches(
+            cat('bhajan', 'शाही भजनवाली'),
+          ),
+          isTrue,
+        );
+      },
+    );
 
     test('पदावली भजन maps to the existing "पदावली भजन" data value', () {
       expect(
@@ -106,13 +117,18 @@ void main() {
       );
     });
 
-    test('ALL sentinel has no production values and applies no restriction',
-        () {
-      expect(SearchCategories.allBhajan.canonicalDataValues, isEmpty);
-      expect(SearchCategories.allBhajan.matches(cat('aarti', 'आरती')), isTrue);
-      expect(SearchCategories.allBhajan.matches(cat('', '')), isTrue);
-      expect(SearchCategories.allBhajan.matches(null), isTrue);
-    });
+    test(
+      'ALL sentinel has no production values and applies no restriction',
+      () {
+        expect(SearchCategories.allBhajan.canonicalDataValues, isEmpty);
+        expect(
+          SearchCategories.allBhajan.matches(cat('aarti', 'आरती')),
+          isTrue,
+        );
+        expect(SearchCategories.allBhajan.matches(cat('', '')), isTrue);
+        expect(SearchCategories.allBhajan.matches(null), isTrue);
+      },
+    );
   });
 
   group('A4 — centralized matching is reusable and strict', () {
@@ -149,16 +165,21 @@ void main() {
       }
     });
 
-    test('matching is Unicode/whitespace tolerant but still category-scoped', () {
-      expect(
-        SearchCategories.shahiBhajanavali.matches(cat('x', '  शाही   भजनावली ')),
-        isTrue,
-      );
-      expect(
-        SearchCategories.padavaliBhajan.matches(cat('x', 'पदावली भजन')),
-        isTrue,
-      );
-    });
+    test(
+      'matching is Unicode/whitespace tolerant but still category-scoped',
+      () {
+        expect(
+          SearchCategories.shahiBhajanavali.matches(
+            cat('x', '  शाही   भजनावली '),
+          ),
+          isTrue,
+        );
+        expect(
+          SearchCategories.padavaliBhajan.matches(cat('x', 'पदावली भजन')),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('A5 — lookups by label and id', () {
@@ -198,39 +219,43 @@ void main() {
     });
   });
 
-  group('A6 — the mobile category data model is exactly the four categories',
-      () {
-    test('the transport list has exactly 4 entries in product order', () {
-      final categories = SearchCategories.audioCategories;
-      expect(categories, hasLength(4));
-      expect(
-        categories.map((c) => c.id).toList(),
-        <String>[
+  group(
+    'A6 — the mobile category data model is exactly the four categories',
+    () {
+      test('the transport list has exactly 4 entries in product order', () {
+        final categories = SearchCategories.audioCategories;
+        expect(categories, hasLength(4));
+        expect(categories.map((c) => c.id).toList(), <String>[
           'allBhajan',
           'shahiBhajanavali',
           'padavaliBhajan',
           'swagatGeet',
-        ],
-      );
-      expect(
-        categories.map((c) => c.name).toList(),
-        <String>['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत'],
-      );
-    });
+        ]);
+        expect(categories.map((c) => c.name).toList(), <String>[
+          'सभी भजन',
+          'शाही भजनावली',
+          'पदावली भजन',
+          'स्वागत गीत',
+        ]);
+      });
 
-    test('the Admin/custom "general" category is never part of the model', () {
-      final labels = SearchCategories.audioCategories.map((c) => c.name);
-      final ids = SearchCategories.audioCategories.map((c) => c.id);
-      expect(labels, isNot(contains('General')));
-      expect(ids, isNot(contains(contains('general'))));
-    });
+      test(
+        'the Admin/custom "general" category is never part of the model',
+        () {
+          final labels = SearchCategories.audioCategories.map((c) => c.name);
+          final ids = SearchCategories.audioCategories.map((c) => c.id);
+          expect(labels, isNot(contains('General')));
+          expect(ids, isNot(contains(contains('general'))));
+        },
+      );
 
-    test('the transport list follows the registry exactly', () {
-      final categories = SearchCategories.audioCategories;
-      for (var i = 0; i < SearchCategories.all.length; i++) {
-        expect(categories[i].id, SearchCategories.all[i].id.name);
-        expect(categories[i].name, SearchCategories.all[i].uiLabel);
-      }
-    });
-  });
+      test('the transport list follows the registry exactly', () {
+        final categories = SearchCategories.audioCategories;
+        for (var i = 0; i < SearchCategories.all.length; i++) {
+          expect(categories[i].id, SearchCategories.all[i].id.name);
+          expect(categories[i].name, SearchCategories.all[i].uiLabel);
+        }
+      });
+    },
+  );
 }

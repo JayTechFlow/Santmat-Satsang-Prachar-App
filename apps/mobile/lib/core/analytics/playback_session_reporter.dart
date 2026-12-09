@@ -26,8 +26,8 @@ class PlaybackSessionReporter {
   PlaybackSessionReporter({
     FirebaseFunctions? functionsOverride,
     FirebaseAuth? authOverride,
-  })  : _functionsOverride = functionsOverride,
-        _authOverride = authOverride;
+  }) : _functionsOverride = functionsOverride,
+       _authOverride = authOverride;
 
   static const String _recordFunction = 'analytics-recordPlaybackSession';
   static const String _heartbeatFunction = 'analytics-touchActiveUser';
@@ -40,7 +40,8 @@ class PlaybackSessionReporter {
   final FirebaseAuth? _authOverride;
   final Random _random = Random();
 
-  FirebaseFunctions get _functions => _functionsOverride ?? FirebaseFunctions.instance;
+  FirebaseFunctions get _functions =>
+      _functionsOverride ?? FirebaseFunctions.instance;
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
 
   /// Generates a session id that satisfies the server contract.
@@ -82,8 +83,10 @@ class PlaybackSessionReporter {
         if (category != null) 'category': category,
         'startedAt': startedAtMs,
         'listenedSeconds': listenedSeconds < 0 ? 0 : listenedSeconds,
-        if (mediaDurationSeconds != null) 'mediaDurationSeconds': mediaDurationSeconds,
-        if (endPositionSeconds != null) 'endPositionSeconds': endPositionSeconds,
+        if (mediaDurationSeconds != null)
+          'mediaDurationSeconds': mediaDurationSeconds,
+        if (endPositionSeconds != null)
+          'endPositionSeconds': endPositionSeconds,
         'completed': completed,
       });
       return true;

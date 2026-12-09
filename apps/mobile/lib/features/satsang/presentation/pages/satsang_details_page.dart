@@ -27,7 +27,8 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
   final double _audioProgress = 0.25;
 
   Future<void> _shareSatsang(SatsangEntity satsang) async {
-    final shareText = '${satsang.title}\nवक्ता: ${satsang.speaker.name}\n\n${satsang.description}\n\n— संतमत सत्संग प्रचार';
+    final shareText =
+        '${satsang.title}\nवक्ता: ${satsang.speaker.name}\n\n${satsang.description}\n\n— संतमत सत्संग प्रचार';
     try {
       await SharePlus.instance.share(ShareParams(text: shareText));
     } catch (_) {
@@ -46,7 +47,11 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_isBookmarked ? 'सत्संग बुकमार्क में जोड़ा गया' : 'सत्संग बुकमार्क से हटाया गया'),
+        content: Text(
+          _isBookmarked
+              ? 'सत्संग बुकमार्क में जोड़ा गया'
+              : 'सत्संग बुकमार्क से हटाया गया',
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -73,7 +78,10 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
               _buildHeroAppBar(theme, isDark, satsang),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 16.0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -92,7 +100,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                           'विषय टैग (Topics)',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.amber.shade400 : const Color(0xFFB45309),
+                            color: isDark
+                                ? Colors.amber.shade400
+                                : const Color(0xFFB45309),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -102,12 +112,18 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                           children: satsang.tags.map((tag) {
                             return Chip(
                               label: Text('#$tag'),
-                              backgroundColor: isDark ? const Color(0xFF2E2A25) : const Color(0xFFFEF3C7),
+                              backgroundColor: isDark
+                                  ? const Color(0xFF2E2A25)
+                                  : const Color(0xFFFEF3C7),
                               side: BorderSide(
-                                color: isDark ? Colors.amber.shade800 : const Color(0xFFFDE68A),
+                                color: isDark
+                                    ? Colors.amber.shade800
+                                    : const Color(0xFFFDE68A),
                               ),
                               labelStyle: TextStyle(
-                                color: isDark ? Colors.amber.shade200 : const Color(0xFF92400E),
+                                color: isDark
+                                    ? Colors.amber.shade200
+                                    : const Color(0xFF92400E),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),
@@ -131,7 +147,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
     return SliverAppBar(
       expandedHeight: 260,
       pinned: true,
-      backgroundColor: isDark ? const Color(0xFF181614) : const Color(0xFF7F1D1D),
+      backgroundColor: isDark
+          ? const Color(0xFF181614)
+          : const Color(0xFF7F1D1D),
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.only(left: 16, right: 16, bottom: 14),
         title: Text(
@@ -154,8 +172,14 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                   : satsang.thumbnailUrl,
               fit: BoxFit.cover,
               errorWidget: (_, __, ___) => Container(
-                color: isDark ? const Color(0xFF2A241F) : const Color(0xFFB45309),
-                child: const Icon(Icons.menu_book, color: Colors.white, size: 60),
+                color: isDark
+                    ? const Color(0xFF2A241F)
+                    : const Color(0xFFB45309),
+                child: const Icon(
+                  Icons.menu_book,
+                  color: Colors.white,
+                  size: 60,
+                ),
               ),
             ),
             const DecoratedBox(
@@ -188,26 +212,43 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
     );
   }
 
-  Widget _buildSpeakerCard(ThemeData theme, bool isDark, SatsangEntity satsang) {
+  Widget _buildSpeakerCard(
+    ThemeData theme,
+    bool isDark,
+    SatsangEntity satsang,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF221E1B) : const Color(0xFFFFFBF2),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.amber.shade900.withAlpha(60) : const Color(0xFFFDE68A),
+          color: isDark
+              ? Colors.amber.shade900.withAlpha(60)
+              : const Color(0xFFFDE68A),
         ),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: isDark ? Colors.amber.shade900 : const Color(0xFFFEF3C7),
-            backgroundImage: satsang.speaker.photoUrl != null && satsang.speaker.photoUrl!.isNotEmpty
+            backgroundColor: isDark
+                ? Colors.amber.shade900
+                : const Color(0xFFFEF3C7),
+            backgroundImage:
+                satsang.speaker.photoUrl != null &&
+                    satsang.speaker.photoUrl!.isNotEmpty
                 ? NetworkImage(satsang.speaker.photoUrl!)
                 : null,
-            child: (satsang.speaker.photoUrl == null || satsang.speaker.photoUrl!.isEmpty)
-                ? Icon(Icons.person, color: isDark ? Colors.amber.shade300 : const Color(0xFFB45309))
+            child:
+                (satsang.speaker.photoUrl == null ||
+                    satsang.speaker.photoUrl!.isEmpty)
+                ? Icon(
+                    Icons.person,
+                    color: isDark
+                        ? Colors.amber.shade300
+                        : const Color(0xFFB45309),
+                  )
                 : null,
           ),
           const SizedBox(width: 14),
@@ -221,7 +262,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                       satsang.speaker.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.amber.shade400 : const Color(0xFF7F1D1D),
+                        color: isDark
+                            ? Colors.amber.shade400
+                            : const Color(0xFF7F1D1D),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -230,9 +273,13 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  satsang.location.isNotEmpty ? satsang.location : 'संतमत सत्संग आश्रम',
+                  satsang.location.isNotEmpty
+                      ? satsang.location
+                      : 'संतमत सत्संग आश्रम',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark ? const Color(0xFFA8A29E) : const Color(0xFF57534E),
+                    color: isDark
+                        ? const Color(0xFFA8A29E)
+                        : const Color(0xFF57534E),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -240,9 +287,14 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                   spacing: 6,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.amber.shade900.withAlpha(80) : const Color(0xFFFEF3C7),
+                        color: isDark
+                            ? Colors.amber.shade900.withAlpha(80)
+                            : const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -250,14 +302,21 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.amber.shade300 : const Color(0xFFB45309),
+                          color: isDark
+                              ? Colors.amber.shade300
+                              : const Color(0xFFB45309),
                         ),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF332D27) : const Color(0xFFE5E7EB),
+                        color: isDark
+                            ? const Color(0xFF332D27)
+                            : const Color(0xFFE5E7EB),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -265,7 +324,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? const Color(0xFFD6D3D1) : const Color(0xFF374151),
+                          color: isDark
+                              ? const Color(0xFFD6D3D1)
+                              : const Color(0xFF374151),
                         ),
                       ),
                     ),
@@ -279,8 +340,14 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
     );
   }
 
-  Widget _buildAudioPlayerCard(ThemeData theme, bool isDark, SatsangEntity satsang) {
-    final primaryColor = isDark ? Colors.amber.shade400 : const Color(0xFFB45309);
+  Widget _buildAudioPlayerCard(
+    ThemeData theme,
+    bool isDark,
+    SatsangEntity satsang,
+  ) {
+    final primaryColor = isDark
+        ? Colors.amber.shade400
+        : const Color(0xFFB45309);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -288,7 +355,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
         color: isDark ? const Color(0xFF1E1A17) : const Color(0xFFFFFBF0),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.amber.shade900.withAlpha(100) : const Color(0xFFFDE68A),
+          color: isDark
+              ? Colors.amber.shade900.withAlpha(100)
+              : const Color(0xFFFDE68A),
         ),
       ),
       child: Row(
@@ -298,7 +367,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             icon: Icon(
-              _isPlayingAudio ? Icons.pause_circle_filled : Icons.play_circle_fill,
+              _isPlayingAudio
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_fill,
               color: primaryColor,
             ),
             onPressed: () {
@@ -313,7 +384,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isPlayingAudio ? 'सत्संग प्रवर्द्धन जारी है...' : 'सत्संग ऑडियो सुनें',
+                  _isPlayingAudio
+                      ? 'सत्संग प्रवर्द्धन जारी है...'
+                      : 'सत्संग ऑडियो सुनें',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -323,7 +396,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 const SizedBox(height: 4),
                 LinearProgressIndicator(
                   value: _audioProgress,
-                  backgroundColor: isDark ? const Color(0xFF292524) : const Color(0xFFE5E7EB),
+                  backgroundColor: isDark
+                      ? const Color(0xFF292524)
+                      : const Color(0xFFE5E7EB),
                   color: primaryColor,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -364,7 +439,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? const Color(0xFFA8A29E) : const Color(0xFF57534E),
+                  color: isDark
+                      ? const Color(0xFFA8A29E)
+                      : const Color(0xFF57534E),
                 ),
               ),
               const SizedBox(width: 6),
@@ -380,7 +457,10 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Text(
                   '${_fontSize.toInt()}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               IconButton(
@@ -400,7 +480,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? const Color(0xFFA8A29E) : const Color(0xFF57534E),
+                  color: isDark
+                      ? const Color(0xFFA8A29E)
+                      : const Color(0xFF57534E),
                 ),
               ),
               const SizedBox(width: 6),
@@ -424,7 +506,11 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
     );
   }
 
-  Widget _buildSpiritualQuoteCard(ThemeData theme, bool isDark, SatsangEntity satsang) {
+  Widget _buildSpiritualQuoteCard(
+    ThemeData theme,
+    bool isDark,
+    SatsangEntity satsang,
+  ) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -454,7 +540,9 @@ class _SatsangDetailsPageState extends ConsumerState<SatsangDetailsPage> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.amber.shade300 : const Color(0xFF92400E),
+                  color: isDark
+                      ? Colors.amber.shade300
+                      : const Color(0xFF92400E),
                 ),
               ),
             ],

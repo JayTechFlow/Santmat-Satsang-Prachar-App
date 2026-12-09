@@ -18,7 +18,8 @@ const String kCorrectOtp = '123456';
 const String kWrongOtp = '000000';
 
 // ignore: subtype_of_sealed_class
-class FakeDocumentSnapshot extends Fake implements DocumentSnapshot<Map<String, dynamic>> {
+class FakeDocumentSnapshot extends Fake
+    implements DocumentSnapshot<Map<String, dynamic>> {
   final Map<String, dynamic>? _data;
   FakeDocumentSnapshot(this._data);
 
@@ -88,7 +89,9 @@ class FakeAuthRepository implements AuthRepository {
     if (_customClaimSuspended) {
       return Result.failure(Exception('Account is suspended'));
     }
-    return Result.success(SessionModel(user: _currentUser, isFirstLaunch: _isFirstLaunch));
+    return Result.success(
+      SessionModel(user: _currentUser, isFirstLaunch: _isFirstLaunch),
+    );
   }
 
   @override
@@ -117,7 +120,9 @@ class FakeAuthRepository implements AuthRepository {
   ) async {
     if (smsCode != kCorrectOtp) {
       return Result.failure(
-        Exception('The sms verification code is invalid. [ invalid-verification-code ]'),
+        Exception(
+          'The sms verification code is invalid. [ invalid-verification-code ]',
+        ),
       );
     }
     final phone = _phoneByVerificationId[verificationId] ?? '+0000000000';
@@ -133,9 +138,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Result<bool>> hasRegisteredProfile(String userId) async {
-    return Result.success(
-      _firestore.db['users']?.containsKey(userId) ?? false,
-    );
+    return Result.success(_firestore.db['users']?.containsKey(userId) ?? false);
   }
 
   @override
@@ -153,7 +156,9 @@ class FakeAuthRepository implements AuthRepository {
     final profileExists = (_firestore.db['users']?.containsKey(uid)) ?? false;
     if (profileExists) {
       return Result.failure(
-        Exception('This mobile number is already registered. Please sign in instead.'),
+        Exception(
+          'This mobile number is already registered. Please sign in instead.',
+        ),
       );
     }
     try {
@@ -229,8 +234,52 @@ void main() {
       fakeAuth = FakeAuthRepository(fakeFirestore);
     });
 
-    testWidgets('Phone registration success — Firestore profile has role=mobile_user',
-        (WidgetTester tester) async {
+    testWidgets(
+      'Phone registration success — Firestore profile has role=mobile_user',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              firestoreServiceProvider.overrideWithValue(fakeFirestore),
+              authRepositoryProvider.overrideWithValue(fakeAuth),
+            ],
+            child: const App(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Simulate OTP verified
+        await fakeAuth.verifyPhoneNumber(
+          phoneNumber: kTestPhone,
+          codeSent: (vid) => null,
+          verificationFailed: (err) => null,
+        );
+        final signInResult = await fakeAuth.signInWithPhone(
+          fakeAuth._lastVerificationId!,
+          kCorrectOtp,
+        );
+        expect(signInResult.isSuccess, true);
+
+        // Register profile
+        final regResult = await fakeAuth.registerWithPhone(
+          name: 'SSP Test User',
+          email: 'test@ssp.org',
+        );
+        expect(regResult.isSuccess, true);
+
+        // Verify Firestore profile
+        final uid = fakeAuth.currentUserId!;
+        final doc = await fakeFirestore.getDocument('users', uid);
+        expect(doc.exists, true);
+        expect(doc['role'], 'mobile_user');
+        expect(doc['status'], 'active');
+        expect(doc['email'], 'test@ssp.org');
+      },
+    );
+
+    testWidgets('Phone registration Firestore rollback on write failure', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -248,48 +297,10 @@ void main() {
         codeSent: (vid) => null,
         verificationFailed: (err) => null,
       );
-      final signInResult = await fakeAuth.signInWithPhone(
+      await fakeAuth.signInWithPhone(
         fakeAuth._lastVerificationId!,
         kCorrectOtp,
       );
-      expect(signInResult.isSuccess, true);
-
-      // Register profile
-      final regResult = await fakeAuth.registerWithPhone(
-        name: 'SSP Test User',
-        email: 'test@ssp.org',
-      );
-      expect(regResult.isSuccess, true);
-
-      // Verify Firestore profile
-      final uid = fakeAuth.currentUserId!;
-      final doc = await fakeFirestore.getDocument('users', uid);
-      expect(doc.exists, true);
-      expect(doc['role'], 'mobile_user');
-      expect(doc['status'], 'active');
-      expect(doc['email'], 'test@ssp.org');
-    });
-
-    testWidgets('Phone registration Firestore rollback on write failure',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            firestoreServiceProvider.overrideWithValue(fakeFirestore),
-            authRepositoryProvider.overrideWithValue(fakeAuth),
-          ],
-          child: const App(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Simulate OTP verified
-      await fakeAuth.verifyPhoneNumber(
-        phoneNumber: kTestPhone,
-        codeSent: (vid) => null,
-        verificationFailed: (err) => null,
-      );
-      await fakeAuth.signInWithPhone(fakeAuth._lastVerificationId!, kCorrectOtp);
 
       // Simulate Firestore failure
       fakeFirestore.shouldFail = true;
@@ -299,8 +310,9 @@ void main() {
       expect(fakeAuth._currentUser, isNull); // rollback: cleared currentUser
     });
 
-    testWidgets('Invalid OTP is rejected with correct Firebase error code',
-        (WidgetTester tester) async {
+    testWidgets('Invalid OTP is rejected with correct Firebase error code', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -327,8 +339,9 @@ void main() {
       expect(result.error.toString(), contains('invalid-verification-code'));
     });
 
-    testWidgets('Unregistered phone — hasRegisteredProfile returns false',
-        (WidgetTester tester) async {
+    testWidgets('Unregistered phone — hasRegisteredProfile returns false', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -345,7 +358,10 @@ void main() {
         codeSent: (vid) => null,
         verificationFailed: (err) => null,
       );
-      await fakeAuth.signInWithPhone(fakeAuth._lastVerificationId!, kCorrectOtp);
+      await fakeAuth.signInWithPhone(
+        fakeAuth._lastVerificationId!,
+        kCorrectOtp,
+      );
       final uid = fakeAuth.currentUserId!;
 
       final hasProfile = await fakeAuth.hasRegisteredProfile(uid);
@@ -353,7 +369,9 @@ void main() {
       expect(hasProfile.data, false); // No Firestore doc was created
     });
 
-    testWidgets('Duplicate phone registration is rejected', (WidgetTester tester) async {
+    testWidgets('Duplicate phone registration is rejected', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -371,17 +389,24 @@ void main() {
         codeSent: (vid) => null,
         verificationFailed: (err) => null,
       );
-      await fakeAuth.signInWithPhone(fakeAuth._lastVerificationId!, kCorrectOtp);
+      await fakeAuth.signInWithPhone(
+        fakeAuth._lastVerificationId!,
+        kCorrectOtp,
+      );
       final firstReg = await fakeAuth.registerWithPhone(name: 'First User');
       expect(firstReg.isSuccess, true);
 
       // Second registration attempt with same phone
-      final secondReg = await fakeAuth.registerWithPhone(name: 'Duplicate User');
+      final secondReg = await fakeAuth.registerWithPhone(
+        name: 'Duplicate User',
+      );
       expect(secondReg.isSuccess, false);
       expect(secondReg.error.toString(), contains('already registered'));
     });
 
-    testWidgets('Phone sign in + sign out + session restore', (WidgetTester tester) async {
+    testWidgets('Phone sign in + sign out + session restore', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -416,7 +441,9 @@ void main() {
       expect(session.data?.user, isNull);
     });
 
-    testWidgets('Suspended account rejects checkSession', (WidgetTester tester) async {
+    testWidgets('Suspended account rejects checkSession', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

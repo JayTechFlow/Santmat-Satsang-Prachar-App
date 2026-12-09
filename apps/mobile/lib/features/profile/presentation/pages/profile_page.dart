@@ -588,5 +588,4 @@ class ProfilePage extends ConsumerWidget {
       ),
     );
   }
-
 }

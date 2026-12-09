@@ -73,7 +73,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
       try {
         final emailText = _emailController.text.trim();
-        final result = await ref.read(profileStateProvider.notifier).updateProfile(
+        final result = await ref
+            .read(profileStateProvider.notifier)
+            .updateProfile(
               name: _nameController.text.trim(),
               phone: PhoneNumberUtils.normalizeToE164(_phoneController.text),
               email: emailText.isNotEmpty ? emailText : null,

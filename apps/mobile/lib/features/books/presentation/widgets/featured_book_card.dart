@@ -4,7 +4,6 @@ import '../../../../shared/theme/app_radius.dart';
 import '../../domain/entities/book_entity.dart';
 import 'package:santmat_satsang_prachar/shared/widgets/ssp_image.dart';
 
-
 class FeaturedBookCard extends StatelessWidget {
   final BookEntity book;
   final VoidCallback onTap;
@@ -15,7 +14,10 @@ class FeaturedBookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 160,
-      margin: const EdgeInsets.only(right: AppSpacing.sp16, left: AppSpacing.sp16),
+      margin: const EdgeInsets.only(
+        right: AppSpacing.sp16,
+        left: AppSpacing.sp16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

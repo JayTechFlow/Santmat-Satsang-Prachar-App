@@ -14,15 +14,16 @@ import '../../domain/entities/satsang_entity.dart';
 import '../../domain/entities/satsang_filter_entity.dart';
 import '../providers/satsang_providers.dart';
 
-final categorySatsangsProvider = FutureProvider.family<List<SatsangEntity>, String>((ref, categoryId) async {
-  final repository = ref.watch(satsangRepositoryProvider);
-  final filter = SatsangFilterEntity(categoryId: categoryId);
-  final result = await repository.filterSatsangs(filter);
-  if (result.isSuccess) {
-    return result.data ?? [];
-  }
-  return [];
-});
+final categorySatsangsProvider =
+    FutureProvider.family<List<SatsangEntity>, String>((ref, categoryId) async {
+      final repository = ref.watch(satsangRepositoryProvider);
+      final filter = SatsangFilterEntity(categoryId: categoryId);
+      final result = await repository.filterSatsangs(filter);
+      if (result.isSuccess) {
+        return result.data ?? [];
+      }
+      return [];
+    });
 
 class CategoryPage extends ConsumerStatefulWidget {
   final String categoryId;
@@ -44,7 +45,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     final isDark = theme.brightness == Brightness.dark;
 
     final homeState = ref.watch(satsangHomeStateProvider);
-    final categorySatsangsAsync = ref.watch(categorySatsangsProvider(widget.categoryId));
+    final categorySatsangsAsync = ref.watch(
+      categorySatsangsProvider(widget.categoryId),
+    );
 
     SatsangCategoryEntity? activeCategory;
     for (final cat in homeState.categories) {
@@ -56,19 +59,22 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     final categoryName = activeCategory?.name ?? l10n.category;
 
     return Scaffold(
-      appBar: SSPAppBar(
-        title: categoryName,
-      ),
+      appBar: SSPAppBar(title: categoryName),
       body: categorySatsangsAsync.when(
         loading: () => const SSPLoadingState(),
         error: (err, stack) => SSPErrorState(
           message: err.toString(),
-          onRetry: () => ref.refresh(categorySatsangsProvider(widget.categoryId)),
+          onRetry: () =>
+              ref.refresh(categorySatsangsProvider(widget.categoryId)),
         ),
         data: (satsangs) {
           final allSatsangs = satsangs.isNotEmpty
               ? satsangs
-              : [...homeState.featuredSatsangs, ...homeState.latestSatsangs, ...homeState.popularSatsangs];
+              : [
+                  ...homeState.featuredSatsangs,
+                  ...homeState.latestSatsangs,
+                  ...homeState.popularSatsangs,
+                ];
 
           var filteredList = allSatsangs.where((s) {
             if (_searchQuery.isNotEmpty) {
@@ -83,18 +89,28 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
           if (_selectedFilter == 'popular') {
             filteredList = filteredList.where((s) => s.isPopular).toList();
           } else if (_selectedFilter == 'recent') {
-            filteredList = filteredList.where((s) => s.isRecentlyAdded).toList();
+            filteredList = filteredList
+                .where((s) => s.isRecentlyAdded)
+                .toList();
           }
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
-                child: _buildCategoryHeader(theme, isDark, categoryName, filteredList.length),
+                child: _buildCategoryHeader(
+                  theme,
+                  isDark,
+                  categoryName,
+                  filteredList.length,
+                ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Column(
                     children: [
                       TextField(
@@ -103,18 +119,27 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                           hintText: 'श्रेणी में सत्संग खोजें...',
                           prefixIcon: const Icon(Icons.search),
                           filled: true,
-                          fillColor: isDark ? const Color(0xFF24201C) : const Color(0xFFFAF7F2),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          fillColor: isDark
+                              ? const Color(0xFF24201C)
+                              : const Color(0xFFFAF7F2),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide(
-                              color: isDark ? const Color(0xFF292524) : const Color(0xFFE5E7EB),
+                              color: isDark
+                                  ? const Color(0xFF292524)
+                                  : const Color(0xFFE5E7EB),
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide(
-                              color: isDark ? const Color(0xFF292524) : const Color(0xFFE5E7EB),
+                              color: isDark
+                                  ? const Color(0xFF292524)
+                                  : const Color(0xFFE5E7EB),
                             ),
                           ),
                         ),
@@ -142,15 +167,15 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = filteredList[index];
-                        return _buildSpiritualSatsangCard(theme, isDark, item);
-                      },
-                      childCount: filteredList.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = filteredList[index];
+                      return _buildSpiritualSatsangCard(theme, isDark, item);
+                    }, childCount: filteredList.length),
                   ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: 40)),
@@ -161,7 +186,12 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     );
   }
 
-  Widget _buildCategoryHeader(ThemeData theme, bool isDark, String categoryName, int count) {
+  Widget _buildCategoryHeader(
+    ThemeData theme,
+    bool isDark,
+    String categoryName,
+    int count,
+  ) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.all(16),
@@ -194,7 +224,11 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                   color: Colors.white.withAlpha(30),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.menu_book, color: Colors.white, size: 24),
+                child: const Icon(
+                  Icons.menu_book,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -251,7 +285,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
       ),
       selected: isSelected,
       selectedColor: isDark ? Colors.amber.shade700 : const Color(0xFFB45309),
-      backgroundColor: isDark ? const Color(0xFF24201C) : const Color(0xFFF3F4F6),
+      backgroundColor: isDark
+          ? const Color(0xFF24201C)
+          : const Color(0xFFF3F4F6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
@@ -268,7 +304,11 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
     );
   }
 
-  Widget _buildSpiritualSatsangCard(ThemeData theme, bool isDark, SatsangEntity satsang) {
+  Widget _buildSpiritualSatsangCard(
+    ThemeData theme,
+    bool isDark,
+    SatsangEntity satsang,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -307,10 +347,14 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                         : satsang.coverImageUrl,
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => Container(
-                      color: isDark ? const Color(0xFF332D27) : const Color(0xFFFEF3C7),
+                      color: isDark
+                          ? const Color(0xFF332D27)
+                          : const Color(0xFFFEF3C7),
                       child: Icon(
                         Icons.self_improvement,
-                        color: isDark ? Colors.amber.shade400 : const Color(0xFFB45309),
+                        color: isDark
+                            ? Colors.amber.shade400
+                            : const Color(0xFFB45309),
                         size: 32,
                       ),
                     ),
@@ -338,7 +382,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                         Icon(
                           Icons.person_outline,
                           size: 14,
-                          color: isDark ? Colors.amber.shade400 : const Color(0xFFB45309),
+                          color: isDark
+                              ? Colors.amber.shade400
+                              : const Color(0xFFB45309),
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -349,7 +395,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.amber.shade300 : const Color(0xFFB45309),
+                              color: isDark
+                                  ? Colors.amber.shade300
+                                  : const Color(0xFFB45309),
                             ),
                           ),
                         ),
@@ -359,9 +407,14 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF332D27) : const Color(0xFFF3F4F6),
+                            color: isDark
+                                ? const Color(0xFF332D27)
+                                : const Color(0xFFF3F4F6),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -369,15 +422,22 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? const Color(0xFFD6D3D1) : const Color(0xFF44403C),
+                              color: isDark
+                                  ? const Color(0xFFD6D3D1)
+                                  : const Color(0xFF44403C),
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.amber.shade900.withAlpha(70) : const Color(0xFFFEF3C7),
+                            color: isDark
+                                ? Colors.amber.shade900.withAlpha(70)
+                                : const Color(0xFFFEF3C7),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -385,7 +445,9 @@ class _CategoryPageState extends ConsumerState<CategoryPage> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.amber.shade300 : const Color(0xFF92400E),
+                              color: isDark
+                                  ? Colors.amber.shade300
+                                  : const Color(0xFF92400E),
                             ),
                           ),
                         ),

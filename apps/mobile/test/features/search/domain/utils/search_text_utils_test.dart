@@ -18,25 +18,13 @@ void main() {
 
   group('normalizedContainsAll', () {
     test('matches Devanagari partial token across title+speaker', () {
-      expect(
-        normalizedContainsAll('प्रभु से प्रीत लगाई रे', 'गुरु'),
-        isFalse,
-      );
-      expect(
-        normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु'),
-        isTrue,
-      );
-      expect(
-        normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु सेवा'),
-        isTrue,
-      );
+      expect(normalizedContainsAll('प्रभु से प्रीत लगाई रे', 'गुरु'), isFalse);
+      expect(normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु'), isTrue);
+      expect(normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु सेवा'), isTrue);
     });
 
     test('requires every token to be present', () {
-      expect(
-        normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु कबीर'),
-        isFalse,
-      );
+      expect(normalizedContainsAll('गुरु चरणन की सेवा', 'गुरु कबीर'), isFalse);
     });
 
     test('matches Latin case-insensitively', () {

@@ -51,15 +51,13 @@ class MockAuthStateNotifier extends Notifier<AsyncValue<SessionModel>>
   Future<PhoneLoginResult> signInWithPhone(
     String verificationId,
     String smsCode,
-  ) async =>
-      const PhoneLoginResult.notRegistered();
+  ) async => const PhoneLoginResult.notRegistered();
 
   @override
   Future<Result<UserEntity>> authenticateForRegistration(
     String verificationId,
     String smsCode,
-  ) async =>
-      Result.failure(Exception('not implemented'));
+  ) async => Result.failure(Exception('not implemented'));
 
   @override
   Future<void> registerWithPhone({required String name, String? email}) async {}
@@ -69,7 +67,10 @@ class MockAuthStateNotifier extends Notifier<AsyncValue<SessionModel>>
       const GoogleLoginResult.canceled();
 
   @override
-  Future<void> registerUserProfile({required String name, String? email}) async {}
+  Future<void> registerUserProfile({
+    required String name,
+    String? email,
+  }) async {}
 
   @override
   Future<void> signOut() async {}

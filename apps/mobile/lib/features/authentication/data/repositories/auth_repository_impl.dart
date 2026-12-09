@@ -101,7 +101,8 @@ class AuthRepositoryImpl implements AuthRepository {
         final googlePhoto = user.photoURL ?? '';
         if (googlePhoto.isNotEmpty) {
           final data = doc.data() as Map<String, dynamic>?;
-          final customPhoto = (data?['customPhotoUrl'] as String?)?.trim() ?? '';
+          final customPhoto =
+              (data?['customPhotoUrl'] as String?)?.trim() ?? '';
           if (customPhoto.isEmpty) {
             updates['photoUrl'] = googlePhoto;
             updates['photoURL'] = googlePhoto;

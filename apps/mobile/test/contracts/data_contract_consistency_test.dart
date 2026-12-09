@@ -36,73 +36,102 @@ class _FakeDocumentSnapshot implements DocumentSnapshot {
 
 void main() {
   group('Master Data Contract Consistency Tests (Admin -> Firebase -> Mobile)', () {
-    test('Bhajan/Audio Contract: Maps Admin write payload cleanly to Mobile AudioDto', () {
-      final adminBhajanPayload = {
-        'title': 'प्रभु से प्रीत लगाई रे',
-        'artist': 'स्वर : पूज्य स्वामी जी',
-        'category': 'पदावली भजन',
-        'subCategory': 'महर्षि मेँहीं पदावली',
-        'duration': '08:30',
-        'durationSeconds': 510,
-        'audioUrl': 'https://storage.googleapis.com/test-bucket/audio/bhajan1.mp3',
-        'imageUrl': 'https://storage.googleapis.com/test-bucket/images/bhajan1.jpg',
-        'plays': 1500,
-        'addedDate': '2026-05-27T10:00:00.000Z',
-        'lyrics': 'प्रभु से प्रीत लगाई रे मनवा...',
-        'status': 'प्रकाशित',
-      };
+    test(
+      'Bhajan/Audio Contract: Maps Admin write payload cleanly to Mobile AudioDto',
+      () {
+        final adminBhajanPayload = {
+          'title': 'प्रभु से प्रीत लगाई रे',
+          'artist': 'स्वर : पूज्य स्वामी जी',
+          'category': 'पदावली भजन',
+          'subCategory': 'महर्षि मेँहीं पदावली',
+          'duration': '08:30',
+          'durationSeconds': 510,
+          'audioUrl':
+              'https://storage.googleapis.com/test-bucket/audio/bhajan1.mp3',
+          'imageUrl':
+              'https://storage.googleapis.com/test-bucket/images/bhajan1.jpg',
+          'plays': 1500,
+          'addedDate': '2026-05-27T10:00:00.000Z',
+          'lyrics': 'प्रभु से प्रीत लगाई रे मनवा...',
+          'status': 'प्रकाशित',
+        };
 
-      final doc = _FakeDocumentSnapshot('audio-doc-123', adminBhajanPayload);
-      final dto = AudioDto.fromFirestore(doc);
-      final entity = dto.toEntity();
+        final doc = _FakeDocumentSnapshot('audio-doc-123', adminBhajanPayload);
+        final dto = AudioDto.fromFirestore(doc);
+        final entity = dto.toEntity();
 
-      expect(entity.id, equals('audio-doc-123'));
-      expect(entity.title, equals('प्रभु से प्रीत लगाई रे'));
-      expect(entity.speaker, equals('स्वर : पूज्य स्वामी जी'));
-      expect(entity.category.name, equals('पदावली भजन'));
-      expect(entity.subtitle, equals('महर्षि मेँहीं पदावली'));
-      expect(entity.duration.inMinutes, equals(8));
-      expect(entity.audioUrl, equals('https://storage.googleapis.com/test-bucket/audio/bhajan1.mp3'));
-      expect(entity.thumbnailUrl, equals('https://storage.googleapis.com/test-bucket/images/bhajan1.jpg'));
-      expect(entity.playCount, equals(1500));
-      expect(entity.description, equals('प्रभु से प्रीत लगाई रे मनवा...'));
-    });
+        expect(entity.id, equals('audio-doc-123'));
+        expect(entity.title, equals('प्रभु से प्रीत लगाई रे'));
+        expect(entity.speaker, equals('स्वर : पूज्य स्वामी जी'));
+        expect(entity.category.name, equals('पदावली भजन'));
+        expect(entity.subtitle, equals('महर्षि मेँहीं पदावली'));
+        expect(entity.duration.inMinutes, equals(8));
+        expect(
+          entity.audioUrl,
+          equals(
+            'https://storage.googleapis.com/test-bucket/audio/bhajan1.mp3',
+          ),
+        );
+        expect(
+          entity.thumbnailUrl,
+          equals(
+            'https://storage.googleapis.com/test-bucket/images/bhajan1.jpg',
+          ),
+        );
+        expect(entity.playCount, equals(1500));
+        expect(entity.description, equals('प्रभु से प्रीत लगाई रे मनवा...'));
+      },
+    );
 
-    test('Stuti/Vinati Contract: Maps Admin write payload cleanly to Mobile StutiVinatiDto', () {
-      final adminStutiPayload = {
-        'id': 'stuti-doc-1',
-        'type': 'morning',
-        'title': 'गुरु वंदना',
-        'subtitle': 'प्रभात कालीन वंदना',
-        'artist': 'संतमत सत्संग',
-        'duration': '05:15',
-        'durationSeconds': 315,
-        'bannerImage': 'https://storage.googleapis.com/test-bucket/banners/stuti1.jpg',
-        'quote': 'सद्गुरु महाराज की जय',
-        'lyrics': 'जय गुरु जय गुरु जय गुरु...',
-        'audioUrl': 'https://storage.googleapis.com/test-bucket/audio/stuti1.mp3',
-      };
+    test(
+      'Stuti/Vinati Contract: Maps Admin write payload cleanly to Mobile StutiVinatiDto',
+      () {
+        final adminStutiPayload = {
+          'id': 'stuti-doc-1',
+          'type': 'morning',
+          'title': 'गुरु वंदना',
+          'subtitle': 'प्रभात कालीन वंदना',
+          'artist': 'संतमत सत्संग',
+          'duration': '05:15',
+          'durationSeconds': 315,
+          'bannerImage':
+              'https://storage.googleapis.com/test-bucket/banners/stuti1.jpg',
+          'quote': 'सद्गुरु महाराज की जय',
+          'lyrics': 'जय गुरु जय गुरु जय गुरु...',
+          'audioUrl':
+              'https://storage.googleapis.com/test-bucket/audio/stuti1.mp3',
+        };
 
-      final dto = StutiVinatiDto.fromJson(adminStutiPayload);
+        final dto = StutiVinatiDto.fromJson(adminStutiPayload);
 
-      expect(dto.id, equals('stuti-doc-1'));
-      expect(dto.title, equals('गुरु वंदना'));
-      expect(dto.subtitle, equals('प्रभात कालीन वंदना'));
-      expect(dto.artist, equals('संतमत सत्संग'));
-      expect(dto.bannerImage, equals('https://storage.googleapis.com/test-bucket/banners/stuti1.jpg'));
-      expect(dto.textContent, equals('जय गुरु जय गुरु जय गुरु...'));
-      expect(dto.audioUrl, equals('https://storage.googleapis.com/test-bucket/audio/stuti1.mp3'));
-      expect(dto.type, equals('morning'));
-    });
-
+        expect(dto.id, equals('stuti-doc-1'));
+        expect(dto.title, equals('गुरु वंदना'));
+        expect(dto.subtitle, equals('प्रभात कालीन वंदना'));
+        expect(dto.artist, equals('संतमत सत्संग'));
+        expect(
+          dto.bannerImage,
+          equals(
+            'https://storage.googleapis.com/test-bucket/banners/stuti1.jpg',
+          ),
+        );
+        expect(dto.textContent, equals('जय गुरु जय गुरु जय गुरु...'));
+        expect(
+          dto.audioUrl,
+          equals('https://storage.googleapis.com/test-bucket/audio/stuti1.mp3'),
+        );
+        expect(dto.type, equals('morning'));
+      },
+    );
 
     test('Book Contract: Maps Admin write payload cleanly to BookDto', () {
       final adminBookPayload = {
         'title': 'सत्संग सुधा',
         'author': 'महर्षि मेँहीं परमहंस',
         'category': 'आध्यात्मिक साहित्य',
-        'coverUrl': 'https://storage.googleapis.com/test-bucket/books/covers/cover1.jpg',
-        'pdfUrl': 'https://storage.googleapis.com/test-bucket/books/pdfs/book1.pdf',
+        'coverUrl':
+            'https://storage.googleapis.com/test-bucket/books/covers/cover1.jpg',
+        'pdfUrl':
+            'https://storage.googleapis.com/test-bucket/books/pdfs/book1.pdf',
         'pagesCount': 120,
         'publishDate': '2025-01-01T00:00:00.000Z',
         'status': 'published',
@@ -116,69 +145,103 @@ void main() {
       expect(entity.title, equals('सत्संग सुधा'));
       expect(entity.author.name, equals('महर्षि मेँहीं परमहंस'));
       expect(entity.category.name, equals('आध्यात्मिक साहित्य'));
-      expect(entity.coverImageUrl, equals('https://storage.googleapis.com/test-bucket/books/covers/cover1.jpg'));
-      expect(entity.pdfUrlPlaceholder, equals('https://storage.googleapis.com/test-bucket/books/pdfs/book1.pdf'));
+      expect(
+        entity.coverImageUrl,
+        equals(
+          'https://storage.googleapis.com/test-bucket/books/covers/cover1.jpg',
+        ),
+      );
+      expect(
+        entity.pdfUrlPlaceholder,
+        equals(
+          'https://storage.googleapis.com/test-bucket/books/pdfs/book1.pdf',
+        ),
+      );
       expect(entity.pageCount, equals(120));
     });
 
-    test('Notification Contract: Maps Admin write payload cleanly to NotificationDto', () {
-      final adminNotificationPayload = {
-        'title': 'नया सत्संग भजन',
-        'message': 'पूज्य महाराज जी का पावन भजन ऐप में उपलब्ध है।',
-        'type': 'bhajan',
-        'date': '2026-08-20T12:00:00.000Z',
-        'isRead': false,
-      };
+    test(
+      'Notification Contract: Maps Admin write payload cleanly to NotificationDto',
+      () {
+        final adminNotificationPayload = {
+          'title': 'नया सत्संग भजन',
+          'message': 'पूज्य महाराज जी का पावन भजन ऐप में उपलब्ध है।',
+          'type': 'bhajan',
+          'date': '2026-08-20T12:00:00.000Z',
+          'isRead': false,
+        };
 
-      final doc = _FakeDocumentSnapshot('notif-99', adminNotificationPayload);
-      final entity = NotificationDto.fromFirestore(doc);
+        final doc = _FakeDocumentSnapshot('notif-99', adminNotificationPayload);
+        final entity = NotificationDto.fromFirestore(doc);
 
-      expect(entity.id, equals('notif-99'));
-      expect(entity.title, equals('नया सत्संग भजन'));
-      expect(entity.body, equals('पूज्य महाराज जी का पावन भजन ऐप में उपलब्ध है।'));
-      expect(entity.category.name, equals('bhajan'));
-      expect(entity.isRead, isFalse);
-    });
+        expect(entity.id, equals('notif-99'));
+        expect(entity.title, equals('नया सत्संग भजन'));
+        expect(
+          entity.body,
+          equals('पूज्य महाराज जी का पावन भजन ऐप में उपलब्ध है।'),
+        );
+        expect(entity.category.name, equals('bhajan'));
+        expect(entity.isRead, isFalse);
+      },
+    );
 
-    test('Banner Contract: Maps Admin write payload cleanly to HomeBannerDto', () {
-      final adminBannerPayload = {
-        'id': 'banner-1',
-        'title': 'वार्षिक सत्संग समारोह',
-        'imageUrl': 'https://storage.googleapis.com/test-bucket/banners/banner1.jpg',
-        'targetScreen': '/events/annual-satsang',
-        'active': true,
-        'order': 1,
-      };
+    test(
+      'Banner Contract: Maps Admin write payload cleanly to HomeBannerDto',
+      () {
+        final adminBannerPayload = {
+          'id': 'banner-1',
+          'title': 'वार्षिक सत्संग समारोह',
+          'imageUrl':
+              'https://storage.googleapis.com/test-bucket/banners/banner1.jpg',
+          'targetScreen': '/events/annual-satsang',
+          'active': true,
+          'order': 1,
+        };
 
-      final dto = HomeBannerDto.fromJson(adminBannerPayload);
+        final dto = HomeBannerDto.fromJson(adminBannerPayload);
 
-      expect(dto.id, equals('banner-1'));
-      expect(dto.imageUrl, equals('https://storage.googleapis.com/test-bucket/banners/banner1.jpg'));
-      expect(dto.linkUrl, equals('/events/annual-satsang'));
-      expect(dto.isActive, isTrue);
-      expect(dto.sortOrder, equals(1));
-    });
+        expect(dto.id, equals('banner-1'));
+        expect(
+          dto.imageUrl,
+          equals(
+            'https://storage.googleapis.com/test-bucket/banners/banner1.jpg',
+          ),
+        );
+        expect(dto.linkUrl, equals('/events/annual-satsang'));
+        expect(dto.isActive, isTrue);
+        expect(dto.sortOrder, equals(1));
+      },
+    );
 
-    test('User Profile Contract: Maps Admin / Auth user claims & profile cleanly to ProfileDto', () {
-      final adminUserPayload = {
-        'displayName': 'रमेश कुमार',
-        'email': 'ramesh@example.com',
-        'photoURL': 'https://storage.googleapis.com/test-bucket/avatars/user1.jpg',
-        'role': 'mobile_user',
-        'accountStatus': 'active',
-        'phone': '+919876543210',
-        'createdAt': Timestamp.fromDate(DateTime(2025, 1, 15)),
-      };
+    test(
+      'User Profile Contract: Maps Admin / Auth user claims & profile cleanly to ProfileDto',
+      () {
+        final adminUserPayload = {
+          'displayName': 'रमेश कुमार',
+          'email': 'ramesh@example.com',
+          'photoURL':
+              'https://storage.googleapis.com/test-bucket/avatars/user1.jpg',
+          'role': 'mobile_user',
+          'accountStatus': 'active',
+          'phone': '+919876543210',
+          'createdAt': Timestamp.fromDate(DateTime(2025, 1, 15)),
+        };
 
-      final doc = _FakeDocumentSnapshot('user-uid-77', adminUserPayload);
-      final dto = ProfileDto.fromFirestore(doc);
-      final entity = dto.toEntity();
+        final doc = _FakeDocumentSnapshot('user-uid-77', adminUserPayload);
+        final dto = ProfileDto.fromFirestore(doc);
+        final entity = dto.toEntity();
 
-      expect(entity.id, equals('user-uid-77'));
-      expect(entity.name, equals('रमेश कुमार'));
-      expect(entity.email, equals('ramesh@example.com'));
-      expect(entity.phone, equals('+919876543210'));
-      expect(entity.photoUrl, equals('https://storage.googleapis.com/test-bucket/avatars/user1.jpg'));
-    });
+        expect(entity.id, equals('user-uid-77'));
+        expect(entity.name, equals('रमेश कुमार'));
+        expect(entity.email, equals('ramesh@example.com'));
+        expect(entity.phone, equals('+919876543210'));
+        expect(
+          entity.photoUrl,
+          equals(
+            'https://storage.googleapis.com/test-bucket/avatars/user1.jpg',
+          ),
+        );
+      },
+    );
   });
 }

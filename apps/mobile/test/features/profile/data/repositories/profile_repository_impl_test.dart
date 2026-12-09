@@ -16,10 +16,12 @@ class MockAuthRepository implements AuthRepository {
   String? get currentUserId => 'test_user_123';
 
   @override
-  UserEntity? get currentUser => const UserEntity(id: 'test_user_123', isAnonymous: false);
+  UserEntity? get currentUser =>
+      const UserEntity(id: 'test_user_123', isAnonymous: false);
 
   @override
-  Future<Result<SessionModel>> checkSession() async => throw UnimplementedError();
+  Future<Result<SessionModel>> checkSession() async =>
+      throw UnimplementedError();
 
   @override
   Future<Result<void>> completeOnboarding() async => throw UnimplementedError();
@@ -29,15 +31,13 @@ class MockAuthRepository implements AuthRepository {
     required String phoneNumber,
     required Function(String verificationId) codeSent,
     required Function(Exception error) verificationFailed,
-  }) async =>
-      throw UnimplementedError();
+  }) async => throw UnimplementedError();
 
   @override
   Future<Result<UserEntity>> signInWithPhone(
     String verificationId,
     String smsCode,
-  ) async =>
-      throw UnimplementedError();
+  ) async => throw UnimplementedError();
 
   @override
   Future<Result<bool>> hasRegisteredProfile(String userId) async =>
@@ -47,18 +47,17 @@ class MockAuthRepository implements AuthRepository {
   Future<Result<UserEntity>> registerWithPhone({
     required String name,
     String? email,
-  }) async =>
-      throw UnimplementedError();
+  }) async => throw UnimplementedError();
 
   @override
-  Future<Result<UserEntity?>> signInWithGoogle() async => throw UnimplementedError();
+  Future<Result<UserEntity?>> signInWithGoogle() async =>
+      throw UnimplementedError();
 
   @override
   Future<Result<UserEntity>> registerUserProfile({
     required String name,
     String? email,
-  }) async =>
-      throw UnimplementedError();
+  }) async => throw UnimplementedError();
 
   @override
   Future<Result<void>> signOut() async => const Result.success(null);

@@ -8,23 +8,19 @@ import 'package:santmat_satsang_prachar/shared/design_system/components/ssp_app_
 void main() {
   Widget buildTestableWidget(Widget child) {
     return ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: child,
-        ),
-      ),
+      child: MaterialApp(home: Scaffold(body: child)),
     );
   }
 
   group('Devotional Icons Tests', () {
     testWidgets('Renders DiyaIcon without error', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        buildTestableWidget(const DiyaIcon(size: 32)),
-      );
+      await tester.pumpWidget(buildTestableWidget(const DiyaIcon(size: 32)));
       expect(find.byType(DiyaIcon), findsOneWidget);
     });
 
-    testWidgets('Renders PrayingHandsIcon without error', (WidgetTester tester) async {
+    testWidgets('Renders PrayingHandsIcon without error', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         buildTestableWidget(const PrayingHandsIcon(size: 20)),
       );
@@ -33,8 +29,9 @@ void main() {
   });
 
   group('BottomNavBar Widget Tests', () {
-    testWidgets('Renders 5 navigation tabs matching specifications',
-        (WidgetTester tester) async {
+    testWidgets('Renders 5 navigation tabs matching specifications', (
+      WidgetTester tester,
+    ) async {
       int selectedTab = 0;
       await tester.pumpWidget(
         buildTestableWidget(
@@ -52,7 +49,9 @@ void main() {
       expect(find.text('प्रोफ़ाइल'), findsOneWidget);
     });
 
-    testWidgets('Triggers onTap when tab is tapped', (WidgetTester tester) async {
+    testWidgets('Triggers onTap when tab is tapped', (
+      WidgetTester tester,
+    ) async {
       int selectedTab = 0;
       await tester.pumpWidget(
         buildTestableWidget(
@@ -82,8 +81,9 @@ void main() {
   });
 
   group('Hamburger & Drawer Absence Tests', () {
-    testWidgets('Top-level AppBar contains no hamburger or drawer icon',
-        (WidgetTester tester) async {
+    testWidgets('Top-level AppBar contains no hamburger or drawer icon', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
@@ -107,9 +107,7 @@ void main() {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
-            home: Scaffold(
-              body: Center(child: Text('Shell Screen')),
-            ),
+            home: Scaffold(body: Center(child: Text('Shell Screen'))),
           ),
         ),
       );

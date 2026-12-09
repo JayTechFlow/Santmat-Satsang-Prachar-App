@@ -159,14 +159,12 @@ abstract final class SearchCategories {
   static const SearchCategoryDefinition defaultCategory = allBhajan;
 
   /// Exact UI labels in the permanent order.
-  static List<String> get uiLabels => all
-      .map((category) => category.uiLabel)
-      .toList(growable: false);
+  static List<String> get uiLabels =>
+      all.map((category) => category.uiLabel).toList(growable: false);
 
   /// The permanent categories as stable identifiers, in order.
-  static List<SearchCategoryId> get ids => all
-      .map((category) => category.id)
-      .toList(growable: false);
+  static List<SearchCategoryId> get ids =>
+      all.map((category) => category.id).toList(growable: false);
 
   /// The permanent categories as transport entities, in product order.
   ///

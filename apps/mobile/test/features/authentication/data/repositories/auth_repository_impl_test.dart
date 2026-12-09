@@ -111,10 +111,7 @@ class _FakeFirestoreService extends Fake implements FirestoreService {
   ) async {
     final key = '$collectionPath/$documentId';
     final data = docs[key];
-    return _FakeDocumentSnapshot(
-      existsValue: data != null,
-      dataValue: data,
-    );
+    return _FakeDocumentSnapshot(existsValue: data != null, dataValue: data);
   }
 
   @override
@@ -184,30 +181,33 @@ void main() {
   });
 
   group('AuthRepositoryImpl Admin sync fields (photoURL & lastLogin)', () {
-    test('registerUserProfile writes both photoUrl and photoURL and lastLogin', () async {
-      const photo = 'https://lh3.googleusercontent.com/a/avatar.jpg';
-      fakeAuthDataSource.fakeCurrentUser = _FakeUser(
-        uidValue: 'uid-google-1',
-        emailValue: 'devotee@example.com',
-        displayNameValue: 'Devotee',
-        photoURLValue: photo,
-      );
+    test(
+      'registerUserProfile writes both photoUrl and photoURL and lastLogin',
+      () async {
+        const photo = 'https://lh3.googleusercontent.com/a/avatar.jpg';
+        fakeAuthDataSource.fakeCurrentUser = _FakeUser(
+          uidValue: 'uid-google-1',
+          emailValue: 'devotee@example.com',
+          displayNameValue: 'Devotee',
+          photoURLValue: photo,
+        );
 
-      final result = await repository.registerUserProfile(
-        name: 'Devotee',
-        email: 'devotee@example.com',
-      );
+        final result = await repository.registerUserProfile(
+          name: 'Devotee',
+          email: 'devotee@example.com',
+        );
 
-      expect(result.isSuccess, isTrue);
-      expect(fakeFirestoreService.setCalls, hasLength(1));
-      final payload = fakeFirestoreService.setCalls.first['data']
-          as Map<String, dynamic>;
-      expect(payload['photoUrl'], equals(photo));
-      expect(payload['photoURL'], equals(photo));
-      expect(payload['lastLogin'], isA<FieldValue>());
-      expect(payload['createdAt'], isA<FieldValue>());
-      expect(payload['updatedAt'], isA<FieldValue>());
-    });
+        expect(result.isSuccess, isTrue);
+        expect(fakeFirestoreService.setCalls, hasLength(1));
+        final payload =
+            fakeFirestoreService.setCalls.first['data'] as Map<String, dynamic>;
+        expect(payload['photoUrl'], equals(photo));
+        expect(payload['photoURL'], equals(photo));
+        expect(payload['lastLogin'], isA<FieldValue>());
+        expect(payload['createdAt'], isA<FieldValue>());
+        expect(payload['updatedAt'], isA<FieldValue>());
+      },
+    );
 
     test('registerWithPhone writes lastLogin server timestamp', () async {
       fakeAuthDataSource.fakeCurrentUser = _FakeUser(
@@ -215,101 +215,117 @@ void main() {
         phoneNumberValue: '+919876543210',
       );
 
-      final result = await repository.registerWithPhone(
-        name: 'Phone Devotee',
-      );
+      final result = await repository.registerWithPhone(name: 'Phone Devotee');
 
       expect(result.isSuccess, isTrue);
       expect(fakeFirestoreService.setCalls, hasLength(1));
-      final payload = fakeFirestoreService.setCalls.first['data']
-          as Map<String, dynamic>;
+      final payload =
+          fakeFirestoreService.setCalls.first['data'] as Map<String, dynamic>;
       expect(payload['lastLogin'], isA<FieldValue>());
     });
 
-    test('signInWithGoogle updates lastLogin, photoUrl, and photoURL for existing user without customPhotoUrl', () async {
-      const photo = 'https://lh3.googleusercontent.com/a/new-avatar.jpg';
-      final user = _FakeUser(
-        uidValue: 'uid-google-2',
-        emailValue: 'existing@example.com',
-        photoURLValue: photo,
-      );
-      fakeAuthDataSource.googleCredential = _FakeUserCredential(user);
-      fakeFirestoreService.docs['users/uid-google-2'] = {
-        'uid': 'uid-google-2',
-        'name': 'Existing User',
-        'role': 'mobile_user',
-      };
+    test(
+      'signInWithGoogle updates lastLogin, photoUrl, and photoURL for existing user without customPhotoUrl',
+      () async {
+        const photo = 'https://lh3.googleusercontent.com/a/new-avatar.jpg';
+        final user = _FakeUser(
+          uidValue: 'uid-google-2',
+          emailValue: 'existing@example.com',
+          photoURLValue: photo,
+        );
+        fakeAuthDataSource.googleCredential = _FakeUserCredential(user);
+        fakeFirestoreService.docs['users/uid-google-2'] = {
+          'uid': 'uid-google-2',
+          'name': 'Existing User',
+          'role': 'mobile_user',
+        };
 
-      final result = await repository.signInWithGoogle();
+        final result = await repository.signInWithGoogle();
 
-      expect(result.isSuccess, isTrue);
-      expect(fakeFirestoreService.updateCalls, hasLength(1));
-      final updates = fakeFirestoreService.updateCalls.first['data']
-          as Map<String, dynamic>;
-      expect(updates['lastLogin'], isA<FieldValue>());
-      expect(updates['photoUrl'], equals(photo));
-      expect(updates['photoURL'], equals(photo));
-    });
+        expect(result.isSuccess, isTrue);
+        expect(fakeFirestoreService.updateCalls, hasLength(1));
+        final updates =
+            fakeFirestoreService.updateCalls.first['data']
+                as Map<String, dynamic>;
+        expect(updates['lastLogin'], isA<FieldValue>());
+        expect(updates['photoUrl'], equals(photo));
+        expect(updates['photoURL'], equals(photo));
+      },
+    );
 
-    test('signInWithGoogle preserves customPhotoUrl and only updates lastLogin', () async {
-      final user = _FakeUser(
-        uidValue: 'uid-google-3',
-        photoURLValue: 'https://lh3.googleusercontent.com/a/google.jpg',
-      );
-      fakeAuthDataSource.googleCredential = _FakeUserCredential(user);
-      fakeFirestoreService.docs['users/uid-google-3'] = {
-        'uid': 'uid-google-3',
-        'customPhotoUrl': 'https://storage.example.com/custom.jpg',
-        'photoUrl': 'https://storage.example.com/custom.jpg',
-      };
+    test(
+      'signInWithGoogle preserves customPhotoUrl and only updates lastLogin',
+      () async {
+        final user = _FakeUser(
+          uidValue: 'uid-google-3',
+          photoURLValue: 'https://lh3.googleusercontent.com/a/google.jpg',
+        );
+        fakeAuthDataSource.googleCredential = _FakeUserCredential(user);
+        fakeFirestoreService.docs['users/uid-google-3'] = {
+          'uid': 'uid-google-3',
+          'customPhotoUrl': 'https://storage.example.com/custom.jpg',
+          'photoUrl': 'https://storage.example.com/custom.jpg',
+        };
 
-      final result = await repository.signInWithGoogle();
+        final result = await repository.signInWithGoogle();
 
-      expect(result.isSuccess, isTrue);
-      expect(fakeFirestoreService.updateCalls, hasLength(1));
-      final updates = fakeFirestoreService.updateCalls.first['data']
-          as Map<String, dynamic>;
-      expect(updates['lastLogin'], isA<FieldValue>());
-      expect(updates.containsKey('photoUrl'), isFalse);
-      expect(updates.containsKey('photoURL'), isFalse);
-    });
+        expect(result.isSuccess, isTrue);
+        expect(fakeFirestoreService.updateCalls, hasLength(1));
+        final updates =
+            fakeFirestoreService.updateCalls.first['data']
+                as Map<String, dynamic>;
+        expect(updates['lastLogin'], isA<FieldValue>());
+        expect(updates.containsKey('photoUrl'), isFalse);
+        expect(updates.containsKey('photoURL'), isFalse);
+      },
+    );
 
-    test('signInWithPhone updates lastLogin for existing user and skips if doc missing', () async {
-      final user = _FakeUser(
-        uidValue: 'uid-phone-2',
-        phoneNumberValue: '+919876543210',
-      );
-      fakeAuthDataSource.phoneCredential = _FakeUserCredential(user);
+    test(
+      'signInWithPhone updates lastLogin for existing user and skips if doc missing',
+      () async {
+        final user = _FakeUser(
+          uidValue: 'uid-phone-2',
+          phoneNumberValue: '+919876543210',
+        );
+        fakeAuthDataSource.phoneCredential = _FakeUserCredential(user);
 
-      // First: profile does not exist yet (e.g. during registration OTP)
-      final unregisteredResult = await repository.signInWithPhone('vid', '123456');
-      expect(unregisteredResult.isSuccess, isTrue);
-      expect(fakeFirestoreService.updateCalls, isEmpty);
+        // First: profile does not exist yet (e.g. during registration OTP)
+        final unregisteredResult = await repository.signInWithPhone(
+          'vid',
+          '123456',
+        );
+        expect(unregisteredResult.isSuccess, isTrue);
+        expect(fakeFirestoreService.updateCalls, isEmpty);
 
-      // Second: profile exists (regular login)
-      fakeFirestoreService.docs['users/uid-phone-2'] = {
-        'uid': 'uid-phone-2',
-        'role': 'mobile_user',
-      };
-      final loginResult = await repository.signInWithPhone('vid', '123456');
-      expect(loginResult.isSuccess, isTrue);
-      expect(fakeFirestoreService.updateCalls, hasLength(1));
-      final updates = fakeFirestoreService.updateCalls.first['data']
-          as Map<String, dynamic>;
-      expect(updates['lastLogin'], isA<FieldValue>());
-    });
+        // Second: profile exists (regular login)
+        fakeFirestoreService.docs['users/uid-phone-2'] = {
+          'uid': 'uid-phone-2',
+          'role': 'mobile_user',
+        };
+        final loginResult = await repository.signInWithPhone('vid', '123456');
+        expect(loginResult.isSuccess, isTrue);
+        expect(fakeFirestoreService.updateCalls, hasLength(1));
+        final updates =
+            fakeFirestoreService.updateCalls.first['data']
+                as Map<String, dynamic>;
+        expect(updates['lastLogin'], isA<FieldValue>());
+      },
+    );
 
-    test('signInWithPhone does not fail login if metadata update throws', () async {
-      final user = _FakeUser(
-        uidValue: 'uid-phone-3',
-        phoneNumberValue: '+919876543210',
-      );
-      fakeAuthDataSource.phoneCredential = _FakeUserCredential(user);
-      fakeFirestoreService.docs['users/uid-phone-3'] = {'uid': 'uid-phone-3'};
-      fakeFirestoreService.throwOnUpdate = true;
+    test(
+      'signInWithPhone does not fail login if metadata update throws',
+      () async {
+        final user = _FakeUser(
+          uidValue: 'uid-phone-3',
+          phoneNumberValue: '+919876543210',
+        );
+        fakeAuthDataSource.phoneCredential = _FakeUserCredential(user);
+        fakeFirestoreService.docs['users/uid-phone-3'] = {'uid': 'uid-phone-3'};
+        fakeFirestoreService.throwOnUpdate = true;
 
-      final result = await repository.signInWithPhone('vid', '123456');
-      expect(result.isSuccess, isTrue);
-    });
+        final result = await repository.signInWithPhone('vid', '123456');
+        expect(result.isSuccess, isTrue);
+      },
+    );
   });
 }

@@ -34,33 +34,37 @@ void main() {
           expect(
             config.allowedRoles.contains(Role.mobileUser),
             isTrue,
-            reason: 'Mobile route ${entry.key} must be accessible to Role.mobileUser',
+            reason:
+                'Mobile route ${entry.key} must be accessible to Role.mobileUser',
           );
         }
       }
     });
 
-    test('DevEntryConfig is strictly configured as mobile_user with no admin permissions', () {
-      final context = DevEntryConfig.devPermissionContext;
+    test(
+      'DevEntryConfig is strictly configured as mobile_user with no admin permissions',
+      () {
+        final context = DevEntryConfig.devPermissionContext;
 
-      expect(context.role, equals(Role.mobileUser));
-      expect(
-        context.customClaims?['permissions']?.contains('users.manage'),
-        isFalse,
-      );
-      expect(
-        context.customClaims?['permissions']?.contains('audio.manage'),
-        isFalse,
-      );
-      expect(
-        context.customClaims?['permissions']?.contains('settings.manage'),
-        isFalse,
-      );
-      expect(
-        context.customClaims?['permissions']?.contains('rbac.manage'),
-        isFalse,
-      );
-    });
+        expect(context.role, equals(Role.mobileUser));
+        expect(
+          context.customClaims?['permissions']?.contains('users.manage'),
+          isFalse,
+        );
+        expect(
+          context.customClaims?['permissions']?.contains('audio.manage'),
+          isFalse,
+        );
+        expect(
+          context.customClaims?['permissions']?.contains('settings.manage'),
+          isFalse,
+        );
+        expect(
+          context.customClaims?['permissions']?.contains('rbac.manage'),
+          isFalse,
+        );
+      },
+    );
 
     test('Mobile user has zero admin permissions via PermissionEngine', () {
       const adminPermissions = [

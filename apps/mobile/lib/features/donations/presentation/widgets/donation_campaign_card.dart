@@ -4,7 +4,6 @@ import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_radius.dart';
 import 'package:santmat_satsang_prachar/shared/widgets/ssp_image.dart';
 
-
 class DonationCampaignCard extends StatelessWidget {
   final DonationCampaignEntity campaign;
   final VoidCallback onTap;

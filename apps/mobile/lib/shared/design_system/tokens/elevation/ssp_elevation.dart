@@ -20,7 +20,9 @@ class SSPElevation {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return [
       BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.3) : SSPColors.templeBrown.withValues(alpha: 0.05),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.3)
+            : SSPColors.templeBrown.withValues(alpha: 0.05),
         offset: const Offset(0, 1),
         blurRadius: 3,
       ),
@@ -31,7 +33,9 @@ class SSPElevation {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return [
       BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.4) : SSPColors.templeBrown.withValues(alpha: 0.08),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.4)
+            : SSPColors.templeBrown.withValues(alpha: 0.08),
         offset: const Offset(0, 2),
         blurRadius: 6,
       ),
@@ -42,7 +46,9 @@ class SSPElevation {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return [
       BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.5) : SSPColors.templeBrown.withValues(alpha: 0.12),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.5)
+            : SSPColors.templeBrown.withValues(alpha: 0.12),
         offset: const Offset(0, 4),
         blurRadius: 12,
       ),
@@ -53,7 +59,9 @@ class SSPElevation {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return [
       BoxShadow(
-        color: isDark ? Colors.black.withValues(alpha: 0.6) : SSPColors.templeBrown.withValues(alpha: 0.16),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.6)
+            : SSPColors.templeBrown.withValues(alpha: 0.16),
         offset: const Offset(0, 8),
         blurRadius: 20,
       ),

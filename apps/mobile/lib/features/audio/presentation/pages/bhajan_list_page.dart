@@ -251,8 +251,9 @@ class _BhajanListPageState extends ConsumerState<BhajanListPage> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? isDark
-                                    ? Colors.amber.shade500
-                                          .withValues(alpha: 0.15)
+                                    ? Colors.amber.shade500.withValues(
+                                        alpha: 0.15,
+                                      )
                                     : Colors.amber.shade50
                               : isDark
                               ? const Color(0xFF221F1C)
@@ -308,13 +309,16 @@ class _BhajanListPageState extends ConsumerState<BhajanListPage> {
                                         width: 50,
                                         height: 50,
                                         decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                           gradient: LinearGradient(
                                             begin: Alignment.bottomCenter,
                                             end: Alignment.topCenter,
                                             colors: [
-                                              Colors.black.withValues(alpha: 0.6),
+                                              Colors.black.withValues(
+                                                alpha: 0.6,
+                                              ),
                                               Colors.transparent,
                                             ],
                                           ),
@@ -325,7 +329,8 @@ class _BhajanListPageState extends ConsumerState<BhajanListPage> {
                                           if (isSelected) {
                                             ref
                                                 .read(
-                                                  playbackStateProvider.notifier,
+                                                  playbackStateProvider
+                                                      .notifier,
                                                 )
                                                 .togglePlayPause();
                                             return;
@@ -419,7 +424,9 @@ class _BhajanListPageState extends ConsumerState<BhajanListPage> {
                                       ),
                                       const SizedBox(width: 4),
                                       IconButton(
-                                        key: ValueKey('bhajan_list_fav_${bhajan.id}'),
+                                        key: ValueKey(
+                                          'bhajan_list_fav_${bhajan.id}',
+                                        ),
                                         icon: Icon(
                                           isFav
                                               ? Icons.favorite_rounded
@@ -428,8 +435,8 @@ class _BhajanListPageState extends ConsumerState<BhajanListPage> {
                                           color: isFav
                                               ? Colors.red
                                               : (isDark
-                                                  ? const Color(0xFFA8A29E)
-                                                  : const Color(0xFF78716C)),
+                                                    ? const Color(0xFFA8A29E)
+                                                    : const Color(0xFF78716C)),
                                         ),
                                         tooltip: isFav
                                             ? 'पसंदीदा से हटाएं'

@@ -27,12 +27,12 @@ class ExitSpy {
   void install() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'SystemNavigator.pop' ||
-          call.method == 'SystemNavigator.popAndClose') {
-        exitRequests++;
-      }
-      return null;
-    });
+          if (call.method == 'SystemNavigator.pop' ||
+              call.method == 'SystemNavigator.popAndClose') {
+            exitRequests++;
+          }
+          return null;
+        });
   }
 
   void remove() {
@@ -48,13 +48,14 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 GoRouter routerOf(WidgetTester tester) => ProviderScope.containerOf(
-      tester.element(find.byType(App)),
-      listen: false,
-    ).read(goRouterProvider);
+  tester.element(find.byType(App)),
+  listen: false,
+).read(goRouterProvider);
 
-RootExitController exitOf(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(App)), listen: false)
-        .read(rootExitControllerProvider.notifier);
+RootExitController exitOf(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(App)),
+  listen: false,
+).read(rootExitControllerProvider.notifier);
 
 ProviderContainer containerOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(App)), listen: false);
@@ -100,10 +101,12 @@ void main() {
   }
 
   Future<void> tapTab(WidgetTester tester, String label) async {
-    await tester.tap(find.descendant(
-      of: find.byType(BottomNavBar),
-      matching: find.text(label),
-    ));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavBar),
+        matching: find.text(label),
+      ),
+    );
     await settle(tester);
   }
 
@@ -111,7 +114,6 @@ void main() {
     routerOf(tester).push(route);
     await settle(tester);
   }
-
 
   /// Drains pre-existing layout overflow noise from the rendering pipeline.
   /// These are visual defects in unrelated widgets; the assertions below are
@@ -122,8 +124,9 @@ void main() {
 
   // ---------------------------------------------------------------------
   group('A/B/C — root Home double-back exit', () {
-    testWidgets('A: first Back at Home does NOT exit and shows the prompt',
-        (tester) async {
+    testWidgets('A: first Back at Home does NOT exit and shows the prompt', (
+      tester,
+    ) async {
       await boot(tester);
       await sysBack(tester);
 
@@ -133,8 +136,9 @@ void main() {
       expect(find.text(RootExitController.kExitPrompt), findsOneWidget);
     });
 
-    testWidgets('B: second Back within the timeout exits the app',
-        (tester) async {
+    testWidgets('B: second Back within the timeout exits the app', (
+      tester,
+    ) async {
       await boot(tester);
       await sysBack(tester);
       expect(spy.exitRequests, 0);
@@ -151,8 +155,11 @@ void main() {
 
       await tester.pump(RootExitController.kExitArmTimeout);
       await settle(tester);
-      expect(exitOf(tester).state.armed, isFalse,
-          reason: 'state must reset after the timeout');
+      expect(
+        exitOf(tester).state.armed,
+        isFalse,
+        reason: 'state must reset after the timeout',
+      );
 
       // The next Back behaves like a first Back again.
       await sysBack(tester);
@@ -160,8 +167,9 @@ void main() {
       expect(exitOf(tester).state.armed, isTrue);
     });
 
-    testWidgets('C2: the arm state never survives leaving the root',
-        (tester) async {
+    testWidgets('C2: the arm state never survives leaving the root', (
+      tester,
+    ) async {
       await boot(tester);
       await sysBack(tester);
       expect(exitOf(tester).state.armed, isTrue);
@@ -174,19 +182,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       stopwatch.stop();
 
-      expect(stopwatch.elapsedMilliseconds,
-          lessThan(RootExitController.kExitArmTimeout.inMilliseconds),
-          reason: 'the check must happen before the arm could time out');
-      expect(exitOf(tester).state.armed, isFalse,
-          reason: 'leaving the root must drop the exit prompt immediately');
+      expect(
+        stopwatch.elapsedMilliseconds,
+        lessThan(RootExitController.kExitArmTimeout.inMilliseconds),
+        reason: 'the check must happen before the arm could time out',
+      );
+      expect(
+        exitOf(tester).state.armed,
+        isFalse,
+        reason: 'leaving the root must drop the exit prompt immediately',
+      );
       expect(find.text(RootExitController.kExitPrompt), findsNothing);
 
       // And a Back from the tab still behaves like a navigation, not an arm.
       await sysBack(tester);
       expect(spy.exitRequests, 0, reason: 'Back from Audio returns Home');
       expect(shellUri(tester), '/');
-      expect(exitOf(tester).state.armed, isFalse,
-          reason: 'arriving on Home by navigation must not arm the prompt');
+      expect(
+        exitOf(tester).state.armed,
+        isFalse,
+        reason: 'arriving on Home by navigation must not arm the prompt',
+      );
 
       // Only a Back actually pressed on the root Home arms the prompt.
       await sysBack(tester);
@@ -215,8 +231,11 @@ void main() {
         absorbLayoutNoise(tester);
 
         expect(spy.exitRequests, 0, reason: '$name Back must not exit');
-        expect(shellUri(tester), '/',
-            reason: '$name Back must resolve to Home');
+        expect(
+          shellUri(tester),
+          '/',
+          reason: '$name Back must resolve to Home',
+        );
         expect(depth(tester), 1);
       });
     });
@@ -236,8 +255,9 @@ void main() {
       expect(depth(tester), 1);
     });
 
-    testWidgets('D: Search opened from a non-Home tab still returns Home',
-        (tester) async {
+    testWidgets('D: Search opened from a non-Home tab still returns Home', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'ऑडियो');
       expect(shellUri(tester), '/audio');
@@ -247,8 +267,11 @@ void main() {
       absorbLayoutNoise(tester);
 
       expect(spy.exitRequests, 0);
-      expect(shellUri(tester), '/',
-          reason: 'top-level secondary pages always resolve to Home');
+      expect(
+        shellUri(tester),
+        '/',
+        reason: 'top-level secondary pages always resolve to Home',
+      );
     });
 
     testWidgets('D: Favorites -> Back -> Home', (tester) async {
@@ -293,8 +316,11 @@ void main() {
       absorbLayoutNoise(tester);
 
       expect(spy.exitRequests, 0);
-      expect(depth(tester), before - 1,
-          reason: 'must pop exactly one page to the player');
+      expect(
+        depth(tester),
+        before - 1,
+        reason: 'must pop exactly one page to the player',
+      );
     });
 
     testWidgets('J: Audio -> Bhajan list -> Back -> Audio', (tester) async {
@@ -311,8 +337,9 @@ void main() {
       expect(find.byType(AudioHomePage), findsOneWidget);
     });
 
-    testWidgets('E2: nested back never exits even from the deepest chain',
-        (tester) async {
+    testWidgets('E2: nested back never exits even from the deepest chain', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'प्रोफ़ाइल');
       await push(tester, '/profile/edit');
@@ -344,8 +371,9 @@ void main() {
       expect(find.byType(FavoriteBhajansPage), findsNothing);
     });
 
-    testWidgets('F2: Pushed secondary page to Shell Tab navigation',
-        (tester) async {
+    testWidgets('F2: Pushed secondary page to Shell Tab navigation', (
+      tester,
+    ) async {
       await boot(tester);
       await push(tester, '/profile/favorites');
       routerOf(tester).go('/settings');
@@ -368,8 +396,11 @@ void main() {
 
       expect(spy.exitRequests, 0);
       expect(depth(tester), before - 1);
-      expect(find.byType(FavoriteBhajansPage), findsOneWidget,
-          reason: 'Player opened from Favorites must return to Favorites');
+      expect(
+        find.byType(FavoriteBhajansPage),
+        findsOneWidget,
+        reason: 'Player opened from Favorites must return to Favorites',
+      );
     });
   });
 
@@ -386,12 +417,16 @@ void main() {
 
       expect(spy.exitRequests, 0);
       expect(depth(tester), before - 1);
-      expect(find.byType(SearchHomePage), findsOneWidget,
-          reason: 'Player opened from Search must return to Search');
+      expect(
+        find.byType(SearchHomePage),
+        findsOneWidget,
+        reason: 'Player opened from Search must return to Search',
+      );
     });
 
-    testWidgets('H2: the player is origin-agnostic but never duplicated',
-        (tester) async {
+    testWidgets('H2: the player is origin-agnostic but never duplicated', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'ऑडियो');
       await push(tester, '/audio/details/bhajan1');
@@ -411,8 +446,9 @@ void main() {
 
   // ---------------------------------------------------------------------
   group('K/L/M — nested pages under Profile, Notifications and Books', () {
-    testWidgets('K: Profile -> Edit Profile -> Back -> Profile',
-        (tester) async {
+    testWidgets('K: Profile -> Edit Profile -> Back -> Profile', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'प्रोफ़ाइल');
       await push(tester, '/profile/edit');
@@ -426,8 +462,9 @@ void main() {
       expect(find.byType(ProfilePage), findsOneWidget);
     });
 
-    testWidgets('K2: Profile -> Account settings -> Back -> Profile',
-        (tester) async {
+    testWidgets('K2: Profile -> Account settings -> Back -> Profile', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'प्रोफ़ाइल');
       await push(tester, '/profile/account');
@@ -439,8 +476,9 @@ void main() {
       expect(find.byType(ProfilePage), findsOneWidget);
     });
 
-    testWidgets('L: Notifications -> Settings -> Back -> Notifications',
-        (tester) async {
+    testWidgets('L: Notifications -> Settings -> Back -> Notifications', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'सूचनाएँ');
       expect(find.byType(NotificationsPage), findsOneWidget);
@@ -455,8 +493,9 @@ void main() {
       expect(find.byType(NotificationsPage), findsOneWidget);
     });
 
-    testWidgets('M: Books details -> Reader -> Back -> details',
-        (tester) async {
+    testWidgets('M: Books details -> Reader -> Back -> details', (
+      tester,
+    ) async {
       await boot(tester);
       await push(tester, '/books/details/book1');
       await push(tester, '/books/reader');
@@ -467,8 +506,11 @@ void main() {
       absorbLayoutNoise(tester);
 
       expect(spy.exitRequests, 0);
-      expect(depth(tester), before - 1,
-          reason: 'Reader must return to Book details, never exit');
+      expect(
+        depth(tester),
+        before - 1,
+        reason: 'Reader must return to Book details, never exit',
+      );
     });
   });
 
@@ -486,8 +528,9 @@ void main() {
       }
     });
 
-    testWidgets('N2: Back at Home after switching tabs arms the exit',
-        (tester) async {
+    testWidgets('N2: Back at Home after switching tabs arms the exit', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'ऑडियो');
       await tapTab(tester, 'होम');
@@ -512,8 +555,11 @@ void main() {
       }
 
       expect(depth(tester), 1, reason: 'root stack must stay at the shell');
-      expect(find.byType(BottomNavBar), findsOneWidget,
-          reason: 'exactly one shell instance must exist');
+      expect(
+        find.byType(BottomNavBar),
+        findsOneWidget,
+        reason: 'exactly one shell instance must exist',
+      );
 
       await sysBack(tester);
       absorbLayoutNoise(tester);
@@ -536,8 +582,9 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('P1: AppBar back on a top-level page resolves to Home',
-        (tester) async {
+    testWidgets('P1: AppBar back on a top-level page resolves to Home', (
+      tester,
+    ) async {
       await boot(tester);
       await push(tester, '/search');
       // The Search page uses its own AppBar with the canonical controller.
@@ -550,8 +597,9 @@ void main() {
       expect(find.byType(SearchHomePage), findsNothing);
     });
 
-    testWidgets('P2: AppBar back on a nested page pops to the parent',
-        (tester) async {
+    testWidgets('P2: AppBar back on a nested page pops to the parent', (
+      tester,
+    ) async {
       await boot(tester);
       await tapTab(tester, 'प्रोफ़ाइल');
       await push(tester, '/profile/edit');
@@ -564,8 +612,9 @@ void main() {
       expect(depth(tester), before - 1);
     });
 
-    testWidgets('P3: AppBar back and system Back land in the same place',
-        (tester) async {
+    testWidgets('P3: AppBar back and system Back land in the same place', (
+      tester,
+    ) async {
       // Same scenario, two sources: Audio tab -> Player.
       Future<String> outcome(bool viaAppBar) async {
         await boot(tester);
@@ -583,13 +632,17 @@ void main() {
       final viaAppBar = await outcome(true);
       final viaSystem = await outcome(false);
 
-      expect(viaAppBar, viaSystem,
-          reason: 'AppBar back and system Back must be equivalent');
+      expect(
+        viaAppBar,
+        viaSystem,
+        reason: 'AppBar back and system Back must be equivalent',
+      );
       expect(viaSystem, '/audio|1|0');
     });
 
-    testWidgets('P4: the policy is source-independent by construction',
-        (tester) async {
+    testWidgets('P4: the policy is source-independent by construction', (
+      tester,
+    ) async {
       await boot(tester);
       final c = containerOf(tester).read(backNavigationControllerProvider);
       // `resolve` is a pure function of (location, rootDepth) and takes no
@@ -642,17 +695,24 @@ void main() {
       }
     });
 
-    testWidgets('resolves non-Home tabs to Home and root to armExit',
-        (tester) async {
+    testWidgets('resolves non-Home tabs to Home and root to armExit', (
+      tester,
+    ) async {
       await boot(tester);
       final c = controllerOf(tester);
-      for (final path in ['/audio', '/satsang', '/notifications', '/settings']) {
-        expect(c.resolve(location: path, rootDepth: 1).action,
-            BackAction.goToHome,
-            reason: path);
+      for (final path in [
+        '/audio',
+        '/satsang',
+        '/notifications',
+        '/settings',
+      ]) {
+        expect(
+          c.resolve(location: path, rootDepth: 1).action,
+          BackAction.goToHome,
+          reason: path,
+        );
       }
-      expect(c.resolve(location: '/', rootDepth: 1).action,
-          BackAction.armExit);
+      expect(c.resolve(location: '/', rootDepth: 1).action, BackAction.armExit);
     });
   });
 
@@ -705,14 +765,19 @@ void main() {
       ];
       for (final path in registered) {
         final info = classifySspRoute(path);
-        expect(info.kind, isNot(SspRouteKind.unknown),
-            reason: 'route $path is not classified');
+        expect(
+          info.kind,
+          isNot(SspRouteKind.unknown),
+          reason: 'route $path is not classified',
+        );
       }
     });
 
     test('classification is stable for parameterized and suffixed paths', () {
-      expect(classifySspRoute('/audio/details/bhajan1').kind,
-          SspRouteKind.nested);
+      expect(
+        classifySspRoute('/audio/details/bhajan1').kind,
+        SspRouteKind.nested,
+      );
       expect(classifySspRoute('/books/reader').kind, SspRouteKind.nested);
       expect(classifySspRoute('/search?x=1').kind, SspRouteKind.topLevel);
       expect(classifySspRoute('/search/').location, '/search');

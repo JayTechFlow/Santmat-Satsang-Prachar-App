@@ -13,7 +13,6 @@ import '../../features/authentication/presentation/providers/auth_status_provide
 import '../../features/authentication/presentation/providers/auth_state_provider.dart';
 import '../../features/authentication/domain/entities/auth_status.dart';
 
-
 /// Route guard configuration
 class RoutePermissionConfig {
   final List<String> requiredPermissions;
@@ -222,16 +221,13 @@ GoRouterRedirect createPermissionRedirect(Ref ref) {
     final authStatus = ref.read(authStatusProvider);
     final config = state.uri.path.permissionConfig;
     if (kDebugMode) {
-      developer.log('REDIRECT CHECK: path=${state.uri.path}, authStatus=$authStatus, devDirectEntry=$devDirectEntry');
+      developer.log(
+        'REDIRECT CHECK: path=${state.uri.path}, authStatus=$authStatus, devDirectEntry=$devDirectEntry',
+      );
     }
 
     // Public auth routes that don't require authentication
-    const publicAuthRoutes = {
-      '/login',
-      '/register',
-      '/onboarding',
-      '/splash',
-    };
+    const publicAuthRoutes = {'/login', '/register', '/onboarding', '/splash'};
 
     // TEMPORARY DEVELOPMENT DIRECT-ENTRY MODE
     if (devDirectEntry) {
@@ -282,17 +278,26 @@ GoRouterRedirect createPermissionRedirect(Ref ref) {
       }
       // Required all permissions
       if (config.requiredAllPermissions.isNotEmpty &&
-          !engine.hasAllPermissions(effectiveRole, config.requiredAllPermissions)) {
+          !engine.hasAllPermissions(
+            effectiveRole,
+            config.requiredAllPermissions,
+          )) {
         return config.fallbackRoute;
       }
       // Required any permissions
       if (config.requiredAnyPermissions.isNotEmpty &&
-          !engine.hasAnyPermission(effectiveRole, config.requiredAnyPermissions)) {
+          !engine.hasAnyPermission(
+            effectiveRole,
+            config.requiredAnyPermissions,
+          )) {
         return config.fallbackRoute;
       }
       // Legacy required permissions (treated as all)
       if (config.requiredPermissions.isNotEmpty &&
-          !engine.hasAllPermissions(effectiveRole, config.requiredPermissions)) {
+          !engine.hasAllPermissions(
+            effectiveRole,
+            config.requiredPermissions,
+          )) {
         return config.fallbackRoute;
       }
       // Feature gate
@@ -304,7 +309,8 @@ GoRouterRedirect createPermissionRedirect(Ref ref) {
     }
 
     // Suspended or deactivated accounts - redirect to login with error
-    if (authStatus == AuthStatus.suspended || authStatus == AuthStatus.accessDenied) {
+    if (authStatus == AuthStatus.suspended ||
+        authStatus == AuthStatus.accessDenied) {
       if (state.uri.path == '/splash') {
         return '/login';
       }
@@ -447,7 +453,6 @@ class PermissionGate extends ConsumerWidget {
     );
   }
 }
-
 
 /// Convenience widget for mobile users only (hides from admins)
 class MobileOnly extends ConsumerWidget {

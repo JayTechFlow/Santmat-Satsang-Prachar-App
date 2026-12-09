@@ -66,19 +66,24 @@ class FakeLogoutUseCase implements LogoutUseCase {
 
 class MockProfileRepository implements ProfileRepository {
   @override
-  Future<Result<UserProfileEntity>> getProfile({required String userId}) async =>
-      Result.success(_testProfile);
+  Future<Result<UserProfileEntity>> getProfile({
+    required String userId,
+  }) async => Result.success(_testProfile);
 
   @override
   Future<Result<void>> logout() async => const Result.success(null);
 
   @override
-  Future<Result<void>> updatePreferences(UserPreferenceEntity preferences) async =>
-      const Result.success(null);
+  Future<Result<void>> updatePreferences(
+    UserPreferenceEntity preferences,
+  ) async => const Result.success(null);
 
   @override
-  Future<Result<void>> updateProfile({required String name, required String phone, String? email}) async =>
-      const Result.success(null);
+  Future<Result<void>> updateProfile({
+    required String name,
+    required String phone,
+    String? email,
+  }) async => const Result.success(null);
 
   @override
   Future<Result<String>> uploadProfilePhoto(File imageFile) async =>
@@ -89,8 +94,7 @@ class MockProfileRepository implements ProfileRepository {
       const Result.success(null);
 
   @override
-  Future<Result<void>> removeProfilePhoto() async =>
-      const Result.success(null);
+  Future<Result<void>> removeProfilePhoto() async => const Result.success(null);
 }
 
 final _authenticatedSession = SessionModel(
@@ -131,50 +135,59 @@ class TestAuthNotifier extends AuthStateNotifier {
 
 void main() {
   group('Profile & Settings Contract Tests', () {
-    testWidgets('1, 8, 9, 10. Profile loads authenticated user and supported settings preferences', (tester) async {
-      final fakeGetProfile = FakeGetProfileUseCase();
+    testWidgets(
+      '1, 8, 9, 10. Profile loads authenticated user and supported settings preferences',
+      (tester) async {
+        final fakeGetProfile = FakeGetProfileUseCase();
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-            profileRepositoryProvider.overrideWithValue(MockProfileRepository()),
-            profileDataSourceProvider.overrideWithValue(MockProfileDataSource()),
-            authStateProvider.overrideWith(() => TestAuthNotifier(initialAuth: true)),
-          ],
-          child: const MaterialApp(
-            home: ProfilePage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
+              profileRepositoryProvider.overrideWithValue(
+                MockProfileRepository(),
+              ),
+              profileDataSourceProvider.overrideWithValue(
+                MockProfileDataSource(),
+              ),
+              authStateProvider.overrideWith(
+                () => TestAuthNotifier(initialAuth: true),
+              ),
+            ],
+            child: const MaterialApp(home: ProfilePage()),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(find.text('संतमत साधक'), findsWidgets);
-      expect(find.text('sadhak@santmat.org'), findsOneWidget);
-      expect(find.text('सत्संग सदस्य'), findsOneWidget);
+        expect(find.text('संतमत साधक'), findsWidgets);
+        expect(find.text('sadhak@santmat.org'), findsOneWidget);
+        expect(find.text('सत्संग सदस्य'), findsOneWidget);
 
-      expect(find.text('डार्क मोड (Dark Mode)'), findsOneWidget);
-      expect(find.text('भाषा (Language)'), findsOneWidget);
-      expect(find.text('देवनागरी फॉन्ट आकार (Font Scale)'), findsOneWidget);
-      expect(find.text('ऑडियो गुणवत्ता (Audio Quality)'), findsOneWidget);
-      expect(find.text('ऐप संस्करण (App Version)'), findsOneWidget);
+        expect(find.text('डार्क मोड (Dark Mode)'), findsOneWidget);
+        expect(find.text('भाषा (Language)'), findsOneWidget);
+        expect(find.text('देवनागरी फॉन्ट आकार (Font Scale)'), findsOneWidget);
+        expect(find.text('ऑडियो गुणवत्ता (Audio Quality)'), findsOneWidget);
+        expect(find.text('ऐप संस्करण (App Version)'), findsOneWidget);
 
-      expect(find.text('Fake Setting'), findsNothing);
-      expect(find.text('Admin Secret Toggle'), findsNothing);
-    });
+        expect(find.text('Fake Setting'), findsNothing);
+        expect(find.text('Admin Secret Toggle'), findsNothing);
+      },
+    );
 
     testWidgets('2. Profile loading state rendering', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            profileRepositoryProvider.overrideWithValue(MockProfileRepository()),
-            authStateProvider.overrideWith(() => TestAuthNotifier(initialAuth: true)),
+            profileRepositoryProvider.overrideWithValue(
+              MockProfileRepository(),
+            ),
+            authStateProvider.overrideWith(
+              () => TestAuthNotifier(initialAuth: true),
+            ),
           ],
-          child: const MaterialApp(
-            home: ProfilePage(),
-          ),
+          child: const MaterialApp(home: ProfilePage()),
         ),
       );
 
@@ -188,83 +201,102 @@ void main() {
         ProviderScope(
           overrides: [
             getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-            profileRepositoryProvider.overrideWithValue(MockProfileRepository()),
-            authStateProvider.overrideWith(() => TestAuthNotifier(initialAuth: true)),
+            profileRepositoryProvider.overrideWithValue(
+              MockProfileRepository(),
+            ),
+            authStateProvider.overrideWith(
+              () => TestAuthNotifier(initialAuth: true),
+            ),
           ],
-          child: const MaterialApp(
-            home: ProfilePage(),
-          ),
+          child: const MaterialApp(home: ProfilePage()),
         ),
       );
 
       await tester.pump();
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('प्रोफ़ाइल लोड करने में त्रुटि'), findsOneWidget);
-    });
-
-    test('4, 5, 12. Logout calls logout usecase and clears authenticated profile state', () async {
-      final fakeGetProfile = FakeGetProfileUseCase();
-      final fakeLogout = FakeLogoutUseCase();
-      late TestAuthNotifier authNotifier;
-
-      final container = ProviderContainer(
-        overrides: [
-          getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-          logoutUseCaseProvider.overrideWithValue(fakeLogout),
-          authStateProvider.overrideWith(() {
-            authNotifier = TestAuthNotifier(initialAuth: true);
-            return authNotifier;
-          }),
-        ],
+      expect(
+        find.textContaining('प्रोफ़ाइल लोड करने में त्रुटि'),
+        findsOneWidget,
       );
-      addTearDown(container.dispose);
-
-      container.read(profileStateProvider);
-      await Future.delayed(Duration.zero);
-      expect(container.read(profileStateProvider).hasValue, true);
-
-      await container.read(profileStateProvider.notifier).logout();
-      expect(fakeLogout.didLogout, true);
-
-      authNotifier.logout();
-      await Future.delayed(Duration.zero);
-
-      final postLogoutState = container.read(profileStateProvider);
-      expect(postLogoutState.hasError, true);
-      expect(postLogoutState.error.toString(), contains('User not authenticated'));
     });
 
-    test('6, 7. Relogin re-authenticates and Profile reloads correctly', () async {
-      final fakeGetProfile = FakeGetProfileUseCase();
-      late TestAuthNotifier authNotifier;
+    test(
+      '4, 5, 12. Logout calls logout usecase and clears authenticated profile state',
+      () async {
+        final fakeGetProfile = FakeGetProfileUseCase();
+        final fakeLogout = FakeLogoutUseCase();
+        late TestAuthNotifier authNotifier;
 
-      final container = ProviderContainer(
-        overrides: [
-          getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-          profileRepositoryProvider.overrideWithValue(MockProfileRepository()),
-          authStateProvider.overrideWith(() {
-            authNotifier = TestAuthNotifier(initialAuth: false);
-            return authNotifier;
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
+            logoutUseCaseProvider.overrideWithValue(fakeLogout),
+            authStateProvider.overrideWith(() {
+              authNotifier = TestAuthNotifier(initialAuth: true);
+              return authNotifier;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      container.listen(profileStateProvider, (previous, next) {});
+        container.read(profileStateProvider);
+        await Future.delayed(Duration.zero);
+        expect(container.read(profileStateProvider).hasValue, true);
 
-      final unauthProfileState = container.read(profileStateProvider);
-      expect(unauthProfileState.hasError, true);
-      expect(unauthProfileState.error.toString(), contains('User not authenticated'));
+        await container.read(profileStateProvider.notifier).logout();
+        expect(fakeLogout.didLogout, true);
 
-      authNotifier.login();
-      await Future.delayed(Duration.zero);
-      await Future.delayed(Duration.zero);
+        authNotifier.logout();
+        await Future.delayed(Duration.zero);
 
-      final reloggedProfileState = container.read(profileStateProvider);
-      expect(reloggedProfileState.hasValue, true);
-      expect(reloggedProfileState.value?.name, 'संतमत साधक');
-    });
+        final postLogoutState = container.read(profileStateProvider);
+        expect(postLogoutState.hasError, true);
+        expect(
+          postLogoutState.error.toString(),
+          contains('User not authenticated'),
+        );
+      },
+    );
+
+    test(
+      '6, 7. Relogin re-authenticates and Profile reloads correctly',
+      () async {
+        final fakeGetProfile = FakeGetProfileUseCase();
+        late TestAuthNotifier authNotifier;
+
+        final container = ProviderContainer(
+          overrides: [
+            getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
+            profileRepositoryProvider.overrideWithValue(
+              MockProfileRepository(),
+            ),
+            authStateProvider.overrideWith(() {
+              authNotifier = TestAuthNotifier(initialAuth: false);
+              return authNotifier;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.listen(profileStateProvider, (previous, next) {});
+
+        final unauthProfileState = container.read(profileStateProvider);
+        expect(unauthProfileState.hasError, true);
+        expect(
+          unauthProfileState.error.toString(),
+          contains('User not authenticated'),
+        );
+
+        authNotifier.login();
+        await Future.delayed(Duration.zero);
+        await Future.delayed(Duration.zero);
+
+        final reloggedProfileState = container.read(profileStateProvider);
+        expect(reloggedProfileState.hasValue, true);
+        expect(reloggedProfileState.value?.name, 'संतमत साधक');
+      },
+    );
 
     test('11. No duplicate profile/auth implementation contract check', () {
       final container = ProviderContainer(

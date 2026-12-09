@@ -173,8 +173,9 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                             selected: isSelected,
                             onSelected: (selected) {
                               if (selected) {
-                                setState(() =>
-                                    _selectedCategoryId = categoryDef.id);
+                                setState(
+                                  () => _selectedCategoryId = categoryDef.id,
+                                );
                               }
                             },
                             selectedColor: Colors.amber.shade700,
@@ -221,8 +222,9 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                         ? '"$_searchQuery" से संबंधित कोई भजन नहीं मिला'
                         : '"${selectedDef?.uiLabel ?? ''}" श्रेणी में कोई भजन उपलब्ध नहीं है',
                     icon: Icons.music_off_rounded,
-                    actionLabel:
-                        _searchQuery.isNotEmpty ? 'खोज साफ़ करें' : null,
+                    actionLabel: _searchQuery.isNotEmpty
+                        ? 'खोज साफ़ करें'
+                        : null,
                     onAction: _searchQuery.isNotEmpty
                         ? () {
                             _searchController.clear();
@@ -249,8 +251,9 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? isDark
-                                    ? Colors.amber.shade500
-                                          .withValues(alpha: 0.15)
+                                    ? Colors.amber.shade500.withValues(
+                                        alpha: 0.15,
+                                      )
                                     : Colors.amber.shade50
                               : isDark
                               ? const Color(0xFF221F1C)
@@ -306,13 +309,16 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                                         width: 54,
                                         height: 54,
                                         decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                           gradient: LinearGradient(
                                             begin: Alignment.bottomCenter,
                                             end: Alignment.topCenter,
                                             colors: [
-                                              Colors.black.withValues(alpha: 0.6),
+                                              Colors.black.withValues(
+                                                alpha: 0.6,
+                                              ),
                                               Colors.transparent,
                                             ],
                                           ),
@@ -323,7 +329,8 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                                           if (isSelected) {
                                             ref
                                                 .read(
-                                                  playbackStateProvider.notifier,
+                                                  playbackStateProvider
+                                                      .notifier,
                                                 )
                                                 .togglePlayPause();
                                             return;
@@ -431,8 +438,8 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                                           color: isFav
                                               ? Colors.red
                                               : (isDark
-                                                  ? const Color(0xFFA8A29E)
-                                                  : const Color(0xFF78716C)),
+                                                    ? const Color(0xFFA8A29E)
+                                                    : const Color(0xFF78716C)),
                                         ),
                                         tooltip: isFav
                                             ? 'पसंदीदा से हटाएं'

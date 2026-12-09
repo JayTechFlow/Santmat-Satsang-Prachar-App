@@ -100,7 +100,10 @@ void main() {
     final service = build();
     await service.logMediaPlay(id: 'bhajan_1', title: 'Guru', category: 'भजन');
     clock = clock.add(const Duration(seconds: 30));
-    await service.logMediaComplete(id: 'bhajan_1', duration: const Duration(seconds: 30));
+    await service.logMediaComplete(
+      id: 'bhajan_1',
+      duration: const Duration(seconds: 30),
+    );
 
     expect(reporter.reported, hasLength(1));
     final session = reporter.reported.single;
@@ -115,17 +118,31 @@ void main() {
 
     await service.logMediaPlay(id: 'bhajan_1', title: 'Guru');
     clock = clock.add(const Duration(seconds: 20));
-    await service.logMediaPause(id: 'bhajan_1', position: const Duration(seconds: 20));
+    await service.logMediaPause(
+      id: 'bhajan_1',
+      position: const Duration(seconds: 20),
+    );
 
     // Long pause — must not accrue listening time.
     clock = clock.add(const Duration(minutes: 10));
 
     await service.logMediaPlay(id: 'bhajan_1', title: 'Guru');
     clock = clock.add(const Duration(seconds: 5));
-    await service.logMediaComplete(id: 'bhajan_1', duration: const Duration(seconds: 25));
+    await service.logMediaComplete(
+      id: 'bhajan_1',
+      duration: const Duration(seconds: 25),
+    );
 
-    expect(reporter.reported, hasLength(1), reason: 'pause/resume must not create a second play');
-    expect(totalListened(), 25, reason: 'paused time must not count as listening');
+    expect(
+      reporter.reported,
+      hasLength(1),
+      reason: 'pause/resume must not create a second play',
+    );
+    expect(
+      totalListened(),
+      25,
+      reason: 'paused time must not count as listening',
+    );
   });
 
   test('several pause/resume cycles still produce exactly one play', () async {
@@ -134,13 +151,19 @@ void main() {
 
     for (var i = 0; i < 4; i++) {
       clock = clock.add(const Duration(seconds: 10));
-      await service.logMediaPause(id: 'b1', position: Duration(seconds: 10 * (i + 1)));
+      await service.logMediaPause(
+        id: 'b1',
+        position: Duration(seconds: 10 * (i + 1)),
+      );
       clock = clock.add(const Duration(minutes: 5));
       await service.logMediaPlay(id: 'b1', title: 'A');
     }
 
     clock = clock.add(const Duration(seconds: 3));
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 43));
+    await service.logMediaComplete(
+      id: 'b1',
+      duration: const Duration(seconds: 43),
+    );
 
     expect(reporter.reported, hasLength(1));
     expect(totalListened(), 43);
@@ -151,42 +174,64 @@ void main() {
     await service.logMediaPlay(id: 'b1', title: 'A');
 
     clock = clock.add(const Duration(seconds: 12));
-    await service.logMediaSeek(id: 'b1', targetPosition: const Duration(seconds: 300));
+    await service.logMediaSeek(
+      id: 'b1',
+      targetPosition: const Duration(seconds: 300),
+    );
 
     clock = clock.add(const Duration(seconds: 9));
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 309));
+    await service.logMediaComplete(
+      id: 'b1',
+      duration: const Duration(seconds: 309),
+    );
 
-    expect(reporter.reported, hasLength(1), reason: 'a seek must not create a second play');
+    expect(
+      reporter.reported,
+      hasLength(1),
+      reason: 'a seek must not create a second play',
+    );
     expect(totalListened(), 21);
   });
 
-  test('switching tracks reports the previous session then starts a new one', () async {
-    final service = build();
+  test(
+    'switching tracks reports the previous session then starts a new one',
+    () async {
+      final service = build();
 
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 15));
-    await service.logMediaPlay(id: 'b2', title: 'B');
-    clock = clock.add(const Duration(seconds: 8));
-    await service.logMediaComplete(id: 'b2', duration: const Duration(seconds: 8));
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 15));
+      await service.logMediaPlay(id: 'b2', title: 'B');
+      clock = clock.add(const Duration(seconds: 8));
+      await service.logMediaComplete(
+        id: 'b2',
+        duration: const Duration(seconds: 8),
+      );
 
-    expect(reporter.reported, hasLength(2));
-    expect(reporter.reported[0]['contentId'], 'b1');
-    expect(reporter.reported[0]['listenedSeconds'], 15);
-    expect(reporter.reported[1]['contentId'], 'b2');
-    expect(reporter.reported[1]['listenedSeconds'], 8);
-  });
+      expect(reporter.reported, hasLength(2));
+      expect(reporter.reported[0]['contentId'], 'b1');
+      expect(reporter.reported[0]['listenedSeconds'], 15);
+      expect(reporter.reported[1]['contentId'], 'b2');
+      expect(reporter.reported[1]['listenedSeconds'], 8);
+    },
+  );
 
-  test('each track gets a distinct session id for server-side idempotency', () async {
-    final service = build();
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 5));
-    await service.logMediaPlay(id: 'b2', title: 'B');
-    clock = clock.add(const Duration(seconds: 5));
-    await service.logMediaComplete(id: 'b2', duration: const Duration(seconds: 5));
+  test(
+    'each track gets a distinct session id for server-side idempotency',
+    () async {
+      final service = build();
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 5));
+      await service.logMediaPlay(id: 'b2', title: 'B');
+      clock = clock.add(const Duration(seconds: 5));
+      await service.logMediaComplete(
+        id: 'b2',
+        duration: const Duration(seconds: 5),
+      );
 
-    final ids = reporter.reported.map((e) => e['sessionId']).toSet();
-    expect(ids, hasLength(2));
-  });
+      final ids = reporter.reported.map((e) => e['sessionId']).toSet();
+      expect(ids, hasLength(2));
+    },
+  );
 
   test('pausing alone does not report a session yet', () async {
     final service = build();
@@ -227,23 +272,40 @@ void main() {
     clock = clock.add(const Duration(days: 7));
     await service.logMediaComplete(id: 'b1', duration: const Duration(days: 7));
 
-    expect(totalListened(), 0, reason: 'a clock jump must not become listening time');
+    expect(
+      totalListened(),
+      0,
+      reason: 'a clock jump must not become listening time',
+    );
   });
 
-  test('passes media duration through so completion can be judged server-side', () async {
-    final service = build();
-    await service.logMediaPlay(id: 'b1', title: 'A', durationSeconds: 305);
-    clock = clock.add(const Duration(seconds: 305));
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 305));
+  test(
+    'passes media duration through so completion can be judged server-side',
+    () async {
+      final service = build();
+      await service.logMediaPlay(id: 'b1', title: 'A', durationSeconds: 305);
+      clock = clock.add(const Duration(seconds: 305));
+      await service.logMediaComplete(
+        id: 'b1',
+        duration: const Duration(seconds: 305),
+      );
 
-    expect(reporter.reported.single['mediaDurationSeconds'], 305);
-  });
+      expect(reporter.reported.single['mediaDurationSeconds'], 305);
+    },
+  );
 
   test('records the media type for non-audio content', () async {
     final service = build();
-    await service.logMediaPlay(id: 'stuti_1', title: 'Prarthana', mediaType: 'video');
+    await service.logMediaPlay(
+      id: 'stuti_1',
+      title: 'Prarthana',
+      mediaType: 'video',
+    );
     clock = clock.add(const Duration(seconds: 4));
-    await service.logMediaComplete(id: 'stuti_1', duration: const Duration(seconds: 4));
+    await service.logMediaComplete(
+      id: 'stuti_1',
+      duration: const Duration(seconds: 4),
+    );
 
     expect(reporter.reported.single['contentType'], 'video');
   });
@@ -272,42 +334,61 @@ void main() {
     await service.logMediaStop(id: 'b1');
 
     expect(reporter.reported, hasLength(2));
-    expect(reporter.reported[0]['sessionId'], isNot(equals(reporter.reported[1]['sessionId'])));
+    expect(
+      reporter.reported[0]['sessionId'],
+      isNot(equals(reporter.reported[1]['sessionId'])),
+    );
   });
 
-  test('player rebuild and repeated play calls on same track do not duplicate play', () async {
-    final service = build();
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 15));
+  test(
+    'player rebuild and repeated play calls on same track do not duplicate play',
+    () async {
+      final service = build();
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 15));
 
-    // Simulated widget rebuild / re-invoked play on same track
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 15));
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 10));
+      // Simulated widget rebuild / re-invoked play on same track
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 15));
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 10));
 
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 40));
+      await service.logMediaComplete(
+        id: 'b1',
+        duration: const Duration(seconds: 40),
+      );
 
-    expect(reporter.reported, hasLength(1), reason: 're-invoking play on the same track must not duplicate session');
-    expect(totalListened(), 40);
-  });
+      expect(
+        reporter.reported,
+        hasLength(1),
+        reason: 're-invoking play on the same track must not duplicate session',
+      );
+      expect(totalListened(), 40);
+    },
+  );
 
-  test('retry and reconnect continue same session without inflating play count', () async {
-    final service = build();
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 25));
+  test(
+    'retry and reconnect continue same session without inflating play count',
+    () async {
+      final service = build();
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 25));
 
-    // Network hiccup / error
-    await service.logMediaError(id: 'b1', error: 'connection reset');
+      // Network hiccup / error
+      await service.logMediaError(id: 'b1', error: 'connection reset');
 
-    // Retry on same track resumes session
-    await service.logMediaPlay(id: 'b1', title: 'A');
-    clock = clock.add(const Duration(seconds: 35));
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 60));
+      // Retry on same track resumes session
+      await service.logMediaPlay(id: 'b1', title: 'A');
+      clock = clock.add(const Duration(seconds: 35));
+      await service.logMediaComplete(
+        id: 'b1',
+        duration: const Duration(seconds: 60),
+      );
 
-    expect(reporter.reported, hasLength(1));
-    expect(totalListened(), 60);
-  });
+      expect(reporter.reported, hasLength(1));
+      expect(totalListened(), 60);
+    },
+  );
 
   test('reported payload satisfies the backend contract schema', () async {
     final service = build();
@@ -318,7 +399,10 @@ void main() {
       durationSeconds: 180,
     );
     clock = clock.add(const Duration(seconds: 50));
-    await service.logMediaComplete(id: 'bhajan_valid_123', duration: const Duration(seconds: 180));
+    await service.logMediaComplete(
+      id: 'bhajan_valid_123',
+      duration: const Duration(seconds: 180),
+    );
 
     final payload = reporter.reported.single;
     final sessionId = payload['sessionId'] as String;
@@ -342,8 +426,14 @@ void main() {
     await service.logMediaPause(id: 'b1', position: const Duration(seconds: 5));
     await service.logMediaPlay(id: 'b1', title: 'A');
     clock = clock.add(const Duration(seconds: 5));
-    await service.logMediaSeek(id: 'b1', targetPosition: const Duration(seconds: 10));
-    await service.logMediaComplete(id: 'b1', duration: const Duration(seconds: 10));
+    await service.logMediaSeek(
+      id: 'b1',
+      targetPosition: const Duration(seconds: 10),
+    );
+    await service.logMediaComplete(
+      id: 'b1',
+      duration: const Duration(seconds: 10),
+    );
     await service.logMediaDownload(id: 'b1', title: 'A');
     await service.logMediaError(id: 'b1', error: 'decoder failure');
     await service.logMediaStop(id: 'b1');

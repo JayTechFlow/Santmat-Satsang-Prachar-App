@@ -47,207 +47,210 @@ void main() {
   }
 
   group('P & Q — Search Entry Points and Navigation', () {
-    testWidgets('P1: Home Search Bar navigates to canonical /search with default "सभी भजन"',
-        (tester) async {
-      tester.view.physicalSize = const Size(1129, 2442);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'P1: Home Search Bar navigates to canonical /search with default "सभी भजन"',
+      (tester) async {
+        tester.view.physicalSize = const Size(1129, 2442);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final router = GoRouter(
-        initialLocation: '/',
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const Scaffold(
-              body: SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: HomeSearchBar(),
+        final router = GoRouter(
+          initialLocation: '/',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => const Scaffold(
+                body: SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: HomeSearchBar(),
+                  ),
                 ),
               ),
             ),
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => const SearchHomePage(),
+            ),
+          ],
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            searchDataSourceProvider.overrideWithValue(
+              MockSearchDataSource(latency: Duration.zero),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(routerConfig: router),
           ),
-          GoRoute(
-            path: '/search',
-            builder: (context, state) => const SearchHomePage(),
-          ),
-        ],
-      );
+        );
+        await settle(tester);
 
-      final container = ProviderContainer(
-        overrides: [
-          searchDataSourceProvider.overrideWithValue(
-            MockSearchDataSource(latency: Duration.zero),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+        expect(find.byType(HomeSearchBar), findsOneWidget);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(
-            routerConfig: router,
-          ),
-        ),
-      );
-      await settle(tester);
+        // Tap the Home search bar
+        await tester.tap(find.byType(HomeSearchBar));
+        await settle(tester);
 
-      expect(find.byType(HomeSearchBar), findsOneWidget);
+        // Verify we navigated to /search and SearchHomePage is rendered
+        expect(find.byType(SearchHomePage), findsOneWidget);
+        expect(router.state.uri.toString(), '/search');
 
-      // Tap the Home search bar
-      await tester.tap(find.byType(HomeSearchBar));
-      await settle(tester);
+        // Verify default state
+        final searchState = container.read(searchProvider);
+        expect(searchState.selectedCategory, SearchCategoryId.allBhajan);
+        expect(searchState.query, '');
+        expect(find.widgetWithText(FilterChip, 'सभी भजन'), findsOneWidget);
+        final defaultChip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'सभी भजन'),
+        );
+        expect(defaultChip.selected, isTrue);
 
-      // Verify we navigated to /search and SearchHomePage is rendered
-      expect(find.byType(SearchHomePage), findsOneWidget);
-      expect(router.state.uri.toString(), '/search');
+        // Verify results are populated with all published songs
+        expect(find.byType(SSPAudioTile), findsNWidgets(6));
+      },
+    );
 
-      // Verify default state
-      final searchState = container.read(searchProvider);
-      expect(searchState.selectedCategory, SearchCategoryId.allBhajan);
-      expect(searchState.query, '');
-      expect(find.widgetWithText(FilterChip, 'सभी भजन'), findsOneWidget);
-      final defaultChip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, 'सभी भजन'),
-      );
-      expect(defaultChip.selected, isTrue);
+    testWidgets(
+      'P2: Audio Search action navigates to canonical /search with default "सभी भजन"',
+      (tester) async {
+        tester.view.physicalSize = const Size(1129, 2442);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      // Verify results are populated with all published songs
-      expect(find.byType(SSPAudioTile), findsNWidgets(6));
-    });
-
-    testWidgets('P2: Audio Search action navigates to canonical /search with default "सभी भजन"',
-        (tester) async {
-      tester.view.physicalSize = const Size(1129, 2442);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final router = GoRouter(
-        initialLocation: '/audio',
-        routes: [
-          GoRoute(
-            path: '/audio',
-            builder: (context, state) => Scaffold(
-              appBar: AppBar(
-                title: const Text('Audio'),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.search_rounded),
-                    tooltip: 'खोजें',
-                    onPressed: () => context.push('/search'),
-                  ),
-                ],
+        final router = GoRouter(
+          initialLocation: '/audio',
+          routes: [
+            GoRoute(
+              path: '/audio',
+              builder: (context, state) => Scaffold(
+                appBar: AppBar(
+                  title: const Text('Audio'),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.search_rounded),
+                      tooltip: 'खोजें',
+                      onPressed: () => context.push('/search'),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          GoRoute(
-            path: '/search',
-            builder: (context, state) => const SearchHomePage(),
-          ),
-        ],
-      );
-
-      final container = ProviderContainer(
-        overrides: [
-          searchDataSourceProvider.overrideWithValue(
-            MockSearchDataSource(latency: Duration.zero),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(
-            routerConfig: router,
-          ),
-        ),
-      );
-      await settle(tester);
-
-      expect(find.byTooltip('खोजें'), findsOneWidget);
-
-      // Tap search icon button in Audio header
-      await tester.tap(find.byTooltip('खोजें'));
-      await settle(tester);
-
-      // Verify we navigated to /search and SearchHomePage is displayed
-      expect(find.byType(SearchHomePage), findsOneWidget);
-      expect(router.state.uri.toString(), '/search');
-
-      // Verify default category is "सभी भजन"
-      final searchState = container.read(searchProvider);
-      expect(searchState.selectedCategory, SearchCategoryId.allBhajan);
-      expect(find.widgetWithText(FilterChip, 'सभी भजन'), findsOneWidget);
-      expect(
-        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'सभी भजन')).selected,
-        isTrue,
-      );
-      expect(find.byType(SSPAudioTile), findsNWidgets(6));
-    });
-
-    testWidgets('Q: Canonical Search back button invokes backNavigationController',
-        (tester) async {
-      tester.view.physicalSize = const Size(1129, 2442);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      bool backHandled = false;
-
-      final router = GoRouter(
-        initialLocation: '/search',
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const Scaffold(body: Text('Home')),
-          ),
-          GoRoute(
-            path: '/search',
-            builder: (context, state) => const SearchHomePage(),
-          ),
-        ],
-      );
-
-      final container = ProviderContainer(
-        overrides: [
-          searchDataSourceProvider.overrideWithValue(
-            MockSearchDataSource(latency: Duration.zero),
-          ),
-          backNavigationControllerProvider.overrideWith(
-            (ref) => _TestBackNavController(
-              ref,
-              onBack: () => backHandled = true,
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => const SearchHomePage(),
             ),
+          ],
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            searchDataSourceProvider.overrideWithValue(
+              MockSearchDataSource(latency: Duration.zero),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(routerConfig: router),
           ),
-        ],
-      );
-      addTearDown(container.dispose);
+        );
+        await settle(tester);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(
-            routerConfig: router,
+        expect(find.byTooltip('खोजें'), findsOneWidget);
+
+        // Tap search icon button in Audio header
+        await tester.tap(find.byTooltip('खोजें'));
+        await settle(tester);
+
+        // Verify we navigated to /search and SearchHomePage is displayed
+        expect(find.byType(SearchHomePage), findsOneWidget);
+        expect(router.state.uri.toString(), '/search');
+
+        // Verify default category is "सभी भजन"
+        final searchState = container.read(searchProvider);
+        expect(searchState.selectedCategory, SearchCategoryId.allBhajan);
+        expect(find.widgetWithText(FilterChip, 'सभी भजन'), findsOneWidget);
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'सभी भजन'))
+              .selected,
+          isTrue,
+        );
+        expect(find.byType(SSPAudioTile), findsNWidgets(6));
+      },
+    );
+
+    testWidgets(
+      'Q: Canonical Search back button invokes backNavigationController',
+      (tester) async {
+        tester.view.physicalSize = const Size(1129, 2442);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        bool backHandled = false;
+
+        final router = GoRouter(
+          initialLocation: '/search',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => const Scaffold(body: Text('Home')),
+            ),
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => const SearchHomePage(),
+            ),
+          ],
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            searchDataSourceProvider.overrideWithValue(
+              MockSearchDataSource(latency: Duration.zero),
+            ),
+            backNavigationControllerProvider.overrideWith(
+              (ref) =>
+                  _TestBackNavController(ref, onBack: () => backHandled = true),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(routerConfig: router),
           ),
-        ),
-      );
-      await settle(tester);
+        );
+        await settle(tester);
 
-      expect(find.byType(SearchHomePage), findsOneWidget);
+        expect(find.byType(SearchHomePage), findsOneWidget);
 
-      // Tap the back button
-      final backButton = find.widgetWithIcon(SSPIconButton, Icons.arrow_back_rounded);
-      expect(backButton, findsOneWidget);
-      await tester.tap(backButton);
-      await settle(tester);
+        // Tap the back button
+        final backButton = find.widgetWithIcon(
+          SSPIconButton,
+          Icons.arrow_back_rounded,
+        );
+        expect(backButton, findsOneWidget);
+        await tester.tap(backButton);
+        await settle(tester);
 
-      expect(backHandled, isTrue);
-      expect(find.text('Home'), findsOneWidget);
-    });
+        expect(backHandled, isTrue);
+        expect(find.text('Home'), findsOneWidget);
+      },
+    );
   });
 }

@@ -64,31 +64,34 @@ void main() {
       expect(asset.isReady, isFalse);
     });
 
-    test('isReady returns true when status is active and not deleted/expired', () {
-      final asset = MediaAsset(
-        id: 'test_3',
-        type: MediaType.image,
-        category: MediaCategory.bhajan,
-        status: MediaStatus.active,
-        visibility: MediaVisibility.public,
-        folder: MediaFolder.images,
-        storageUrl: 'https://example.com/test.jpg',
-        storagePath: 'images/test.jpg',
-        metadata: const MediaMetadata(
-          filename: 'test.jpg',
-          originalFilename: 'test.jpg',
-          mimeType: 'image/jpeg',
-          sizeBytes: 1024,
-          extension: 'jpg',
-        ),
-        uploadedBy: 'user_1',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+    test(
+      'isReady returns true when status is active and not deleted/expired',
+      () {
+        final asset = MediaAsset(
+          id: 'test_3',
+          type: MediaType.image,
+          category: MediaCategory.bhajan,
+          status: MediaStatus.active,
+          visibility: MediaVisibility.public,
+          folder: MediaFolder.images,
+          storageUrl: 'https://example.com/test.jpg',
+          storagePath: 'images/test.jpg',
+          metadata: const MediaMetadata(
+            filename: 'test.jpg',
+            originalFilename: 'test.jpg',
+            mimeType: 'image/jpeg',
+            sizeBytes: 1024,
+            extension: 'jpg',
+          ),
+          uploadedBy: 'user_1',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
-      expect(asset.isUploading, isFalse);
-      expect(asset.isProcessing, isFalse);
-      expect(asset.isReady, isTrue);
-    });
+        expect(asset.isUploading, isFalse);
+        expect(asset.isProcessing, isFalse);
+        expect(asset.isReady, isTrue);
+      },
+    );
   });
 }

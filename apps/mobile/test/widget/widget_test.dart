@@ -49,15 +49,13 @@ class MockAuthStateNotifier extends Notifier<AsyncValue<SessionModel>>
   Future<PhoneLoginResult> signInWithPhone(
     String verificationId,
     String smsCode,
-  ) async =>
-      const PhoneLoginResult.notRegistered();
+  ) async => const PhoneLoginResult.notRegistered();
 
   @override
   Future<Result<UserEntity>> authenticateForRegistration(
     String verificationId,
     String smsCode,
-  ) async =>
-      Result.failure(Exception('not implemented'));
+  ) async => Result.failure(Exception('not implemented'));
 
   @override
   Future<void> registerWithPhone({required String name, String? email}) async {}
@@ -67,7 +65,10 @@ class MockAuthStateNotifier extends Notifier<AsyncValue<SessionModel>>
       const GoogleLoginResult.canceled();
 
   @override
-  Future<void> registerUserProfile({required String name, String? email}) async {}
+  Future<void> registerUserProfile({
+    required String name,
+    String? email,
+  }) async {}
 
   @override
   Future<void> signOut() async {}
@@ -78,9 +79,18 @@ void main() {
     final router = GoRouter(
       initialLocation: '/splash',
       routes: [
-        GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
-        GoRoute(path: '/', builder: (context, state) => const Scaffold(body: Text('Home'))),
-        GoRoute(path: '/login', builder: (context, state) => const Scaffold(body: Text('Login'))),
+        GoRoute(
+          path: '/splash',
+          builder: (context, state) => const SplashPage(),
+        ),
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: Text('Home')),
+        ),
+        GoRoute(
+          path: '/login',
+          builder: (context, state) => const Scaffold(body: Text('Login')),
+        ),
       ],
     );
 
@@ -88,13 +98,14 @@ void main() {
       ProviderScope(
         overrides: [
           authStateProvider.overrideWith(() => MockAuthStateNotifier()),
-          permissionContextProvider
-              .overrideWith(() => _StubPermissionContextNotifier()),
-          localeProvider.overrideWith(() => LocaleNotifier()..state = const Locale('hi')),
+          permissionContextProvider.overrideWith(
+            () => _StubPermissionContextNotifier(),
+          ),
+          localeProvider.overrideWith(
+            () => LocaleNotifier()..state = const Locale('hi'),
+          ),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-        ),
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
 

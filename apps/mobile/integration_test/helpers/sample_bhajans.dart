@@ -1,10 +1,7 @@
 import 'package:santmat_satsang_prachar/features/audio/domain/entities/audio_entity.dart';
 import 'package:santmat_satsang_prachar/features/audio/domain/entities/audio_category_entity.dart';
 
-final _testCategory = AudioCategoryEntity(
-  id: 'test-category',
-  name: 'Test',
-);
+final _testCategory = AudioCategoryEntity(id: 'test-category', name: 'Test');
 
 final sampleCategoryPadavali = _testCategory;
 

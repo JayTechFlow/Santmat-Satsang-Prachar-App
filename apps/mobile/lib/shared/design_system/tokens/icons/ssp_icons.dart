@@ -8,10 +8,17 @@ class SSPIcons {
   const SSPIcons._();
 
   // Custom Spiritual Icon Widgets
-  static Widget diya({double size = 24.0, Color? color, String? semanticLabel}) =>
-      DiyaIcon(size: size, color: color, semanticLabel: semanticLabel);
+  static Widget diya({
+    double size = 24.0,
+    Color? color,
+    String? semanticLabel,
+  }) => DiyaIcon(size: size, color: color, semanticLabel: semanticLabel);
 
-  static Widget prayingHands({double size = 24.0, Color? color, String? semanticLabel}) =>
+  static Widget prayingHands({
+    double size = 24.0,
+    Color? color,
+    String? semanticLabel,
+  }) =>
       PrayingHandsIcon(size: size, color: color, semanticLabel: semanticLabel);
 
   // Navigation
@@ -65,16 +72,12 @@ class DiyaIcon extends StatelessWidget {
   final Color? color;
   final String? semanticLabel;
 
-  const DiyaIcon({
-    super.key,
-    this.size = 24.0,
-    this.color,
-    this.semanticLabel,
-  });
+  const DiyaIcon({super.key, this.size = 24.0, this.color, this.semanticLabel});
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? IconTheme.of(context).color ?? SSPColors.sacredGold;
+    final iconColor =
+        color ?? IconTheme.of(context).color ?? SSPColors.sacredGold;
     return Semantics(
       label: semanticLabel ?? 'Spiritual Diya Flame',
       child: CustomPaint(
@@ -119,13 +122,12 @@ class _DiyaPainter extends CustomPainter {
     canvas.drawPath(footPath, basePaint);
 
     // 2. Diya Outer Flame (teardrop spiritual flame)
-    final flameColor = color == SSPColors.sacredGold ? SSPColors.amberHighlight : color;
+    final flameColor = color == SSPColors.sacredGold
+        ? SSPColors.amberHighlight
+        : color;
     final flameGradientPaint = Paint()
       ..shader = LinearGradient(
-        colors: [
-          color,
-          flameColor,
-        ],
+        colors: [color, flameColor],
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
       ).createShader(Rect.fromLTWH(0, 0, w, h))
@@ -154,7 +156,8 @@ class _DiyaPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DiyaPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _DiyaPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// Custom Spiritual Praying Hands (Namaste) Icon Widget
@@ -172,7 +175,8 @@ class PrayingHandsIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? IconTheme.of(context).color ?? SSPColors.deepSaffron;
+    final iconColor =
+        color ?? IconTheme.of(context).color ?? SSPColors.deepSaffron;
     return Semantics(
       label: semanticLabel ?? 'Praying Hands Namaste Gesture',
       child: CustomPaint(
@@ -212,7 +216,8 @@ class _PrayingHandsPainter extends CustomPainter {
 
     // Seam line separating left and right hands
     final strokePaint = Paint()
-      ..color = (color == Colors.white ? Colors.black : Colors.white).withValues(alpha: 0.35)
+      ..color = (color == Colors.white ? Colors.black : Colors.white)
+          .withValues(alpha: 0.35)
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.04
       ..strokeCap = StrokeCap.round
@@ -225,6 +230,6 @@ class _PrayingHandsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PrayingHandsPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _PrayingHandsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
-

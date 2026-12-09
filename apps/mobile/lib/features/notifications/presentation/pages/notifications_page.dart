@@ -46,18 +46,26 @@ class NotificationsPage extends ConsumerWidget {
 
     // Sort descending by timestamp (latest first)
     final sortedList = List.from(state.notifications)
-      ..sort((a, b) => (b.timestamp as DateTime).compareTo(a.timestamp as DateTime));
+      ..sort(
+        (a, b) => (b.timestamp as DateTime).compareTo(a.timestamp as DateTime),
+      );
 
     final allList = sortedList;
     final updatesList = sortedList.where((n) {
       final name = n.category.name.toLowerCase();
       final id = n.category.id.toLowerCase();
-      return name == 'updates' || name == 'अपडेट' || id == 'bhajan' || id == 'stuti';
+      return name == 'updates' ||
+          name == 'अपडेट' ||
+          id == 'bhajan' ||
+          id == 'stuti';
     }).toList();
     final specialList = sortedList.where((n) {
       final name = n.category.name.toLowerCase();
       final id = n.category.id.toLowerCase();
-      return name == 'विशेष' || name == 'special' || id == 'special' || id == 'event';
+      return name == 'विशेष' ||
+          name == 'special' ||
+          id == 'special' ||
+          id == 'event';
     }).toList();
 
     return DefaultTabController(
@@ -78,12 +86,18 @@ class NotificationsPage extends ConsumerWidget {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.settings_outlined, color: Color(0xFFFDE68A)),
+              icon: const Icon(
+                Icons.settings_outlined,
+                color: Color(0xFFFDE68A),
+              ),
               tooltip: 'सेटिंग्स',
               onPressed: () => context.push('/notifications/settings'),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: Color(0xFFFDE68A)),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: Color(0xFFFDE68A),
+              ),
               onSelected: (value) {
                 if (value == 'mark_all_read') {
                   ref.read(notificationsProvider.notifier).markAllAsRead();
@@ -108,18 +122,19 @@ class NotificationsPage extends ConsumerWidget {
         body: state.isLoading
             ? const NotificationsLoadingWidget()
             : state.error != null
-                ? NotificationsErrorWidget(
-                    message: state.error!,
-                    onRetry: () =>
-                        ref.read(notificationsProvider.notifier).loadNotifications(),
-                  )
-                : TabBarView(
-                    children: [
-                      _buildList(allList, ref, context),
-                      _buildList(updatesList, ref, context),
-                      _buildList(specialList, ref, context),
-                    ],
-                  ),
+            ? NotificationsErrorWidget(
+                message: state.error!,
+                onRetry: () => ref
+                    .read(notificationsProvider.notifier)
+                    .loadNotifications(),
+              )
+            : TabBarView(
+                children: [
+                  _buildList(allList, ref, context),
+                  _buildList(updatesList, ref, context),
+                  _buildList(specialList, ref, context),
+                ],
+              ),
       ),
     );
   }

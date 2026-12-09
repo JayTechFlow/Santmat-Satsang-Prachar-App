@@ -78,7 +78,9 @@ class UserProfileEntity {
       email: email ?? this.email,
       phone: phone ?? this.phone,
       photoUrl: photoUrl ?? this.photoUrl,
-      customPhotoUrl: clearCustomPhotoUrl ? null : (customPhotoUrl ?? this.customPhotoUrl),
+      customPhotoUrl: clearCustomPhotoUrl
+          ? null
+          : (customPhotoUrl ?? this.customPhotoUrl),
       googlePhotoUrl: googlePhotoUrl ?? this.googlePhotoUrl,
       statistics: statistics ?? this.statistics,
       preferences: preferences ?? this.preferences,

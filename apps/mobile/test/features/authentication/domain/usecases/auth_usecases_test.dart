@@ -26,7 +26,8 @@ class MockAuthRepository implements AuthRepository {
   String? registeredEmail;
 
   @override
-  Stream<UserEntity?> get authStateChanges => Stream.value(sessionToReturn.user);
+  Stream<UserEntity?> get authStateChanges =>
+      Stream.value(sessionToReturn.user);
 
   @override
   String? get currentUserId => sessionToReturn.user?.id;
@@ -76,8 +77,13 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<UserEntity?>> signInWithGoogle() async =>
-      const Result.success(UserEntity(id: 'google_uid_test', email: 'test@google.com', isAnonymous: false));
+  Future<Result<UserEntity?>> signInWithGoogle() async => const Result.success(
+    UserEntity(
+      id: 'google_uid_test',
+      email: 'test@google.com',
+      isAnonymous: false,
+    ),
+  );
 
   @override
   Future<Result<UserEntity>> registerUserProfile({
@@ -113,7 +119,9 @@ void main() {
     completeOnboardingUseCase = CompleteOnboardingUseCase(mockAuthRepository);
     verifyPhoneNumberUseCase = VerifyPhoneNumberUseCase(mockAuthRepository);
     signInWithPhoneUseCase = SignInWithPhoneUseCase(mockAuthRepository);
-    hasRegisteredProfileUseCase = HasRegisteredProfileUseCase(mockAuthRepository);
+    hasRegisteredProfileUseCase = HasRegisteredProfileUseCase(
+      mockAuthRepository,
+    );
     registerWithPhoneUseCase = RegisterWithPhoneUseCase(mockAuthRepository);
     signOutUseCase = SignOutUseCase(mockAuthRepository);
   });

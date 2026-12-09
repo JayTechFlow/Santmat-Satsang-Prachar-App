@@ -9,7 +9,10 @@ void main() {
       expect(ImageSizeConfig.defaults.bannerWidth, 1280);
       expect(ImageSizeConfig.defaults.bannerHeight, 720);
       expect(ImageSizeConfig.defaults.artworkAspectRatio, 1.0);
-      expect(ImageSizeConfig.defaults.bannerAspectRatio, closeTo(16 / 9, 0.001));
+      expect(
+        ImageSizeConfig.defaults.bannerAspectRatio,
+        closeTo(16 / 9, 0.001),
+      );
       expect(ImageSizeConfig.defaults.isSquareArtwork, isTrue);
     });
   });

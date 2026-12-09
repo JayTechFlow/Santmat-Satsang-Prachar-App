@@ -43,7 +43,9 @@ class ProfileSection extends StatelessWidget {
                 Icon(
                   icon,
                   size: 18,
-                  color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
+                  color: isDark
+                      ? SSPColors.darkPrimary
+                      : SSPColors.lightPrimary,
                 ),
                 const SizedBox(width: SSPSpacing.xs),
                 Expanded(

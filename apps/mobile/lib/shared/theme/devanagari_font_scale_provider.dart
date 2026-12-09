@@ -46,7 +46,9 @@ class DevanagariFontScaleNotifier extends Notifier<double> {
       final profileState = ref.read(profileStateProvider);
       if (profileState.hasValue && profileState.value != null) {
         final profile = profileState.value!;
-        ref.read(profileStateProvider.notifier).updatePreferences(
+        ref
+            .read(profileStateProvider.notifier)
+            .updatePreferences(
               profile.preferences.copyWith(devanagariFontScale: clamped),
             );
       }
@@ -56,5 +58,5 @@ class DevanagariFontScaleNotifier extends Notifier<double> {
 
 final devanagariFontScaleProvider =
     NotifierProvider<DevanagariFontScaleNotifier, double>(
-  DevanagariFontScaleNotifier.new,
-);
+      DevanagariFontScaleNotifier.new,
+    );

@@ -58,6 +58,7 @@ class FakeAuthRepository implements AuthRepository {
       };
     }
   }
+
   bool isFirstLaunch = false;
   bool _suspended = false;
 
@@ -68,7 +69,7 @@ class FakeAuthRepository implements AuthRepository {
   String? _lastVerificationId;
 
   FakeAuthRepository({Map<String, Map<String, dynamic>>? users})
-      : users = users ?? {};
+    : users = users ?? {};
 
   @override
   Stream<UserEntity?> get authStateChanges => _controller.stream;
@@ -78,7 +79,8 @@ class FakeAuthRepository implements AuthRepository {
 
   void _emit() => _controller.add(currentUser);
 
-  void failVerificationFor(String phone) => _failedVerificationPhones.add(phone);
+  void failVerificationFor(String phone) =>
+      _failedVerificationPhones.add(phone);
 
   void expireLastVerification() {
     final vid = _lastVerificationId;
@@ -134,16 +136,20 @@ class FakeAuthRepository implements AuthRepository {
   ) async {
     if (smsCode != kCorrectOtp) {
       return Result.failure(
-        Exception('The sms verification code used to create the phone auth '
-            'credential is invalid. Please resend the verification code sms '
-            'and be sure use the verification code provided by the user. '
-            '[ invalid-verification-code ]'),
+        Exception(
+          'The sms verification code used to create the phone auth '
+          'credential is invalid. Please resend the verification code sms '
+          'and be sure use the verification code provided by the user. '
+          '[ invalid-verification-code ]',
+        ),
       );
     }
     if (_expiredVerificationIds.contains(verificationId)) {
       return Result.failure(
-        Exception('The sms verification code used to create the phone auth '
-            'credential has expired. [ invalid-verification-code ]'),
+        Exception(
+          'The sms verification code used to create the phone auth '
+          'credential has expired. [ invalid-verification-code ]',
+        ),
       );
     }
     final phone = _phoneForVerification(verificationId) ?? '+0000000000';
@@ -196,7 +202,9 @@ class FakeAuthRepository implements AuthRepository {
     final uid = user.id;
     if (users.containsKey(uid)) {
       return Result.failure(
-        Exception('This mobile number is already registered. Please sign in instead.'),
+        Exception(
+          'This mobile number is already registered. Please sign in instead.',
+        ),
       );
     }
     users[uid] = {
@@ -393,9 +401,7 @@ List<Override> acceptanceOverrides({
 }) {
   return [
     appConfigProvider.overrideWithValue(AppConfig.production()),
-    permissionContextProvider.overrideWith(
-      _FixedPermissionContextNotifier.new,
-    ),
+    permissionContextProvider.overrideWith(_FixedPermissionContextNotifier.new),
     authRepositoryProvider.overrideWithValue(auth),
     homeDataSourceProvider.overrideWithValue(MockHomeDataSource()),
     audioDataSourceProvider.overrideWithValue(MockAudioDataSource()),
@@ -406,9 +412,7 @@ List<Override> acceptanceOverrides({
     notificationDataSourceProvider.overrideWithValue(
       notifications ?? FakeNotificationDataSource(),
     ),
-    preferenceDataSourceProvider.overrideWithValue(
-      MockPreferenceDataSource(),
-    ),
+    preferenceDataSourceProvider.overrideWithValue(MockPreferenceDataSource()),
     profileDataSourceProvider.overrideWithValue(MockProfileDataSource()),
     satsangDataSourceProvider.overrideWithValue(MockSatsangDataSource()),
     searchDataSourceProvider.overrideWithValue(MockSearchDataSource()),

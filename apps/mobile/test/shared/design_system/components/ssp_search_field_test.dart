@@ -274,19 +274,16 @@ void main() {
       expect(find.byIcon(Icons.star), findsOneWidget);
     });
 
-    testWidgets(
-      '19. Renders no microphone / voice-search affordance',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(
-          buildTestableWidget(const SSPSearchField()),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('19. Renders no microphone / voice-search affordance', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(buildTestableWidget(const SSPSearchField()));
+      await tester.pumpAndSettle();
 
-        // Voice Search was removed from the product: the canonical search field
-        // must never expose a mic button.
-        expect(find.byIcon(Icons.mic_rounded), findsNothing);
-        expect(find.bySemanticsLabel('Voice search'), findsNothing);
-      },
-    );
+      // Voice Search was removed from the product: the canonical search field
+      // must never expose a mic button.
+      expect(find.byIcon(Icons.mic_rounded), findsNothing);
+      expect(find.bySemanticsLabel('Voice search'), findsNothing);
+    });
   });
 }

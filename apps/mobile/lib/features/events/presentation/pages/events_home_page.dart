@@ -26,7 +26,10 @@ class EventsHomePage extends ConsumerWidget {
             onPressed: () => context.push('/search'),
           ),
           IconButton(
-            icon: const Icon(Icons.event_available_rounded, color: Color(0xFFFDE68A)),
+            icon: const Icon(
+              Icons.event_available_rounded,
+              color: Color(0xFFFDE68A),
+            ),
             tooltip: 'मेरे कार्यक्रम',
             onPressed: () => context.push('/events/my-events'),
           ),

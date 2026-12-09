@@ -7,9 +7,10 @@ import 'package:santmat_satsang_prachar/core/auth/permission_engine.dart';
 import 'package:santmat_satsang_prachar/core/config/app_config.dart';
 import 'package:santmat_satsang_prachar/core/config/dev_entry_config.dart';
 
-final permissionContextProvider = NotifierProvider<PermissionContextNotifier, PermissionContext?>(() {
-  return PermissionContextNotifier();
-});
+final permissionContextProvider =
+    NotifierProvider<PermissionContextNotifier, PermissionContext?>(() {
+      return PermissionContextNotifier();
+    });
 
 class PermissionContextNotifier extends Notifier<PermissionContext?> {
   fb_auth.User? _currentUser;
@@ -65,7 +66,8 @@ class AuthzResult {
   const AuthzResult({required this.allowed, this.reason});
 
   factory AuthzResult.allowed() => const AuthzResult(allowed: true);
-  factory AuthzResult.denied(String reason) => AuthzResult(allowed: false, reason: reason);
+  factory AuthzResult.denied(String reason) =>
+      AuthzResult(allowed: false, reason: reason);
 }
 
 /// Provider for checking permissions in UI
@@ -153,15 +155,21 @@ class PermissionChecker {
   AuthzResult validateRoleAssignment(Role targetRole, {bool isSelf = false}) {
     final context = _context;
     if (context == null) return AuthzResult.denied('Not authenticated');
-    final result = _engine.validateRoleAssignment(context.role, targetRole, isSelf);
+    final result = _engine.validateRoleAssignment(
+      context.role,
+      targetRole,
+      isSelf,
+    );
     return AuthzResult(allowed: result.allowed, reason: result.reason);
   }
 
   /// Get all permissions for current role
-  List<Permission> get currentPermissions => _engine.getPermissionsForRole(currentRole);
+  List<Permission> get currentPermissions =>
+      _engine.getPermissionsForRole(currentRole);
 
   /// Get all enabled features for current role
-  List<FeatureFlag> get enabledFeatures => _engine.getEnabledFeaturesForRole(currentRole);
+  List<FeatureFlag> get enabledFeatures =>
+      _engine.getEnabledFeaturesForRole(currentRole);
 }
 
 /// Convenience providers for mobile permission checks
@@ -178,13 +186,19 @@ final booksFeatureEnabledProvider = Provider<bool>((ref) {
 });
 
 final playlistsFeatureEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(permissionCheckProvider).isFeatureEnabled('feature.playlists');
+  return ref
+      .watch(permissionCheckProvider)
+      .isFeatureEnabled('feature.playlists');
 });
 
 final analyticsFeatureEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(permissionCheckProvider).isFeatureEnabled('feature.analytics');
+  return ref
+      .watch(permissionCheckProvider)
+      .isFeatureEnabled('feature.analytics');
 });
 
 final recommendationsFeatureEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(permissionCheckProvider).isFeatureEnabled('feature.recommendations');
+  return ref
+      .watch(permissionCheckProvider)
+      .isFeatureEnabled('feature.recommendations');
 });

@@ -93,7 +93,8 @@ class _AccountSettingsPageState extends ConsumerState<AccountSettingsPage> {
       ),
       body: profileState.when(
         loading: () => const SSPLoadingState(),
-        error: (error, _) => SSPErrorState(message: formatUserFacingError(error)),
+        error: (error, _) =>
+            SSPErrorState(message: formatUserFacingError(error)),
         data: (profile) {
           final formattedMemberDate =
               "${profile.accountInfo.memberSince.day}/${profile.accountInfo.memberSince.month}/${profile.accountInfo.memberSince.year}";

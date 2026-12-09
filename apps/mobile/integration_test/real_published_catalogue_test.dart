@@ -50,7 +50,9 @@ void main() {
       final repositoryCatalogue = await source.getLatestAudio();
 
       debugPrint('RC01 raw published docs      : ${rawPublished.length}');
-      debugPrint('RC01 repository catalogue    : ${repositoryCatalogue.length}');
+      debugPrint(
+        'RC01 repository catalogue    : ${repositoryCatalogue.length}',
+      );
 
       // The defect: only the newest 10 were ever returned.
       expect(repositoryCatalogue.length, greaterThan(10));
@@ -83,7 +85,9 @@ void main() {
           .toList();
       final repositoryCatalogue = await source.getLatestAudio();
 
-      for (final category in SearchCategories.all.where((c) => !c.isAllSentinel)) {
+      for (final category in SearchCategories.all.where(
+        (c) => !c.isAllSentinel,
+      )) {
         final fromRaw = rawPublished
             .where((a) => matchesAudioSearch(a, '', category))
             .length;
@@ -123,8 +127,9 @@ void main() {
           isTrue,
           reason: 'legacy track must stay in the aggregate',
         );
-        for (final category
-            in SearchCategories.all.where((c) => !c.isAllSentinel)) {
+        for (final category in SearchCategories.all.where(
+          (c) => !c.isAllSentinel,
+        )) {
           expect(
             matchesAudioSearch(legacy, '', category),
             isFalse,
@@ -141,19 +146,18 @@ void main() {
       final source = FirestoreAudioDataSource(FirestoreService());
       final categories = await source.getCategories();
 
-      expect(
-        categories.map((c) => c.id).toList(),
-        <String>[
-          'allBhajan',
-          'shahiBhajanavali',
-          'padavaliBhajan',
-          'swagatGeet',
-        ],
-      );
-      expect(
-        categories.map((c) => c.name).toList(),
-        <String>['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत'],
-      );
+      expect(categories.map((c) => c.id).toList(), <String>[
+        'allBhajan',
+        'shahiBhajanavali',
+        'padavaliBhajan',
+        'swagatGeet',
+      ]);
+      expect(categories.map((c) => c.name).toList(), <String>[
+        'सभी भजन',
+        'शाही भजनावली',
+        'पदावली भजन',
+        'स्वागत गीत',
+      ]);
       expect(
         categories.map((c) => c.name.toLowerCase()),
         isNot(contains('general')),

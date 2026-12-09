@@ -20,17 +20,17 @@ class PhoneLoginResult {
   final Exception? error;
 
   const PhoneLoginResult.success(this.user)
-      : status = PhoneLoginStatus.success,
-        error = null;
+    : status = PhoneLoginStatus.success,
+      error = null;
 
   const PhoneLoginResult.notRegistered()
-      : status = PhoneLoginStatus.notRegistered,
-        user = null,
-        error = null;
+    : status = PhoneLoginStatus.notRegistered,
+      user = null,
+      error = null;
 
   const PhoneLoginResult.failure([this.error])
-      : status = PhoneLoginStatus.failure,
-        user = null;
+    : status = PhoneLoginStatus.failure,
+      user = null;
 
   bool get isSuccess => status == PhoneLoginStatus.success;
   bool get isNotRegistered => status == PhoneLoginStatus.notRegistered;

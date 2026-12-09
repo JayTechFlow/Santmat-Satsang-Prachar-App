@@ -18,37 +18,43 @@ void main() {
         ),
         ...overrides.whereType<dynamic>(),
       ],
-      child: MaterialApp(
-        home: child,
-      ),
+      child: MaterialApp(home: child),
     );
   }
 
   group('NotificationsPage Widget & Integration Contract Tests', () {
-    testWidgets('1 & 5. Notifications screen loads canonical notifications and renders unread state', (tester) async {
-      await tester.pumpWidget(createTestWidget(const NotificationsPage()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '1 & 5. Notifications screen loads canonical notifications and renders unread state',
+      (tester) async {
+        await tester.pumpWidget(createTestWidget(const NotificationsPage()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('सूचनाएँ'), findsOneWidget);
-      expect(find.text('सभी'), findsOneWidget);
-      expect(find.text('अपडेट'), findsOneWidget);
-      expect(find.text('विशेष'), findsOneWidget);
-      expect(find.byType(ListView), findsOneWidget);
-    });
+        expect(find.text('सूचनाएँ'), findsOneWidget);
+        expect(find.text('सभी'), findsOneWidget);
+        expect(find.text('अपडेट'), findsOneWidget);
+        expect(find.text('विशेष'), findsOneWidget);
+        expect(find.byType(ListView), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Empty state widget renders correctly when notifications list is empty', (tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(body: NotificationsEmptyWidget()),
+    testWidgets(
+      '2. Empty state widget renders correctly when notifications list is empty',
+      (tester) async {
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: MaterialApp(
+              home: Scaffold(body: NotificationsEmptyWidget()),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(NotificationsEmptyWidget), findsOneWidget);
-    });
+        expect(find.byType(NotificationsEmptyWidget), findsOneWidget);
+      },
+    );
 
-    testWidgets('3. Loading state widget renders correctly during data fetch', (tester) async {
+    testWidgets('3. Loading state widget renders correctly during data fetch', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
@@ -60,7 +66,9 @@ void main() {
       expect(find.byType(NotificationsLoadingWidget), findsOneWidget);
     });
 
-    testWidgets('4. Error state widget renders correctly with retry callback', (tester) async {
+    testWidgets('4. Error state widget renders correctly with retry callback', (
+      tester,
+    ) async {
       bool retried = false;
       await tester.pumpWidget(
         ProviderScope(
@@ -80,21 +88,24 @@ void main() {
       expect(retried, true);
     });
 
-    testWidgets('6 & 7. Mark as read and Mark all as read popups operate correctly', (tester) async {
-      await tester.pumpWidget(createTestWidget(const NotificationsPage()));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '6 & 7. Mark as read and Mark all as read popups operate correctly',
+      (tester) async {
+        await tester.pumpWidget(createTestWidget(const NotificationsPage()));
+        await tester.pumpAndSettle();
 
-      final popupMenu = find.byType(PopupMenuButton<String>);
-      expect(popupMenu, findsOneWidget);
-      await tester.tap(popupMenu);
-      await tester.pumpAndSettle();
+        final popupMenu = find.byType(PopupMenuButton<String>);
+        expect(popupMenu, findsOneWidget);
+        await tester.tap(popupMenu);
+        await tester.pumpAndSettle();
 
-      expect(find.text('सभी को पढ़ा हुआ चिह्नित करें'), findsOneWidget);
-      expect(find.text('सभी साफ़ करें'), findsOneWidget);
+        expect(find.text('सभी को पढ़ा हुआ चिह्नित करें'), findsOneWidget);
+        expect(find.text('सभी साफ़ करें'), findsOneWidget);
 
-      await tester.tap(find.text('सभी को पढ़ा हुआ चिह्नित करें'));
-      await tester.pumpAndSettle();
-    });
+        await tester.tap(find.text('सभी को पढ़ा हुआ चिह्नित करें'));
+        await tester.pumpAndSettle();
+      },
+    );
 
     test('8, 9, 10 & 11. Deep link navigation routing contract safety', () {
       final bhajanNotif = NotificationEntity(
@@ -105,7 +116,11 @@ void main() {
         priority: 'normal',
         timestamp: DateTime.now(),
         isRead: false,
-        action: const NotificationActionEntity(type: 'navigate', route: '/audio', label: 'सुनें'),
+        action: const NotificationActionEntity(
+          type: 'navigate',
+          route: '/audio',
+          label: 'सुनें',
+        ),
         dismissible: true,
       );
 
@@ -117,7 +132,11 @@ void main() {
         priority: 'normal',
         timestamp: DateTime.now(),
         isRead: false,
-        action: const NotificationActionEntity(type: 'navigate', route: '/satsang', label: 'पढ़ें'),
+        action: const NotificationActionEntity(
+          type: 'navigate',
+          route: '/satsang',
+          label: 'पढ़ें',
+        ),
         dismissible: true,
       );
 
@@ -127,18 +146,21 @@ void main() {
       expect(stutiNotif.category.id, 'stuti');
     });
 
-    test('12. Single canonical notification provider exists in Riverpod DI', () {
-      final container = ProviderContainer(
-        overrides: [
-          notificationDataSourceProvider.overrideWithValue(
-            MockNotificationDataSource(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      '12. Single canonical notification provider exists in Riverpod DI',
+      () {
+        final container = ProviderContainer(
+          overrides: [
+            notificationDataSourceProvider.overrideWithValue(
+              MockNotificationDataSource(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final repository = container.read(notificationRepositoryProvider);
-      expect(repository, isNotNull);
-    });
+        final repository = container.read(notificationRepositoryProvider);
+        expect(repository, isNotNull);
+      },
+    );
   });
 }

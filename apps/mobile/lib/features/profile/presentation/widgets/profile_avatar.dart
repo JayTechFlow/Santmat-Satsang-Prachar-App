@@ -29,14 +29,18 @@ class ProfileAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isDark ? SSPColors.darkSurfaceVariant : SSPColors.lightSurfaceVariant,
+        color: isDark
+            ? SSPColors.darkSurfaceVariant
+            : SSPColors.lightSurfaceVariant,
         border: Border.all(
           color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
           width: 2.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : Colors.amber.shade900).withValues(alpha: 0.1),
+            color: (isDark ? Colors.black : Colors.amber.shade900).withValues(
+              alpha: 0.1,
+            ),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -50,7 +54,9 @@ class ProfileAvatar extends StatelessWidget {
                 height: size,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
-                  color: isDark ? SSPColors.darkSurfaceVariant : SSPColors.lightSurfaceVariant,
+                  color: isDark
+                      ? SSPColors.darkSurfaceVariant
+                      : SSPColors.lightSurfaceVariant,
                   child: const Center(
                     child: SizedBox(
                       width: 20,
@@ -59,7 +65,8 @@ class ProfileAvatar extends StatelessWidget {
                     ),
                   ),
                 ),
-                errorWidget: (context, url, error) => _buildFallback(isDark, initials, hasName),
+                errorWidget: (context, url, error) =>
+                    _buildFallback(isDark, initials, hasName),
               )
             : _buildFallback(isDark, initials, hasName),
       ),
@@ -88,9 +95,13 @@ class ProfileAvatar extends StatelessWidget {
                 padding: EdgeInsets.all(size * 0.06),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
+                  color: isDark
+                      ? SSPColors.darkPrimary
+                      : SSPColors.lightPrimary,
                   border: Border.all(
-                    color: isDark ? SSPColors.darkSurface : SSPColors.lightSurface,
+                    color: isDark
+                        ? SSPColors.darkSurface
+                        : SSPColors.lightSurface,
                     width: 2,
                   ),
                   boxShadow: [

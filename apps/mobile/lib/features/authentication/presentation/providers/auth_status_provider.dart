@@ -8,7 +8,7 @@ import '../../../../core/auth/permission_context.dart';
 final authStatusProvider = Provider<AuthStatus>((ref) {
   final asyncSession = ref.watch(authStateProvider);
   final permissionContext = ref.watch(permissionContextProvider);
-  
+
   return asyncSession.when(
     data: (SessionModel session) {
       if (!session.isAuthenticated) {

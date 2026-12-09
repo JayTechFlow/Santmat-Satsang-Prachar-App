@@ -60,8 +60,9 @@ void main() {
   }
 
   group('UI — the four permanent categories', () {
-    testWidgets('renders exactly four chips, in the exact product order',
-        (tester) async {
+    testWidgets('renders exactly four chips, in the exact product order', (
+      tester,
+    ) async {
       await pumpSearch(tester);
 
       final chips = tester
@@ -77,14 +78,17 @@ void main() {
       ]);
     });
 
-    testWidgets('the row scrolls horizontally instead of overflowing',
-        (tester) async {
+    testWidgets('the row scrolls horizontally instead of overflowing', (
+      tester,
+    ) async {
       await pumpSearch(tester);
       final scrollable = tester.widget<Scrollable>(
-        find.ancestor(
-          of: find.byType(FilterChip).first,
-          matching: find.byType(Scrollable),
-        ).first,
+        find
+            .ancestor(
+              of: find.byType(FilterChip).first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(scrollable.axisDirection, AxisDirection.right);
       expect(tester.takeException(), isNull);
@@ -92,31 +96,30 @@ void main() {
 
     testWidgets('सभी भजन is the selected default chip', (tester) async {
       await pumpSearch(tester);
-      expect(
-        find.widgetWithText(FilterChip, 'सभी भजन'),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(FilterChip, 'सभी भजन'), findsOneWidget);
       final chip = tester.widget<FilterChip>(
         find.widgetWithText(FilterChip, 'सभी भजन'),
       );
       expect(chip.selected, isTrue);
       expect(
-        tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'पदावली भजन'))
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'पदावली भजन'))
             .selected,
         isFalse,
       );
     });
 
-    testWidgets('tapping a chip moves the selected state immediately',
-        (tester) async {
+    testWidgets('tapping a chip moves the selected state immediately', (
+      tester,
+    ) async {
       final container = await pumpSearch(tester);
 
       await tapCategory(tester, 'स्वागत गीत');
 
       expect(
-        tester.widget<FilterChip>(
-          find.widgetWithText(FilterChip, 'स्वागत गीत'),
-        ).selected,
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'स्वागत गीत'))
+            .selected,
         isTrue,
       );
       expect(
@@ -135,8 +138,7 @@ void main() {
       expect(find.text('स्वागत गीत'), findsWidgets);
     });
 
-    testWidgets('does not show the loading state once settled',
-        (tester) async {
+    testWidgets('does not show the loading state once settled', (tester) async {
       await pumpSearch(tester);
       expect(find.byType(SSPLoadingState), findsNothing);
       expect(find.byType(SSPErrorState), findsNothing);
@@ -172,8 +174,9 @@ void main() {
       expect(find.byType(SSPAudioTile), findsOneWidget);
     });
 
-    testWidgets('typing a query combines with the selected category',
-        (tester) async {
+    testWidgets('typing a query combines with the selected category', (
+      tester,
+    ) async {
       await pumpSearch(tester);
 
       await tapCategory(tester, 'शाही भजनावली');
@@ -190,8 +193,9 @@ void main() {
       expect(find.byType(SSPEmptyState), findsOneWidget);
     });
 
-    testWidgets('a no-match query shows the design-system empty state',
-        (tester) async {
+    testWidgets('a no-match query shows the design-system empty state', (
+      tester,
+    ) async {
       await pumpSearch(tester);
 
       await tester.enterText(find.byType(TextField), 'xyznonexistent123');
@@ -204,8 +208,9 @@ void main() {
       );
     });
 
-    testWidgets('clearing the query restores the selected category',
-        (tester) async {
+    testWidgets('clearing the query restores the selected category', (
+      tester,
+    ) async {
       final container = await pumpSearch(tester);
 
       await tapCategory(tester, 'शाही भजनावली');
@@ -235,8 +240,9 @@ void main() {
       expect(find.byIcon(Icons.graphic_eq_rounded), findsNothing);
     });
 
-    testWidgets('no voice-search affordance in the search field',
-        (tester) async {
+    testWidgets('no voice-search affordance in the search field', (
+      tester,
+    ) async {
       await pumpSearch(tester);
       expect(find.byType(SSPSearchField), findsOneWidget);
       expect(find.bySemanticsLabel('Voice search'), findsNothing);
@@ -256,8 +262,9 @@ void main() {
       }
     });
 
-    testWidgets('a tap on the search bar never opens a bottom sheet',
-        (tester) async {
+    testWidgets('a tap on the search bar never opens a bottom sheet', (
+      tester,
+    ) async {
       await pumpSearch(tester);
       await tester.tap(find.byType(TextField));
       await settle(tester);
@@ -300,24 +307,23 @@ void main() {
 
     testWidgets('no fire/trending chip icon is rendered', (tester) async {
       await pumpSearch(tester);
-      expect(
-        find.byIcon(Icons.local_fire_department_rounded),
-        findsNothing,
-      );
+      expect(find.byIcon(Icons.local_fire_department_rounded), findsNothing);
     });
   });
 
   group('L — regression: existing rendering behaviour survives', () {
-    testWidgets('search bar, hint, back button and clear button still render',
-        (tester) async {
+    testWidgets('search bar, hint, back button and clear button still render', (
+      tester,
+    ) async {
       await pumpSearch(tester);
       expect(find.byType(TextField), findsOneWidget);
       expect(find.text('भजन, गायक, स्तुति खोजें...'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     });
 
-    testWidgets('audio result tiles expose the canonical play/pause control',
-        (tester) async {
+    testWidgets('audio result tiles expose the canonical play/pause control', (
+      tester,
+    ) async {
       await pumpSearch(tester);
       final tile = tester.widget<SSPAudioTile>(find.byType(SSPAudioTile).first);
       expect(tile.title, isNotEmpty);

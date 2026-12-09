@@ -41,17 +41,15 @@ class SSPPressable extends StatefulWidget {
   State<SSPPressable> createState() => _SSPPressableState();
 }
 
-class _SSPPressableState extends State<SSPPressable> with SingleTickerProviderStateMixin {
+class _SSPPressableState extends State<SSPPressable>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: SSPAnimation.fast,
-    );
+    _controller = AnimationController(vsync: this, duration: SSPAnimation.fast);
     _scaleAnimation = Tween<double>(begin: 1.0, end: widget.scaleDown).animate(
       CurvedAnimation(parent: _controller, curve: SSPAnimation.standard),
     );
@@ -66,10 +64,7 @@ class _SSPPressableState extends State<SSPPressable> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     if (SSPAnimation.prefersReducedMotion(context)) {
-      return GestureDetector(
-        onTap: widget.onTap,
-        child: widget.child,
-      );
+      return GestureDetector(onTap: widget.onTap, child: widget.child);
     }
 
     return GestureDetector(
@@ -81,10 +76,7 @@ class _SSPPressableState extends State<SSPPressable> with SingleTickerProviderSt
             }
           : null,
       onTapCancel: widget.onTap != null ? () => _controller.reverse() : null,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: widget.child,
-      ),
+      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
     );
   }
 }

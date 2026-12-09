@@ -17,7 +17,9 @@ List<AudioEntity> _fiftyPublishedTracks() {
       speaker: 'गायक',
       category: AudioCategoryEntity(
         id: categories[i % categories.length],
-        name: categories[i % categories.length].isNotEmpty ? categories[i % categories.length] : 'सभी भजन',
+        name: categories[i % categories.length].isNotEmpty
+            ? categories[i % categories.length]
+            : 'सभी भजन',
       ),
       duration: const Duration(minutes: 3),
       language: 'हिंदी',
@@ -60,10 +62,7 @@ void main() {
       // Order is preserved end to end.
       expect(state.latestAudio.first.id, 'track-1');
       expect(state.latestAudio.last.id, 'track-50');
-      expect(
-        state.latestAudio.map((a) => a.id).toSet(),
-        hasLength(50),
-      );
+      expect(state.latestAudio.map((a) => a.id).toSet(), hasLength(50));
     },
   );
 
@@ -79,30 +78,22 @@ void main() {
       addTearDown(container.dispose);
 
       await container.read(audioHomeStateProvider.notifier).loadHomeData();
-      final categories =
-          container.read(audioHomeStateProvider).categories;
+      final categories = container.read(audioHomeStateProvider).categories;
 
-      expect(
-        categories.map((c) => c.id).toList(),
-        <String>[
-          'allBhajan',
-          'shahiBhajanavali',
-          'padavaliBhajan',
-          'swagatGeet',
-        ],
-      );
-      expect(
-        categories.map((c) => c.name).toList(),
-        <String>['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत'],
-      );
-      expect(
-        categories.map((c) => c.name),
-        isNot(contains('General')),
-      );
-      expect(
-        categories.map((c) => c.name),
-        isNot(contains('general')),
-      );
+      expect(categories.map((c) => c.id).toList(), <String>[
+        'allBhajan',
+        'shahiBhajanavali',
+        'padavaliBhajan',
+        'swagatGeet',
+      ]);
+      expect(categories.map((c) => c.name).toList(), <String>[
+        'सभी भजन',
+        'शाही भजनावली',
+        'पदावली भजन',
+        'स्वागत गीत',
+      ]);
+      expect(categories.map((c) => c.name), isNot(contains('General')));
+      expect(categories.map((c) => c.name), isNot(contains('general')));
     },
   );
 }

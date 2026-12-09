@@ -24,10 +24,8 @@ class MockSearchDataSource implements SearchDataSource {
   MockSearchDataSource({
     List<AudioEntity>? publishedBhajans,
     this.latency = const Duration(milliseconds: 500),
-  })  : _publishedBhajans = List.of(
-          publishedBhajans ?? searchPublishedBhajans,
-        ),
-        _pipeline = FirestoreSearchDataSource(FirestoreService(firestore: null));
+  }) : _publishedBhajans = List.of(publishedBhajans ?? searchPublishedBhajans),
+       _pipeline = FirestoreSearchDataSource(FirestoreService(firestore: null));
 
   @override
   Future<List<SearchResultEntity>> searchEverything(

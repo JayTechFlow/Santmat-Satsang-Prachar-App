@@ -54,24 +54,18 @@ void main() {
   test('SearchEverythingUseCase forwards the category filter', () async {
     await searchEverythingUseCase(
       '',
-      filter: SearchFilterEntity.forCategory(
-        SearchCategoryId.shahiBhajanavali,
-      ),
+      filter: SearchFilterEntity.forCategory(SearchCategoryId.shahiBhajanavali),
     );
     expect(
       repository.lastFilter?.searchCategory,
       SearchCategoryId.shahiBhajanavali,
     );
-    expect(
-      repository.lastFilter?.categoryDefinition?.uiLabel,
-      'शाही भजनावली',
-    );
+    expect(repository.lastFilter?.categoryDefinition?.uiLabel, 'शाही भजनावली');
   });
 
   test('the ALL sentinel resolves to "no category restriction"', () {
     expect(
-      SearchFilterEntity.forCategory(SearchCategoryId.allBhajan)
-          .searchCategory,
+      SearchFilterEntity.forCategory(SearchCategoryId.allBhajan).searchCategory,
       isNull,
     );
     expect(SearchFilterEntity.forCategory(null).searchCategory, isNull);

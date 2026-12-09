@@ -49,14 +49,17 @@ class ProfileFontScaleTile extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary)
-                      .withValues(alpha: 0.15),
+                  color:
+                      (isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary)
+                          .withValues(alpha: 0.15),
                   borderRadius: SSPRadius.brSmall,
                 ),
                 child: Text(
                   percentageText,
                   style: SSPTypography.labelSmall.copyWith(
-                    color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
+                    color: isDark
+                        ? SSPColors.darkPrimary
+                        : SSPColors.lightPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -84,7 +87,10 @@ class ProfileFontScaleTile extends ConsumerWidget {
                   },
                 ),
               ),
-              const Text('अ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text(
+                'अ',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           Center(

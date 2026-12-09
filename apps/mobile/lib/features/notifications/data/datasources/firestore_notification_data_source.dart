@@ -29,9 +29,7 @@ class FirestoreNotificationDataSource implements NotificationDataSource {
   Future<Map<String, Map<String, dynamic>>> _loadState() async {
     if (_userId.isEmpty) return {};
     final snap = await FirebaseFirestore.instance.collection(_statePath).get();
-    return {
-      for (final doc in snap.docs) doc.id: doc.data(),
-    };
+    return {for (final doc in snap.docs) doc.id: doc.data()};
   }
 
   @override
@@ -100,12 +98,9 @@ class FirestoreNotificationDataSource implements NotificationDataSource {
   @override
   Future<void> markNotificationAsRead(String id) async {
     if (_userId.isEmpty) return;
-    await _firestoreService.setDocument(
-      _statePath,
-      id,
-      {'isRead': true},
-      merge: true,
-    );
+    await _firestoreService.setDocument(_statePath, id, {
+      'isRead': true,
+    }, merge: true);
   }
 
   @override
@@ -130,12 +125,9 @@ class FirestoreNotificationDataSource implements NotificationDataSource {
     if (_userId.isEmpty) return;
     // Soft-delete: broadcast notifications are shared content owned by admins,
     // so a user only hides them for themself.
-    await _firestoreService.setDocument(
-      _statePath,
-      id,
-      {'isDeleted': true},
-      merge: true,
-    );
+    await _firestoreService.setDocument(_statePath, id, {
+      'isDeleted': true,
+    }, merge: true);
   }
 
   @override
@@ -199,8 +191,10 @@ class FirestoreNotificationDataSource implements NotificationDataSource {
       final data = doc.data() as Map<String, dynamic>;
       final notifData = data['notification'] as Map<String, dynamic>? ?? data;
       return NotificationPreferenceEntity(
-        generalNotifications: notifData['generalNotifications'] as bool? ?? true,
-        satsangNotifications: notifData['satsangNotifications'] as bool? ?? true,
+        generalNotifications:
+            notifData['generalNotifications'] as bool? ?? true,
+        satsangNotifications:
+            notifData['satsangNotifications'] as bool? ?? true,
         audioNotifications: notifData['audioNotifications'] as bool? ?? true,
         booksNotifications: notifData['booksNotifications'] as bool? ?? true,
         dailyQuotes: notifData['dailyQuotes'] as bool? ?? true,
@@ -252,7 +246,7 @@ class FirestoreNotificationDataSource implements NotificationDataSource {
         'quietHoursEnabled': preferences.quietHoursEnabled,
         'quietHoursStart': preferences.quietHoursStart,
         'quietHoursEnd': preferences.quietHoursEnd,
-      }
+      },
     };
 
     await _firestoreService.setDocument(

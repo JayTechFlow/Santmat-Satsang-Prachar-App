@@ -68,7 +68,6 @@ class HomePage extends ConsumerWidget {
                           const SizedBox(height: 16.0),
                         ],
 
-
                         // 3. 2-Column Category Grid
                         const CategoryActionGrid(),
 

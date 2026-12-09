@@ -45,7 +45,9 @@ class ProfileImagePickerSheet {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: SSPSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SSPSpacing.lg,
+                  ),
                   child: Text(
                     'प्रोफ़ाइल फ़ोटो बदलें (Change Photo)',
                     style: SSPTypography.titleMedium.copyWith(
@@ -59,13 +61,18 @@ class ProfileImagePickerSheet {
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary)
-                          .withValues(alpha: 0.12),
+                      color:
+                          (isDark
+                                  ? SSPColors.darkPrimary
+                                  : SSPColors.lightPrimary)
+                              .withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.camera_alt_outlined,
-                      color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
+                      color: isDark
+                          ? SSPColors.darkPrimary
+                          : SSPColors.lightPrimary,
                     ),
                   ),
                   title: const Text('कैमरा से फ़ोटो लें (Camera)'),
@@ -79,13 +86,18 @@ class ProfileImagePickerSheet {
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary)
-                          .withValues(alpha: 0.12),
+                      color:
+                          (isDark
+                                  ? SSPColors.darkPrimary
+                                  : SSPColors.lightPrimary)
+                              .withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.photo_library_outlined,
-                      color: isDark ? SSPColors.darkPrimary : SSPColors.lightPrimary,
+                      color: isDark
+                          ? SSPColors.darkPrimary
+                          : SSPColors.lightPrimary,
                     ),
                   ),
                   title: const Text('फ़ोटो गैलरी से चुनें (Gallery)'),
@@ -112,7 +124,9 @@ class ProfileImagePickerSheet {
                       'फ़ोटो हटाएं (Remove Custom Photo)',
                       style: TextStyle(color: SSPColors.error),
                     ),
-                    subtitle: const Text('गूगल फ़ोटो या डिफ़ॉल्ट अवतार पर वापस जाएं'),
+                    subtitle: const Text(
+                      'गूगल फ़ोटो या डिफ़ॉल्ट अवतार पर वापस जाएं',
+                    ),
                     onTap: () {
                       Navigator.pop(bottomSheetContext);
                       _handleRemovePhoto(context, ref);
@@ -138,7 +152,8 @@ class ProfileImagePickerSheet {
       return;
     }
 
-    if (pickResult.status == ImagePickResultStatus.permissionPermanentlyDenied) {
+    if (pickResult.status ==
+        ImagePickResultStatus.permissionPermanentlyDenied) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -157,7 +172,9 @@ class ProfileImagePickerSheet {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(pickResult.errorMessage ?? 'अनुमति अस्वीकृत कर दी गई'),
+            content: Text(
+              pickResult.errorMessage ?? 'अनुमति अस्वीकृत कर दी गई',
+            ),
           ),
         );
       }
@@ -166,9 +183,9 @@ class ProfileImagePickerSheet {
 
     if (!pickResult.isSuccess || pickResult.bytes == null) {
       if (context.mounted && pickResult.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(pickResult.errorMessage!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(pickResult.errorMessage!)));
       }
       return;
     }
@@ -216,7 +233,9 @@ class ProfileImagePickerSheet {
         if (uploadResult.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('प्रोफ़ाइल फ़ोटो सफलतापूर्वक अपडेट हो गई (Photo updated successfully)'),
+              content: Text(
+                'प्रोफ़ाइल फ़ोटो सफलतापूर्वक अपडेट हो गई (Photo updated successfully)',
+              ),
               behavior: SnackBarBehavior.floating,
             ),
           );

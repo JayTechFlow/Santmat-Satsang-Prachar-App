@@ -29,13 +29,16 @@ class ImagePickResult {
     this.errorMessage,
   });
 
-  bool get isSuccess => status == ImagePickResultStatus.success && (file != null || bytes != null);
+  bool get isSuccess =>
+      status == ImagePickResultStatus.success &&
+      (file != null || bytes != null);
 }
 
 class ProfileImageService {
   final ImagePicker _picker;
 
-  ProfileImageService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  ProfileImageService({ImagePicker? picker})
+    : _picker = picker ?? ImagePicker();
 
   /// Picks an image from the specified [source] (Camera or Gallery)
   /// with thorough permission validation and graceful state reporting.
@@ -46,13 +49,15 @@ class ProfileImageService {
         if (cameraStatus.isPermanentlyDenied) {
           return const ImagePickResult(
             status: ImagePickResultStatus.permissionPermanentlyDenied,
-            errorMessage: 'कैमरा अनुमति स्थायी रूप से अस्वीकृत है। कृपया सेटिंग्स से अनुमति दें। (Camera permission permanently denied. Please enable in settings.)',
+            errorMessage:
+                'कैमरा अनुमति स्थायी रूप से अस्वीकृत है। कृपया सेटिंग्स से अनुमति दें। (Camera permission permanently denied. Please enable in settings.)',
           );
         }
         if (cameraStatus.isDenied) {
           return const ImagePickResult(
             status: ImagePickResultStatus.permissionDenied,
-            errorMessage: 'कैमरा अनुमति अस्वीकृत कर दी गई। (Camera permission denied.)',
+            errorMessage:
+                'कैमरा अनुमति अस्वीकृत कर दी गई। (Camera permission denied.)',
           );
         }
       }
@@ -113,10 +118,22 @@ class ProfileImageService {
 
     img.Image squareCropped;
     if (cropRectNorm != null) {
-      final cropX = (cropRectNorm.left * oriented.width).round().clamp(0, oriented.width - 1);
-      final cropY = (cropRectNorm.top * oriented.height).round().clamp(0, oriented.height - 1);
-      final cropW = (cropRectNorm.width * oriented.width).round().clamp(1, oriented.width - cropX);
-      final cropH = (cropRectNorm.height * oriented.height).round().clamp(1, oriented.height - cropY);
+      final cropX = (cropRectNorm.left * oriented.width).round().clamp(
+        0,
+        oriented.width - 1,
+      );
+      final cropY = (cropRectNorm.top * oriented.height).round().clamp(
+        0,
+        oriented.height - 1,
+      );
+      final cropW = (cropRectNorm.width * oriented.width).round().clamp(
+        1,
+        oriented.width - cropX,
+      );
+      final cropH = (cropRectNorm.height * oriented.height).round().clamp(
+        1,
+        oriented.height - cropY,
+      );
 
       // Force 1:1 square crop from the bounded selection
       final side = min(cropW, cropH);

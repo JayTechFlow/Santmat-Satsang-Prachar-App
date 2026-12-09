@@ -11,10 +11,7 @@ import '../services/profile_image_service.dart';
 class ProfileImageCropperDialog extends StatefulWidget {
   final Uint8List imageBytes;
 
-  const ProfileImageCropperDialog({
-    super.key,
-    required this.imageBytes,
-  });
+  const ProfileImageCropperDialog({super.key, required this.imageBytes});
 
   static Future<File?> show(BuildContext context, Uint8List bytes) {
     return showDialog<File?>(
@@ -72,7 +69,8 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
             content: Text(
               formatUserFacingError(
                 e,
-                fallback: 'फ़ोटो क्रॉप करने में त्रुटि हुई। कृपया पुनः प्रयास करें।',
+                fallback:
+                    'फ़ोटो क्रॉप करने में त्रुटि हुई। कृपया पुनः प्रयास करें।',
               ),
             ),
             backgroundColor: SSPColors.error,
@@ -111,7 +109,10 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: Colors.white70,
+                  ),
                   tooltip: 'रीसेट करें (Reset)',
                   onPressed: _isProcessing ? null : _resetTransform,
                 ),
@@ -120,9 +121,7 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
             const SizedBox(height: 4),
             Text(
               '1:1 चौकोर अनुपात में सेट करें (Square 256×256)',
-              style: SSPTypography.bodySmall.copyWith(
-                color: Colors.white60,
-              ),
+              style: SSPTypography.bodySmall.copyWith(color: Colors.white60),
             ),
             const SizedBox(height: SSPSpacing.md),
 
@@ -177,8 +176,9 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
                         color: Colors.black54,
                         child: const Center(
                           child: CircularProgressIndicator.adaptive(
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Color(0xFFF59E0B),
+                            ),
                           ),
                         ),
                       ),
@@ -224,8 +224,9 @@ class _ProfileImageCropperDialogState extends State<ProfileImageCropperDialog> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
                         : const Text('पुष्टि करें (Confirm)'),

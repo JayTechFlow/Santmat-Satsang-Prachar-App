@@ -136,12 +136,12 @@ class _SearchHomePageState extends ConsumerState<SearchHomePage> {
                     style: TextStyle(
                       fontWeight:
                           SearchCategories.all[i].id == state.selectedCategory
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color:
                           SearchCategories.all[i].id == state.selectedCategory
-                              ? (isDark ? SSPColors.softWhite : Colors.white)
-                              : SSPColors.textPrimary(context),
+                          ? (isDark ? SSPColors.softWhite : Colors.white)
+                          : SSPColors.textPrimary(context),
                     ),
                   ),
                   selectedColor: isDark
@@ -151,9 +151,7 @@ class _SearchHomePageState extends ConsumerState<SearchHomePage> {
                       ? SSPColors.darkSurfaceVariant
                       : SSPColors.lightSurfaceVariant,
                   checkmarkColor: isDark ? SSPColors.softWhite : Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: SSPRadius.brPill,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: SSPRadius.brPill),
                   onSelected: (_) =>
                       _onCategorySelected(SearchCategories.all[i]),
                 ),

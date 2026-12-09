@@ -93,10 +93,7 @@ class BackNavigationController {
   final Ref ref;
 
   /// Pure policy evaluation.
-  BackResolution resolve({
-    required String location,
-    required int rootDepth,
-  }) {
+  BackResolution resolve({required String location, required int rootDepth}) {
     final info = classifySspRoute(location);
 
     // --- A page is stacked above the app shell -----------------------------
@@ -166,8 +163,8 @@ class BackNavigationController {
     final router = GoRouter.of(context);
     final location = router.state.uri.path;
     final depth = rootStackDepth();
-    final shellScope =
-        context.findAncestorWidgetOfExactType<ShellNavigationScope>();
+    final shellScope = context
+        .findAncestorWidgetOfExactType<ShellNavigationScope>();
 
     final resolution = resolve(location: location, rootDepth: depth);
 
@@ -211,11 +208,9 @@ class BackNavigationController {
         }
     }
 
-    if (source == BackSource.appBar && resolution.action != BackAction.armExit) {
-      NavLog.route(
-        from: resolution.location,
-        to: resolution.destination,
-      );
+    if (source == BackSource.appBar &&
+        resolution.action != BackAction.armExit) {
+      NavLog.route(from: resolution.location, to: resolution.destination);
     }
 
     return resolution;
@@ -248,10 +243,7 @@ class BackNavigationController {
     context.go(kSspRootPath);
   }
 
-  void _showExitPrompt(
-    BuildContext context,
-    ShellNavigationScope? shell,
-  ) {
+  void _showExitPrompt(BuildContext context, ShellNavigationScope? shell) {
     final messengerContext = shell?.promptContext ?? context;
     final messenger = ScaffoldMessenger.maybeOf(messengerContext);
     if (messenger == null) return;
@@ -277,5 +269,6 @@ class BackNavigationController {
   }
 }
 
-final backNavigationControllerProvider =
-    Provider<BackNavigationController>(BackNavigationController.new);
+final backNavigationControllerProvider = Provider<BackNavigationController>(
+  BackNavigationController.new,
+);

@@ -10,5 +10,6 @@ enum AuthStatus {
 
 extension AuthStatusExtension on AuthStatus {
   bool get isAuthenticated => this == AuthStatus.authenticated;
-  bool get isLoading => this == AuthStatus.authLoading || this == AuthStatus.bootstrapping;
+  bool get isLoading =>
+      this == AuthStatus.authLoading || this == AuthStatus.bootstrapping;
 }

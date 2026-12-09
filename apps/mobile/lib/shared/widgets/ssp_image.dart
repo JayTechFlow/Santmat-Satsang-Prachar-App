@@ -29,7 +29,8 @@ class SSPImage extends ConsumerWidget {
       return _buildErrorWidget(context, imageUrl, null);
     }
 
-    final isDirectUrl = imageUrl.startsWith('http://') ||
+    final isDirectUrl =
+        imageUrl.startsWith('http://') ||
         imageUrl.startsWith('https://') ||
         imageUrl.startsWith('file://');
 
@@ -47,16 +48,15 @@ class SSPImage extends ConsumerWidget {
               width: width,
               height: height,
               color: Colors.grey.shade200,
-              child: const Center(
-                child: CircularProgressIndicator.adaptive(),
-              ),
+              child: const Center(child: CircularProgressIndicator.adaptive()),
             ),
       error: (err, stack) => _buildErrorWidget(context, imageUrl, err),
     );
   }
 
   Widget _buildCachedImage(BuildContext context, String targetUrl) {
-    final devicePixelRatio = MediaQuery.maybeOf(context)?.devicePixelRatio ?? 2.0;
+    final devicePixelRatio =
+        MediaQuery.maybeOf(context)?.devicePixelRatio ?? 2.0;
     final memWidth = width != null && width! > 0 && width! < 2000
         ? (width! * devicePixelRatio).toInt()
         : null;
@@ -71,16 +71,17 @@ class SSPImage extends ConsumerWidget {
       height: height,
       memCacheWidth: memWidth,
       memCacheHeight: memHeight,
-      alignment: alignment is Alignment ? alignment as Alignment : Alignment.center,
-      placeholder: placeholder ??
+      alignment: alignment is Alignment
+          ? alignment as Alignment
+          : Alignment.center,
+      placeholder:
+          placeholder ??
           (context, url) => Container(
-                width: width,
-                height: height,
-                color: Colors.grey.shade200,
-                child: const Center(
-                  child: CircularProgressIndicator.adaptive(),
-                ),
-              ),
+            width: width,
+            height: height,
+            color: Colors.grey.shade200,
+            child: const Center(child: CircularProgressIndicator.adaptive()),
+          ),
       errorWidget: errorWidget ?? _buildErrorWidget,
     );
   }

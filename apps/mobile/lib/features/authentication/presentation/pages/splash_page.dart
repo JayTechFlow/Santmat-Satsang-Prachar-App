@@ -113,7 +113,9 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 height: 28,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.amber.shade300),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Colors.amber.shade300,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

@@ -15,80 +15,79 @@ class _IdleAuthNotifier extends AuthStateNotifier {
 }
 
 void main() {
-  group('White-Box: User-facing error sanitization (no raw exception leaks)', () {
-    test('redacts Exception, StateError, Firebase codes, and stack traces', () {
-      const fallback = 'Safe fallback';
-      expect(
-        formatUserFacingError(
-          Exception('secret-token-leak'),
-          fallback: fallback,
-        ),
-        equals(fallback),
-      );
-      expect(
-        formatUserFacingError(
-          StateError('No signed-in account'),
-          fallback: fallback,
-        ),
-        equals(fallback),
-      );
-      expect(
-        formatUserFacingError(
-          '[cloud_firestore/permission-denied] Missing permissions',
-          fallback: fallback,
-        ),
-        contains('Permission denied'),
-      );
-      expect(
-        formatUserFacingError(
-          'SocketException: Failed host lookup',
-          fallback: fallback,
-        ),
-        contains('Network unavailable'),
-      );
-      expect(
-        formatUserFacingError(
-          'line1\npackage:santmat/foo.dart:12',
-          fallback: fallback,
-        ),
-        equals(fallback),
-      );
-    });
-
-    testWidgets('SSPErrorState renders sanitized message without raw Exception leaks', (
-      tester,
-    ) async {
-      final sanitized = formatUserFacingError(
-        Exception('internal_uid_123_secret'),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SSPErrorState(
-              message: sanitized,
-              onRetry: () {},
+  group(
+    'White-Box: User-facing error sanitization (no raw exception leaks)',
+    () {
+      test(
+        'redacts Exception, StateError, Firebase codes, and stack traces',
+        () {
+          const fallback = 'Safe fallback';
+          expect(
+            formatUserFacingError(
+              Exception('secret-token-leak'),
+              fallback: fallback,
             ),
-          ),
-        ),
+            equals(fallback),
+          );
+          expect(
+            formatUserFacingError(
+              StateError('No signed-in account'),
+              fallback: fallback,
+            ),
+            equals(fallback),
+          );
+          expect(
+            formatUserFacingError(
+              '[cloud_firestore/permission-denied] Missing permissions',
+              fallback: fallback,
+            ),
+            contains('Permission denied'),
+          );
+          expect(
+            formatUserFacingError(
+              'SocketException: Failed host lookup',
+              fallback: fallback,
+            ),
+            contains('Network unavailable'),
+          );
+          expect(
+            formatUserFacingError(
+              'line1\npackage:santmat/foo.dart:12',
+              fallback: fallback,
+            ),
+            equals(fallback),
+          );
+        },
       );
 
-      expect(find.textContaining('internal_uid_123_secret'), findsNothing);
-      expect(find.textContaining('Exception:'), findsNothing);
-      expect(find.textContaining('Something went wrong'), findsWidgets);
-    });
-  });
+      testWidgets(
+        'SSPErrorState renders sanitized message without raw Exception leaks',
+        (tester) async {
+          final sanitized = formatUserFacingError(
+            Exception('internal_uid_123_secret'),
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SSPErrorState(message: sanitized, onRetry: () {}),
+              ),
+            ),
+          );
+
+          expect(find.textContaining('internal_uid_123_secret'), findsNothing);
+          expect(find.textContaining('Exception:'), findsNothing);
+          expect(find.textContaining('Something went wrong'), findsWidgets);
+        },
+      );
+    },
+  );
 
   group('White-Box: Canonical Bhajan Category Registry', () {
     test('exposes exactly the 4 canonical categories and legacy alias', () {
       final labels = SearchCategories.all.map((c) => c.uiLabel).toList();
       expect(
         labels,
-        equals(<String>[
-          'सभी भजन',
-          'शाही भजनावली',
-          'पदावली भजन',
-          'स्वागत गीत',
-        ]),
+        equals(<String>['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत']),
       );
       expect(
         SearchCategories.shahiBhajanavali.canonicalDataValues,
@@ -102,65 +101,66 @@ void main() {
   });
 
   group('Black-Box: Small viewport & 1.5x font scale overflow checks', () {
-    testWidgets('LoginPage renders without RenderFlex overflow at 320x568 and 1.5x textScaler', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'LoginPage renders without RenderFlex overflow at 320x568 and 1.5x textScaler',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authStateProvider.overrideWith(_IdleAuthNotifier.new),
-          ],
-          child: const MaterialApp(
-            home: MediaQuery(
-              data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
-              child: LoginPage(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authStateProvider.overrideWith(_IdleAuthNotifier.new)],
+            child: const MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
+                child: LoginPage(),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(LoginPage), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(LoginPage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('SSPErrorState renders without overflow at 320x568 and 1.5x textScaler', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'SSPErrorState renders without overflow at 320x568 and 1.5x textScaler',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
-            child: Scaffold(
-              body: Center(
-                child: SSPErrorState(
-                  title: 'Connection lost',
-                  message: 'Network unavailable. Please check your connection.',
-                  onRetry: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: Scaffold(
+                body: Center(
+                  child: SSPErrorState(
+                    title: 'Connection lost',
+                    message:
+                        'Network unavailable. Please check your connection.',
+                    onRetry: () {},
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(SSPErrorState), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(SSPErrorState), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

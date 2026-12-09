@@ -32,9 +32,9 @@ class App extends ConsumerWidget {
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(fontScale),
-          ),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(fontScale)),
           // Emits the activity heartbeat the Admin "Active Users" metric relies
           // on. Wrapped here so it covers the whole app lifecycle regardless of
           // which screen is active.

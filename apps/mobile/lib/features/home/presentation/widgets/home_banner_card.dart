@@ -12,10 +12,7 @@ import '../../domain/entities/featured_banner_entity.dart';
 class HomeBannerCard extends StatelessWidget {
   final FeaturedBannerEntity banner;
 
-  const HomeBannerCard({
-    super.key,
-    required this.banner,
-  });
+  const HomeBannerCard({super.key, required this.banner});
 
   @override
   Widget build(BuildContext context) {

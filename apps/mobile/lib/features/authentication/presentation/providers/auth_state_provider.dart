@@ -11,7 +11,10 @@ import 'package:santmat_satsang_prachar/core/di/data_providers.dart';
 import 'package:santmat_satsang_prachar/core/utils/result.dart';
 
 // Bypass flag for development
-const bool _bypassAuth = bool.fromEnvironment('BYPASS_AUTH', defaultValue: false);
+const bool _bypassAuth = bool.fromEnvironment(
+  'BYPASS_AUTH',
+  defaultValue: false,
+);
 bool get _shouldBypassAuth => kDebugMode && _bypassAuth;
 
 class AuthStateNotifier extends Notifier<AsyncValue<SessionModel>> {
@@ -173,8 +176,9 @@ class AuthStateNotifier extends Notifier<AsyncValue<SessionModel>> {
     }
     final user = result.data!;
 
-    final hasProfile =
-        await ref.read(hasRegisteredProfileUseCaseProvider).call(user.id);
+    final hasProfile = await ref
+        .read(hasRegisteredProfileUseCaseProvider)
+        .call(user.id);
     if (hasProfile.isError) {
       state = AsyncValue.error(hasProfile.error!, StackTrace.current);
       return PhoneLoginResult.failure(hasProfile.error);
@@ -231,8 +235,9 @@ class AuthStateNotifier extends Notifier<AsyncValue<SessionModel>> {
       return const GoogleLoginResult.canceled();
     }
 
-    final hasProfile =
-        await ref.read(hasRegisteredProfileUseCaseProvider).call(user.id);
+    final hasProfile = await ref
+        .read(hasRegisteredProfileUseCaseProvider)
+        .call(user.id);
     if (hasProfile.isError) {
       endRegistration();
       state = AsyncValue.error(hasProfile.error!, StackTrace.current);
@@ -270,10 +275,7 @@ class AuthStateNotifier extends Notifier<AsyncValue<SessionModel>> {
 
   /// Completes registration for the currently verified phone user by creating
   /// the canonical `users/{uid}` profile.
-  Future<void> registerWithPhone({
-    required String name,
-    String? email,
-  }) async {
+  Future<void> registerWithPhone({required String name, String? email}) async {
     if (kDebugMode) {
       developer.log('3. registerWithPhone called for $name');
     }

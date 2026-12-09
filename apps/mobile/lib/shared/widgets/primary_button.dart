@@ -23,4 +23,3 @@ class PrimaryButton extends StatelessWidget {
     );
   }
 }
-

@@ -30,7 +30,10 @@ class BooksHomePage extends ConsumerWidget {
             onPressed: () => context.push('/search'),
           ),
           IconButton(
-            icon: const Icon(Icons.bookmark_outline_rounded, color: Color(0xFFFDE68A)),
+            icon: const Icon(
+              Icons.bookmark_outline_rounded,
+              color: Color(0xFFFDE68A),
+            ),
             tooltip: 'बुकमार्क',
             onPressed: () => context.push('/books/bookmarks'),
           ),

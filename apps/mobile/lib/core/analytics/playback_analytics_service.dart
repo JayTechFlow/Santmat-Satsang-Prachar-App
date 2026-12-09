@@ -103,7 +103,10 @@ class PlaybackAnalyticsService {
   }
 
   /// Mark the session finished and report it.
-  Future<void> _flushSession({bool completed = false, int? endPositionSeconds}) async {
+  Future<void> _flushSession({
+    bool completed = false,
+    int? endPositionSeconds,
+  }) async {
     _accumulateListening();
 
     final sessionId = _sessionId;
@@ -178,10 +181,7 @@ class PlaybackAnalyticsService {
     _pauseSession();
     await _analyticsService.logEvent(
       'media_pause',
-      parameters: {
-        'media_id': id,
-        'position_seconds': position.inSeconds,
-      },
+      parameters: {'media_id': id, 'position_seconds': position.inSeconds},
     );
   }
 
@@ -210,22 +210,15 @@ class PlaybackAnalyticsService {
     unawaitedFlush(completed: true, endPositionSeconds: duration.inSeconds);
     await _analyticsService.logEvent(
       'media_complete',
-      parameters: {
-        'media_id': id,
-        'duration_seconds': duration.inSeconds,
-      },
+      parameters: {'media_id': id, 'duration_seconds': duration.inSeconds},
     );
   }
 
-  Future<void> logMediaStop({
-    required String id,
-  }) async {
+  Future<void> logMediaStop({required String id}) async {
     unawaitedFlush(completed: false);
     await _analyticsService.logEvent(
       'media_stop',
-      parameters: {
-        'media_id': id,
-      },
+      parameters: {'media_id': id},
     );
   }
 
@@ -250,10 +243,7 @@ class PlaybackAnalyticsService {
   }) async {
     await _analyticsService.logEvent(
       'media_error',
-      parameters: {
-        'media_id': id,
-        'error_message': error,
-      },
+      parameters: {'media_id': id, 'error_message': error},
     );
   }
 }

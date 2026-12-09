@@ -62,8 +62,9 @@ class _FakeProfileRepo implements ProfileRepository {
   _FakeProfileRepo(this.currentProfile);
 
   @override
-  Future<Result<UserProfileEntity>> getProfile({required String userId}) async =>
-      Result.success(currentProfile);
+  Future<Result<UserProfileEntity>> getProfile({
+    required String userId,
+  }) async => Result.success(currentProfile);
 
   @override
   Future<Result<void>> logout() async => const Result.success(null);
@@ -78,7 +79,9 @@ class _FakeProfileRepo implements ProfileRepository {
   }
 
   @override
-  Future<Result<void>> updatePreferences(UserPreferenceEntity preferences) async {
+  Future<Result<void>> updatePreferences(
+    UserPreferenceEntity preferences,
+  ) async {
     currentProfile = currentProfile.copyWith(preferences: preferences);
     return const Result.success(null);
   }
@@ -108,7 +111,8 @@ class _FakeProfileRepo implements ProfileRepository {
 
   @override
   Future<Result<String>> uploadProfilePhoto(File imageFile) async {
-    const downloadUrl = 'https://storage.googleapis.com/avatars/user123/new_avatar.jpg';
+    const downloadUrl =
+        'https://storage.googleapis.com/avatars/user123/new_avatar.jpg';
     currentProfile = currentProfile.copyWith(
       customPhotoUrl: downloadUrl,
       photoUrl: downloadUrl,
@@ -145,7 +149,10 @@ void main() {
 
       expect(profile.hasCustomPhoto, true);
       expect(profile.hasGooglePhoto, true);
-      expect(profile.resolvedPhotoUrl, 'https://storage.santmat.org/custom.jpg');
+      expect(
+        profile.resolvedPhotoUrl,
+        'https://storage.santmat.org/custom.jpg',
+      );
     });
 
     test('2. Google photo takes precedence when custom photo is absent', () {
@@ -157,32 +164,32 @@ void main() {
 
       expect(profile.hasCustomPhoto, false);
       expect(profile.hasGooglePhoto, true);
-      expect(profile.resolvedPhotoUrl, 'https://lh3.googleusercontent.com/google.jpg');
-    });
-
-    test('3. Returns null photoUrl and generates initials when no photo exists', () {
-      final profile = _createTestProfile(
-        name: 'संतोष कुमार',
+      expect(
+        profile.resolvedPhotoUrl,
+        'https://lh3.googleusercontent.com/google.jpg',
       );
-
-      expect(profile.hasCustomPhoto, false);
-      expect(profile.hasGooglePhoto, false);
-      expect(profile.resolvedPhotoUrl, isNull);
-      expect(profile.initials, 'स');
     });
+
+    test(
+      '3. Returns null photoUrl and generates initials when no photo exists',
+      () {
+        final profile = _createTestProfile(name: 'संतोष कुमार');
+
+        expect(profile.hasCustomPhoto, false);
+        expect(profile.hasGooglePhoto, false);
+        expect(profile.resolvedPhotoUrl, isNull);
+        expect(profile.initials, 'स');
+      },
+    );
 
     test('4. Latin name initials generation', () {
-      final profile = _createTestProfile(
-        name: 'Santmat Devotee',
-      );
+      final profile = _createTestProfile(name: 'Santmat Devotee');
 
       expect(profile.initials, 'S');
     });
 
     test('5. Empty name fallback initial is default Hindi character', () {
-      final profile = _createTestProfile(
-        name: '',
-      );
+      final profile = _createTestProfile(name: '');
 
       expect(profile.initials, 'सा');
     });
@@ -233,42 +240,62 @@ void main() {
       await Future.delayed(Duration.zero);
 
       final tempDir = Directory.systemTemp.createTempSync();
-      final testFile = File('${tempDir.path}/test_avatar.jpg')..writeAsBytesSync([1, 2, 3]);
+      final testFile = File('${tempDir.path}/test_avatar.jpg')
+        ..writeAsBytesSync([1, 2, 3]);
 
-      final result = await container.read(profileStateProvider.notifier).uploadProfilePhoto(testFile);
+      final result = await container
+          .read(profileStateProvider.notifier)
+          .uploadProfilePhoto(testFile);
       expect(result.isSuccess, true);
-      expect(result.data, 'https://storage.googleapis.com/avatars/user123/new_avatar.jpg');
+      expect(
+        result.data,
+        'https://storage.googleapis.com/avatars/user123/new_avatar.jpg',
+      );
 
       final state = container.read(profileStateProvider);
-      expect(state.value?.customPhotoUrl, 'https://storage.googleapis.com/avatars/user123/new_avatar.jpg');
-      expect(state.value?.resolvedPhotoUrl, 'https://storage.googleapis.com/avatars/user123/new_avatar.jpg');
+      expect(
+        state.value?.customPhotoUrl,
+        'https://storage.googleapis.com/avatars/user123/new_avatar.jpg',
+      );
+      expect(
+        state.value?.resolvedPhotoUrl,
+        'https://storage.googleapis.com/avatars/user123/new_avatar.jpg',
+      );
 
       tempDir.deleteSync(recursive: true);
     });
 
-    test('Remove custom photo resets to Google account photo fallback', () async {
-      final profileWithCustom = baseProfile.copyWith(
-        customPhotoUrl: 'https://storage.santmat.org/custom.jpg',
-      );
-      final fakeRepo = _FakeProfileRepo(profileWithCustom);
-      final container = ProviderContainer(
-        overrides: [
-          profileRepositoryProvider.overrideWithValue(fakeRepo),
-          authStateProvider.overrideWith(() => _TestAuthNotifier()),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'Remove custom photo resets to Google account photo fallback',
+      () async {
+        final profileWithCustom = baseProfile.copyWith(
+          customPhotoUrl: 'https://storage.santmat.org/custom.jpg',
+        );
+        final fakeRepo = _FakeProfileRepo(profileWithCustom);
+        final container = ProviderContainer(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(fakeRepo),
+            authStateProvider.overrideWith(() => _TestAuthNotifier()),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      container.read(profileStateProvider);
-      await Future.delayed(Duration.zero);
+        container.read(profileStateProvider);
+        await Future.delayed(Duration.zero);
 
-      final removeResult = await container.read(profileStateProvider.notifier).removeProfilePhoto();
-      expect(removeResult.isSuccess, true);
+        final removeResult = await container
+            .read(profileStateProvider.notifier)
+            .removeProfilePhoto();
+        expect(removeResult.isSuccess, true);
 
-      final state = container.read(profileStateProvider);
-      expect(state.value?.customPhotoUrl, isNull);
-      expect(state.value?.resolvedPhotoUrl, 'https://lh3.googleusercontent.com/google_photo.jpg');
-    });
+        final state = container.read(profileStateProvider);
+        expect(state.value?.customPhotoUrl, isNull);
+        expect(
+          state.value?.resolvedPhotoUrl,
+          'https://lh3.googleusercontent.com/google_photo.jpg',
+        );
+      },
+    );
 
     test('Update preferences persists font scale and theme', () async {
       final fakeRepo = _FakeProfileRepo(baseProfile);
@@ -288,7 +315,9 @@ void main() {
         devanagariFontScale: 1.3,
       );
 
-      final result = await container.read(profileStateProvider.notifier).updatePreferences(newPrefs);
+      final result = await container
+          .read(profileStateProvider.notifier)
+          .updatePreferences(newPrefs);
       expect(result.isSuccess, true);
 
       final state = container.read(profileStateProvider);
@@ -321,35 +350,30 @@ void main() {
   });
 
   group('Profile Widget Tests', () {
-    testWidgets('ProfileAvatar renders initials container when photoUrl is null', (tester) async {
-      final profile = _createTestProfile(
-        name: 'संतमत साधक',
-      );
+    testWidgets(
+      'ProfileAvatar renders initials container when photoUrl is null',
+      (tester) async {
+        final profile = _createTestProfile(name: 'संतमत साधक');
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ProfileAvatar(
-              profile: profile,
-              size: 80,
-              isEditable: true,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ProfileAvatar(profile: profile, size: 80, isEditable: true),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('स'), findsOneWidget);
-      expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
-    });
+        expect(find.text('स'), findsOneWidget);
+        expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+      },
+    );
 
-    testWidgets('ProfileFontScaleTile renders slider and percentage badge', (tester) async {
+    testWidgets('ProfileFontScaleTile renders slider and percentage badge', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: ProfileFontScaleTile(),
-            ),
-          ),
+          child: MaterialApp(home: Scaffold(body: ProfileFontScaleTile())),
         ),
       );
 
@@ -359,7 +383,9 @@ void main() {
       expect(find.text('॥ जय गुरुदेव ॥ (Devanagari Preview)'), findsOneWidget);
     });
 
-    testWidgets('EditProfilePage validates required name and email format', (tester) async {
+    testWidgets('EditProfilePage validates required name and email format', (
+      tester,
+    ) async {
       final profile = _createTestProfile(
         id: 'test_user',
         name: 'संतमत साधक',
@@ -374,9 +400,7 @@ void main() {
             profileRepositoryProvider.overrideWithValue(fakeRepo),
             authStateProvider.overrideWith(() => _TestAuthNotifier()),
           ],
-          child: const MaterialApp(
-            home: EditProfilePage(),
-          ),
+          child: const MaterialApp(home: EditProfilePage()),
         ),
       );
 
@@ -389,7 +413,10 @@ void main() {
       final nameField = find.widgetWithText(TextFormField, 'संतमत साधक');
       await tester.enterText(nameField, '');
 
-      final emailField = find.widgetWithText(TextFormField, 'sadhak@santmat.org');
+      final emailField = find.widgetWithText(
+        TextFormField,
+        'sadhak@santmat.org',
+      );
       await tester.enterText(emailField, 'invalid-email-format');
 
       await tester.ensureVisible(find.text('सहेजें (Save Changes)'));
@@ -397,8 +424,14 @@ void main() {
       await tester.tap(find.text('सहेजें (Save Changes)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('कृपया अपना नाम दर्ज करें (Name is required)'), findsOneWidget);
-      expect(find.text('कृपया एक वैध ईमेल पता दर्ज करें (Valid email required)'), findsOneWidget);
+      expect(
+        find.text('कृपया अपना नाम दर्ज करें (Name is required)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('कृपया एक वैध ईमेल पता दर्ज करें (Valid email required)'),
+        findsOneWidget,
+      );
     });
   });
 }

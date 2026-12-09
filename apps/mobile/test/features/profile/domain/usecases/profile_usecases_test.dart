@@ -31,8 +31,9 @@ class MockProfileRepository implements ProfileRepository {
   );
 
   @override
-  Future<Result<UserProfileEntity>> getProfile({required String userId}) async =>
-      Result.success(mockProfile);
+  Future<Result<UserProfileEntity>> getProfile({
+    required String userId,
+  }) async => Result.success(mockProfile);
 
   @override
   Future<Result<void>> logout() async => const Result.success(null);
@@ -51,7 +52,10 @@ class MockProfileRepository implements ProfileRepository {
 
   @override
   Future<Result<void>> updateProfilePhoto(String? photoPath) async {
-    mockProfile = mockProfile.copyWith(photoUrl: photoPath, customPhotoUrl: photoPath);
+    mockProfile = mockProfile.copyWith(
+      photoUrl: photoPath,
+      customPhotoUrl: photoPath,
+    );
     return const Result.success(null);
   }
 

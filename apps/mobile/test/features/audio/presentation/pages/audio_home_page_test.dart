@@ -29,7 +29,10 @@ List<AudioEntity> _productionShapedCatalogue() {
       subtitle: '',
       description: '',
       speaker: 'गायक',
-      category: AudioCategoryEntity(id: categories[i], name: categories[i].isNotEmpty ? categories[i] : 'सभी भजन'),
+      category: AudioCategoryEntity(
+        id: categories[i],
+        name: categories[i].isNotEmpty ? categories[i] : 'सभी भजन',
+      ),
       duration: const Duration(minutes: 3),
       language: 'हिंदी',
       thumbnailUrl: '',
@@ -69,7 +72,10 @@ Finder _favoriteButtons() => find.byWidgetPredicate(
       (w.key! as ValueKey<String>).value.startsWith('fav_'),
 );
 
-Future<void> _pumpAudioHome(WidgetTester tester, List<AudioEntity> items) async {
+Future<void> _pumpAudioHome(
+  WidgetTester tester,
+  List<AudioEntity> items,
+) async {
   // Tall viewport so the lazily-built list can materialize every row, letting
   // the test count rendered tracks deterministically.
   tester.view.physicalSize = const Size(900, 5600);
@@ -144,20 +150,27 @@ void main() {
   });
 
   testWidgets(
-      'renders exactly the four category chips — never a general chip',
-      (tester) async {
-    await _pumpAudioHome(tester, _productionShapedCatalogue());
+    'renders exactly the four category chips — never a general chip',
+    (tester) async {
+      await _pumpAudioHome(tester, _productionShapedCatalogue());
 
-    expect(find.byType(ChoiceChip), findsNWidgets(4));
-    for (final label in ['सभी भजन', 'शाही भजनावली', 'पदावली भजन', 'स्वागत गीत']) {
-      expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
-    }
-    expect(find.text('General'), findsNothing);
-    expect(find.text('general'), findsNothing);
-  });
+      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      for (final label in [
+        'सभी भजन',
+        'शाही भजनावली',
+        'पदावली भजन',
+        'स्वागत गीत',
+      ]) {
+        expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
+      }
+      expect(find.text('General'), findsNothing);
+      expect(find.text('general'), findsNothing);
+    },
+  );
 
-  testWidgets('legacy/unclassified tracks stay only in the ALL aggregate',
-      (tester) async {
+  testWidgets('legacy/unclassified tracks stay only in the ALL aggregate', (
+    tester,
+  ) async {
     await _pumpAudioHome(tester, _productionShapedCatalogue());
 
     // track-49 and track-50 carry empty category: they must

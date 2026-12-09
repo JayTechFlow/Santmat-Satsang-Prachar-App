@@ -63,8 +63,7 @@ class RootExitController extends Notifier<RootExitState> {
   static const Duration kExitArmTimeout = Duration(seconds: 2);
 
   /// Message shown after the first Back at Home.
-  static const String kExitPrompt =
-      'दोबारा Back दबाएँ बाहर निकलने के लिए';
+  static const String kExitPrompt = 'दोबारा Back दबाएँ बाहर निकलने के लिए';
 
   Timer? _timer;
   VoidCallback? _onPrompt;

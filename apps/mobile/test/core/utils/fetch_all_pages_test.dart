@@ -22,19 +22,22 @@ class _FakePagedSource {
 void main() {
   // The production defect: a single Firestore page capped the catalogue at 10
   // of 50 published tracks. The helper must walk every page instead.
-  test('returns all 50 items across pages instead of the first page only', () async {
-    final items = List.generate(50, (i) => 'track-${i + 1}');
-    final source = _FakePagedSource(items, 30);
+  test(
+    'returns all 50 items across pages instead of the first page only',
+    () async {
+      final items = List.generate(50, (i) => 'track-${i + 1}');
+      final source = _FakePagedSource(items, 30);
 
-    final result = await fetchAllPages<String, int>(
-      fetchPage: source.fetch,
-      pageSize: 30,
-    );
+      final result = await fetchAllPages<String, int>(
+        fetchPage: source.fetch,
+        pageSize: 30,
+      );
 
-    expect(result, hasLength(50));
-    expect(result, orderedEquals(items));
-    expect(source.cursorsRequested, [null, 30]);
-  });
+      expect(result, hasLength(50));
+      expect(result, orderedEquals(items));
+      expect(source.cursorsRequested, [null, 30]);
+    },
+  );
 
   test('preserves query order (newest first) across page boundaries', () async {
     final items = List.generate(25, (i) => 'track-${24 - i}');
@@ -111,27 +114,30 @@ void main() {
     );
   });
 
-  group('distinctBy — duplicate songs across concatenated pages are removed', () {
-    test('keeps the first occurrence and preserves order', () {
-      final items = [
-        (id: 'a', title: 'भजन 1'),
-        (id: 'b', title: 'भजन 2'),
-        (id: 'a', title: 'भजन 1 (duplicate)'),
-        (id: 'c', title: 'भजन 3'),
-        (id: 'b', title: 'भजन 2 (duplicate)'),
-      ];
+  group(
+    'distinctBy — duplicate songs across concatenated pages are removed',
+    () {
+      test('keeps the first occurrence and preserves order', () {
+        final items = [
+          (id: 'a', title: 'भजन 1'),
+          (id: 'b', title: 'भजन 2'),
+          (id: 'a', title: 'भजन 1 (duplicate)'),
+          (id: 'c', title: 'भजन 3'),
+          (id: 'b', title: 'भजन 2 (duplicate)'),
+        ];
 
-      final result = distinctBy(items, (item) => item.id);
+        final result = distinctBy(items, (item) => item.id);
 
-      expect(result, hasLength(3));
-      expect(result.map((item) => item.id).toList(), ['a', 'b', 'c']);
-      expect(result.first.title, 'भजन 1');
-      expect(result.last.title, 'भजन 3');
-    });
+        expect(result, hasLength(3));
+        expect(result.map((item) => item.id).toList(), ['a', 'b', 'c']);
+        expect(result.first.title, 'भजन 1');
+        expect(result.last.title, 'भजन 3');
+      });
 
-    test('an already-distinct list passes through unchanged', () {
-      final items = List.generate(50, (i) => 'track-${i + 1}');
-      expect(distinctBy(items, (id) => id), orderedEquals(items));
-    });
-  });
+      test('an already-distinct list passes through unchanged', () {
+        final items = List.generate(50, (i) => 'track-${i + 1}');
+        expect(distinctBy(items, (id) => id), orderedEquals(items));
+      });
+    },
+  );
 }

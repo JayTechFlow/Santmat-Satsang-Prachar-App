@@ -82,36 +82,47 @@ class SSPColors {
 
   // Context-aware semantic accessors
   static Color primary(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkPrimary : lightPrimary;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkPrimary
+      : lightPrimary;
 
   static Color header(BuildContext context) => headerMaroon;
 
   static Color surface(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkSurface : lightSurface;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkSurface
+      : lightSurface;
 
   static Color background(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkBackground : lightBackground;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkBackground
+      : lightBackground;
 
   static Color textPrimary(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkOnSurface : lightOnSurface;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkOnSurface
+      : lightOnSurface;
 
   static Color textSecondary(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? darkOnSurfaceVariant
-          : lightOnSurfaceVariant;
+      ? darkOnSurfaceVariant
+      : lightOnSurfaceVariant;
 
   static Color textTertiary(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF9E958C)
-          : const Color(0xFF8C8074);
+      ? const Color(0xFF9E958C)
+      : const Color(0xFF8C8074);
 
   static Color outline(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkOutline : lightOutline;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkOutline
+      : lightOutline;
 
   static Color divider(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkOutlineVariant : lightOutlineVariant;
+      Theme.of(context).brightness == Brightness.dark
+      ? darkOutlineVariant
+      : lightOutlineVariant;
 
   static Color stutiPrimary(BuildContext context) => purpleStutiPrimary;
   static Color stutiDark(BuildContext context) => purpleStutiDark;
 }
-

@@ -29,15 +29,15 @@ class DownloadedMediaItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'localPath': localPath,
-        'mimeType': mimeType,
-        'sizeBytes': sizeBytes,
-        'downloadedAt': downloadedAt.toIso8601String(),
-        'category': category,
-        'mediaType': mediaType,
-      };
+    'id': id,
+    'title': title,
+    'localPath': localPath,
+    'mimeType': mimeType,
+    'sizeBytes': sizeBytes,
+    'downloadedAt': downloadedAt.toIso8601String(),
+    'category': category,
+    'mediaType': mediaType,
+  };
 
   factory DownloadedMediaItem.fromJson(Map<String, dynamic> json) =>
       DownloadedMediaItem(
@@ -67,9 +67,9 @@ class OfflineMediaService extends ChangeNotifier {
     required MediaUrlResolver urlResolver,
     required SharedPreferences prefs,
     PlaybackAnalyticsService? analyticsService,
-  })  : _urlResolver = urlResolver,
-        _prefs = prefs,
-        _analyticsService = analyticsService {
+  }) : _urlResolver = urlResolver,
+       _prefs = prefs,
+       _analyticsService = analyticsService {
     _loadRegistry();
   }
 
@@ -79,8 +79,9 @@ class OfflineMediaService extends ChangeNotifier {
       try {
         final Map<String, dynamic> decoded = jsonDecode(raw);
         decoded.forEach((key, value) {
-          _downloads[key] =
-              DownloadedMediaItem.fromJson(value as Map<String, dynamic>);
+          _downloads[key] = DownloadedMediaItem.fromJson(
+            value as Map<String, dynamic>,
+          );
         });
       } catch (e) {
         debugPrint('Error loading offline media registry: $e');
@@ -118,7 +119,9 @@ class OfflineMediaService extends ChangeNotifier {
 
   /// Get list of all downloaded media items.
   List<DownloadedMediaItem> getDownloadedAssets() {
-    return _downloads.values.where((item) => File(item.localPath).existsSync()).toList();
+    return _downloads.values
+        .where((item) => File(item.localPath).existsSync())
+        .toList();
   }
 
   /// Download a MediaAsset for offline use.
@@ -147,8 +150,8 @@ class OfflineMediaService extends ChangeNotifier {
       final ext = asset.metadata.extension.isNotEmpty
           ? asset.metadata.extension
           : (asset.storagePath.contains('.')
-              ? asset.storagePath.split('.').last
-              : 'dat');
+                ? asset.storagePath.split('.').last
+                : 'dat');
 
       final destinationPath = '${offlineDir.path}/${asset.id}.$ext';
       final file = File(destinationPath);
@@ -157,7 +160,9 @@ class OfflineMediaService extends ChangeNotifier {
       final response = await request.close();
 
       if (response.statusCode != 200) {
-        throw Exception('Download failed with status code ${response.statusCode}');
+        throw Exception(
+          'Download failed with status code ${response.statusCode}',
+        );
       }
 
       final contentLength = response.contentLength;

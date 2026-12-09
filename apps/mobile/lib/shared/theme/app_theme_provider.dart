@@ -16,8 +16,11 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
       }
     });
 
-    final initialModeStr =
-        ref.read(preferencesProvider).preferences?.appearance.themeMode;
+    final initialModeStr = ref
+        .read(preferencesProvider)
+        .preferences
+        ?.appearance
+        .themeMode;
     return _parseThemeMode(initialModeStr ?? 'light');
   }
 
@@ -54,8 +57,9 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 }
 
 /// App theme mode provider allowing dynamic Light/Dark mode toggling.
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 /// Helper function to toggle theme mode between Light and Dark.
 void toggleThemeMode(WidgetRef ref) {

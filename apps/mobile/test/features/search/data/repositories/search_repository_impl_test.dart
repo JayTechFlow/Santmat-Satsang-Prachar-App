@@ -30,15 +30,17 @@ void main() {
     ]);
   });
 
-  test('searchEverything passes the category filter through to the data layer',
-      () async {
-    final result = await repository.searchEverything(
-      '',
-      filter: SearchFilterEntity.forCategory(SearchCategoryId.swagatGeet),
-    );
-    expect(result.data, hasLength(1));
-    expect(result.data!.single.id, 'swagat-1');
-  });
+  test(
+    'searchEverything passes the category filter through to the data layer',
+    () async {
+      final result = await repository.searchEverything(
+        '',
+        filter: SearchFilterEntity.forCategory(SearchCategoryId.swagatGeet),
+      );
+      expect(result.data, hasLength(1));
+      expect(result.data!.single.id, 'swagat-1');
+    },
+  );
 
   test('getSearchSuggestions still resolves through the repository', () async {
     final result = await repository.getSearchSuggestions('गुरु');

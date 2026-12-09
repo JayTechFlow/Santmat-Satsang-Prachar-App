@@ -6,7 +6,9 @@ import 'package:santmat_satsang_prachar/features/stuti_vinati/presentation/provi
 import 'package:santmat_satsang_prachar/features/stuti_vinati/domain/entities/stuti_vinati_entity.dart';
 
 void main() {
-  testWidgets('Renders exactly 2 fixed Vinati tabs: morning and evening', (WidgetTester tester) async {
+  testWidgets('Renders exactly 2 fixed Vinati tabs: morning and evening', (
+    WidgetTester tester,
+  ) async {
     final mockPrayers = [
       const StutiVinati(
         id: 'morning_stuti',
@@ -32,11 +34,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          stutiVinatiListProvider.overrideWith((ref) => Stream.value(mockPrayers)),
+          stutiVinatiListProvider.overrideWith(
+            (ref) => Stream.value(mockPrayers),
+          ),
         ],
-        child: const MaterialApp(
-          home: StutiVinatiHomePage(),
-        ),
+        child: const MaterialApp(home: StutiVinatiHomePage()),
       ),
     );
     await tester.pumpAndSettle();

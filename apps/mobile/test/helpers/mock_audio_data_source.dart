@@ -27,19 +27,31 @@ class MockAudioDataSource implements AudioDataSource {
     audioUrl: 'https://test.com/audio.mp3',
   );
 
-  @override Future<List<AudioEntity>> getLatestAudio() async => [dummyAudio];
-  @override Future<List<AudioEntity>> getFeaturedAudio() async => [dummyAudio];
-  @override Future<List<AudioEntity>> getPopularAudio() async => [dummyAudio];
-  @override Future<AudioEntity> getAudioDetails(String id) async => dummyAudio;
-  @override Future<List<AudioEntity>> searchAudio(String query) async => [dummyAudio];
-  @override Future<List<AudioEntity>> filterAudio(AudioFilterEntity filter) async => [dummyAudio];
-  @override Future<List<AudioCategoryEntity>> getCategories() async =>
+  @override
+  Future<List<AudioEntity>> getLatestAudio() async => [dummyAudio];
+  @override
+  Future<List<AudioEntity>> getFeaturedAudio() async => [dummyAudio];
+  @override
+  Future<List<AudioEntity>> getPopularAudio() async => [dummyAudio];
+  @override
+  Future<AudioEntity> getAudioDetails(String id) async => dummyAudio;
+  @override
+  Future<List<AudioEntity>> searchAudio(String query) async => [dummyAudio];
+  @override
+  Future<List<AudioEntity>> filterAudio(AudioFilterEntity filter) async => [
+    dummyAudio,
+  ];
+  @override
+  Future<List<AudioCategoryEntity>> getCategories() async =>
       SearchCategories.audioCategories;
-  @override Future<List<FavoriteAudioEntity>> getFavorites() async => [
+  @override
+  Future<List<FavoriteAudioEntity>> getFavorites() async => [
     FavoriteAudioEntity(audio: dummyAudio, favoritedAt: DateTime.now()),
   ];
-  @override Future<bool> toggleFavoriteAudio(String id) async => true;
-  @override Future<List<RecentlyPlayedEntity>> getRecentlyPlayed() async => [
+  @override
+  Future<bool> toggleFavoriteAudio(String id) async => true;
+  @override
+  Future<List<RecentlyPlayedEntity>> getRecentlyPlayed() async => [
     RecentlyPlayedEntity(audio: dummyAudio, playedAt: DateTime.now()),
   ];
 }

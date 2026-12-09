@@ -109,7 +109,6 @@ final bookRepositoryProvider = Provider<BookRepository>((ref) {
   return BookRepositoryImpl(ref.watch(bookDataSourceProvider));
 });
 
-
 final searchDataSourceProvider = Provider<SearchDataSource>((ref) {
   return FirestoreSearchDataSource(ref.watch(firestoreServiceProvider));
 });

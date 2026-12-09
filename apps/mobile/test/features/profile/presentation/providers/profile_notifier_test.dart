@@ -99,9 +99,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-            authStateProvider.overrideWith(
-              () => _AuthenticatedAuthNotifier(),
-            ),
+            authStateProvider.overrideWith(() => _AuthenticatedAuthNotifier()),
           ],
         );
         addTearDown(container.dispose);
@@ -160,36 +158,33 @@ void main() {
       },
     );
 
-    test(
-      'logout → profile cleared to error state',
-      () async {
-        final fakeGetProfile = FakeGetProfileUseCase();
-        late _AuthenticatedAuthNotifier authNotifier;
+    test('logout → profile cleared to error state', () async {
+      final fakeGetProfile = FakeGetProfileUseCase();
+      late _AuthenticatedAuthNotifier authNotifier;
 
-        final container = ProviderContainer(
-          overrides: [
-            getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
-            authStateProvider.overrideWith(() {
-              authNotifier = _AuthenticatedAuthNotifier();
-              return authNotifier;
-            }),
-          ],
-        );
-        addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          getProfileUseCaseProvider.overrideWithValue(fakeGetProfile),
+          authStateProvider.overrideWith(() {
+            authNotifier = _AuthenticatedAuthNotifier();
+            return authNotifier;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
 
-        // Wait for profile to load
-        container.read(profileStateProvider);
-        await Future.delayed(Duration.zero);
-        expect(container.read(profileStateProvider).hasValue, true);
+      // Wait for profile to load
+      container.read(profileStateProvider);
+      await Future.delayed(Duration.zero);
+      expect(container.read(profileStateProvider).hasValue, true);
 
-        // Simulate logout: auth transitions to unauthenticated
-        authNotifier.setUnauthenticated();
-        await Future.delayed(Duration.zero);
+      // Simulate logout: auth transitions to unauthenticated
+      authNotifier.setUnauthenticated();
+      await Future.delayed(Duration.zero);
 
-        final state = container.read(profileStateProvider);
-        expect(state.hasError, true);
-        expect(state.error.toString(), contains('User not authenticated'));
-      },
-    );
+      final state = container.read(profileStateProvider);
+      expect(state.hasError, true);
+      expect(state.error.toString(), contains('User not authenticated'));
+    });
   });
 }

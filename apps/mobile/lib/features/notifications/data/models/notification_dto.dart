@@ -8,9 +8,12 @@ class NotificationDto {
     final data = doc.data() as Map<String, dynamic>;
     final categoryRaw = data['category'];
     NotificationCategoryEntity categoryEntity;
-    
+
     if (categoryRaw is String) {
-      categoryEntity = NotificationCategoryEntity(id: categoryRaw, name: categoryRaw);
+      categoryEntity = NotificationCategoryEntity(
+        id: categoryRaw,
+        name: categoryRaw,
+      );
     } else if (categoryRaw is Map<String, dynamic>) {
       categoryEntity = NotificationCategoryEntity(
         id: categoryRaw['id'] as String? ?? '',

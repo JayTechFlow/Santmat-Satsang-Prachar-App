@@ -53,7 +53,10 @@ void main() {
       expect(requireRole(ctx, [Role.mobileUser]).allowed, isFalse);
       expect(permissionEngine.hasPermission(ctx.role, 'users.manage'), isTrue);
       expect(permissionEngine.hasPermission(ctx.role, 'users.view'), isTrue);
-      expect(permissionEngine.hasPermission(ctx.role, 'users.assign_role'), isTrue);
+      expect(
+        permissionEngine.hasPermission(ctx.role, 'users.assign_role'),
+        isTrue,
+      );
     });
 
     test('developer_super_admin is the highest privilege role', () {
@@ -66,7 +69,10 @@ void main() {
       expect(ctx.role, Role.developerSuperAdmin);
       expect(requireRole(ctx, [Role.developerSuperAdmin]).allowed, isTrue);
       expect(permissionEngine.hasPermission(ctx.role, 'users.manage'), isTrue);
-      expect(permissionEngine.hasPermission(ctx.role, 'platform.security'), isTrue);
+      expect(
+        permissionEngine.hasPermission(ctx.role, 'platform.security'),
+        isTrue,
+      );
       expect(permissionEngine.hasPermission(ctx.role, 'rbac.manage'), isTrue);
     });
 
@@ -86,7 +92,10 @@ void main() {
       expect(suspendedAdmin.isSuspended, isTrue);
 
       expect(requireRole(suspendedMobile, [Role.mobileUser]).allowed, isFalse);
-      expect(requireRole(suspendedAdmin, [Role.clientSuperAdmin]).allowed, isFalse);
+      expect(
+        requireRole(suspendedAdmin, [Role.clientSuperAdmin]).allowed,
+        isFalse,
+      );
     });
 
     test('Default (absent accountStatus) resolves to active', () {
@@ -100,14 +109,8 @@ void main() {
     });
 
     test('Hierarchy: developer_super_admin can manage any lower role', () {
-      expect(
-        Role.developerSuperAdmin.canManage(Role.clientSuperAdmin),
-        isTrue,
-      );
-      expect(
-        Role.developerSuperAdmin.canManage(Role.mobileUser),
-        isTrue,
-      );
+      expect(Role.developerSuperAdmin.canManage(Role.clientSuperAdmin), isTrue);
+      expect(Role.developerSuperAdmin.canManage(Role.mobileUser), isTrue);
       expect(Role.clientSuperAdmin.canManage(Role.mobileUser), isTrue);
       expect(Role.mobileUser.canManage(Role.mobileUser), isFalse);
     });

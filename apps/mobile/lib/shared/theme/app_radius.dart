@@ -19,5 +19,7 @@ class AppRadius {
 
   // Special Shapes
   static final BorderRadius pill = BorderRadius.circular(999.0);
-  static final BorderRadius circle = BorderRadius.circular(9999.0); // or BoxShape.circle
+  static final BorderRadius circle = BorderRadius.circular(
+    9999.0,
+  ); // or BoxShape.circle
 }

@@ -9,16 +9,11 @@ import '../../../../helpers/mock_search_data_source.dart';
 /// Groups B, C, D — canonical Search state: default state, category switching
 /// and query+category combination, driven through the real Riverpod notifier.
 void main() {
-  ProviderContainer makeContainer({
-    MockSearchDataSource? dataSource,
-  }) {
+  ProviderContainer makeContainer({MockSearchDataSource? dataSource}) {
     final container = ProviderContainer(
       overrides: [
         searchDataSourceProvider.overrideWithValue(
-          dataSource ??
-              MockSearchDataSource(
-                latency: Duration.zero,
-              ),
+          dataSource ?? MockSearchDataSource(latency: Duration.zero),
         ),
       ],
     );
@@ -124,18 +119,20 @@ void main() {
       );
     });
 
-    test('the ALL sentinel produces a filter with no category restriction',
-        () async {
-      final container = makeContainer();
-      container
-          .read(searchProvider.notifier)
-          .selectCategory(SearchCategoryId.allBhajan);
-      await settle();
-      expect(
-        container.read(searchProvider).activeFilter?.searchCategory,
-        isNull,
-      );
-    });
+    test(
+      'the ALL sentinel produces a filter with no category restriction',
+      () async {
+        final container = makeContainer();
+        container
+            .read(searchProvider.notifier)
+            .selectCategory(SearchCategoryId.allBhajan);
+        await settle();
+        expect(
+          container.read(searchProvider).activeFilter?.searchCategory,
+          isNull,
+        );
+      },
+    );
 
     test('repeated switching stays consistent', () async {
       final container = makeContainer();
@@ -148,7 +145,10 @@ void main() {
       }
       notifier.selectCategory(SearchCategoryId.allBhajan);
       await settle();
-      expect(container.read(searchProvider).selectedCategory, SearchCategoryId.allBhajan);
+      expect(
+        container.read(searchProvider).selectedCategory,
+        SearchCategoryId.allBhajan,
+      );
       expect(idsOf(container), hasLength(6));
     });
   });
@@ -178,10 +178,9 @@ void main() {
 
     test('no-match query yields an empty result set, not an error', () async {
       final container = makeContainer();
-      await container.read(searchProvider.notifier).runSearch(
-            'xyz',
-            category: SearchCategoryId.shahiBhajanavali,
-          );
+      await container
+          .read(searchProvider.notifier)
+          .runSearch('xyz', category: SearchCategoryId.shahiBhajanavali);
       expect(container.read(searchProvider).results, isEmpty);
       expect(container.read(searchProvider).error, isNull);
     });
@@ -231,8 +230,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 600));
 
       expect(container.read(searchProvider).query, 'गुरु ');
-      expect(container.read(searchProvider).selectedCategory,
-          SearchCategoryId.allBhajan);
+      expect(
+        container.read(searchProvider).selectedCategory,
+        SearchCategoryId.allBhajan,
+      );
       expect(idsOf(container), isNotEmpty);
     });
 
@@ -260,68 +261,77 @@ void main() {
   });
 
   group('G/H — history and popular-search surface is gone', () {
-    test('the canonical state carries only query/category/results/status', () async {
-      final container = makeContainer();
-      // Reaching this line at all proves the removed providers/fields no longer
-      // exist: `recentSearchesProvider`, `popularSearchesProvider`,
-      // `getRecentSearchesUseCaseProvider`, `getPopularSearchesUseCaseProvider`
-      // and `SearchState.suggestions` were deleted from the codebase.
-      container.read(searchProvider);
-      await settle();
-      final state = container.read(searchProvider);
-      expect(state.query, '');
-      expect(state.results, isNotEmpty);
-      expect(state.error, isNull);
-      expect(state.isLoading, isFalse);
-    });
+    test(
+      'the canonical state carries only query/category/results/status',
+      () async {
+        final container = makeContainer();
+        // Reaching this line at all proves the removed providers/fields no longer
+        // exist: `recentSearchesProvider`, `popularSearchesProvider`,
+        // `getRecentSearchesUseCaseProvider`, `getPopularSearchesUseCaseProvider`
+        // and `SearchState.suggestions` were deleted from the codebase.
+        container.read(searchProvider);
+        await settle();
+        final state = container.read(searchProvider);
+        expect(state.query, '');
+        expect(state.results, isNotEmpty);
+        expect(state.error, isNull);
+        expect(state.isLoading, isFalse);
+      },
+    );
   });
 
   group('O — default load race condition protection', () {
-    test('user category selection before microtask runs is never overwritten by default ALL load', () async {
-      final container = makeContainer(
-        dataSource: MockSearchDataSource(
-          latency: const Duration(milliseconds: 20),
-        ),
-      );
-      final notifier = container.read(searchProvider.notifier);
+    test(
+      'user category selection before microtask runs is never overwritten by default ALL load',
+      () async {
+        final container = makeContainer(
+          dataSource: MockSearchDataSource(
+            latency: const Duration(milliseconds: 20),
+          ),
+        );
+        final notifier = container.read(searchProvider.notifier);
 
-      // User immediately selects Shahi before the microtask runs
-      notifier.selectCategory(SearchCategoryId.shahiBhajanavali);
+        // User immediately selects Shahi before the microtask runs
+        notifier.selectCategory(SearchCategoryId.shahiBhajanavali);
 
-      await Future<void>.delayed(const Duration(milliseconds: 60));
-      await settle();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        await settle();
 
-      expect(
-        container.read(searchProvider).selectedCategory,
-        SearchCategoryId.shahiBhajanavali,
-      );
-      expect(idsOf(container), ['shahi-1', 'shahi-2']);
-    });
+        expect(
+          container.read(searchProvider).selectedCategory,
+          SearchCategoryId.shahiBhajanavali,
+        );
+        expect(idsOf(container), ['shahi-1', 'shahi-2']);
+      },
+    );
 
-    test('stale default ALL load completing after user selection is discarded', () async {
-      final container = makeContainer(
-        dataSource: MockSearchDataSource(
-          latency: const Duration(milliseconds: 40),
-        ),
-      );
-      final notifier = container.read(searchProvider.notifier);
+    test(
+      'stale default ALL load completing after user selection is discarded',
+      () async {
+        final container = makeContainer(
+          dataSource: MockSearchDataSource(
+            latency: const Duration(milliseconds: 40),
+          ),
+        );
+        final notifier = container.read(searchProvider.notifier);
 
-      // Let the microtask fire so default ALL load starts
-      await Future<void>.delayed(const Duration(milliseconds: 5));
+        // Let the microtask fire so default ALL load starts
+        await Future<void>.delayed(const Duration(milliseconds: 5));
 
-      // While default load is in-flight, user selects Padavali
-      notifier.selectCategory(SearchCategoryId.padavaliBhajan);
+        // While default load is in-flight, user selects Padavali
+        notifier.selectCategory(SearchCategoryId.padavaliBhajan);
 
-      // Wait for both default load and Padavali load to finish
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      await settle();
+        // Wait for both default load and Padavali load to finish
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await settle();
 
-      // Padavali MUST win: stale ALL results must NOT overwrite it
-      expect(
-        container.read(searchProvider).selectedCategory,
-        SearchCategoryId.padavaliBhajan,
-      );
-      expect(idsOf(container), ['padavali-1', 'padavali-2']);
-    });
+        // Padavali MUST win: stale ALL results must NOT overwrite it
+        expect(
+          container.read(searchProvider).selectedCategory,
+          SearchCategoryId.padavaliBhajan,
+        );
+        expect(idsOf(container), ['padavali-1', 'padavali-2']);
+      },
+    );
   });
 }

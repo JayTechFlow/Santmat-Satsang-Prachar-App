@@ -4,7 +4,6 @@ import '../../../../shared/theme/app_radius.dart';
 import '../../domain/entities/book_entity.dart';
 import 'package:santmat_satsang_prachar/shared/widgets/ssp_image.dart';
 
-
 class BookCard extends StatelessWidget {
   final BookEntity book;
   final VoidCallback onTap;

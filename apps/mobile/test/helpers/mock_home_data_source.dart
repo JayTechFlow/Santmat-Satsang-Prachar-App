@@ -10,14 +10,42 @@ class MockHomeDataSource implements HomeDataSource {
     return HomeDashboardEntity(
       notificationCount: 3,
       banners: [
-        FeaturedBannerEntity(id: '1', title: 'Banner 1', imageUrl: 'https://picsum.photos/800/400'),
-        FeaturedBannerEntity(id: '2', title: 'Banner 2', imageUrl: 'https://picsum.photos/800/401'),
+        FeaturedBannerEntity(
+          id: '1',
+          title: 'Banner 1',
+          imageUrl: 'https://picsum.photos/800/400',
+        ),
+        FeaturedBannerEntity(
+          id: '2',
+          title: 'Banner 2',
+          imageUrl: 'https://picsum.photos/800/401',
+        ),
       ],
       quickActions: [
-        QuickActionEntity(id: '1', title: 'Satsang', iconName: 'satsang_icon', route: '/satsang'),
-        QuickActionEntity(id: '2', title: 'Audio', iconName: 'audio_icon', route: '/audio'),
-        QuickActionEntity(id: '3', title: 'Books', iconName: 'books_icon', route: '/library'),
-        QuickActionEntity(id: '4', title: 'Events', iconName: 'events_icon', route: '/events'),
+        QuickActionEntity(
+          id: '1',
+          title: 'Satsang',
+          iconName: 'satsang_icon',
+          route: '/satsang',
+        ),
+        QuickActionEntity(
+          id: '2',
+          title: 'Audio',
+          iconName: 'audio_icon',
+          route: '/audio',
+        ),
+        QuickActionEntity(
+          id: '3',
+          title: 'Books',
+          iconName: 'books_icon',
+          route: '/library',
+        ),
+        QuickActionEntity(
+          id: '4',
+          title: 'Events',
+          iconName: 'events_icon',
+          route: '/events',
+        ),
       ],
       latestSatsangs: [],
       upcomingEvents: [],

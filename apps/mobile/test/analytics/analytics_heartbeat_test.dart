@@ -31,7 +31,9 @@ class _FakeAnalyticsService extends PlaybackAnalyticsService {
 class _NoOpAnalyticsService extends Fake implements FirebaseAnalyticsService {}
 
 void main() {
-  testWidgets('AnalyticsHeartbeat pings on interval and cleans up on dispose', (tester) async {
+  testWidgets('AnalyticsHeartbeat pings on interval and cleans up on dispose', (
+    tester,
+  ) async {
     final fakeReporter = _FakeReporter();
 
     await tester.pumpWidget(
@@ -68,7 +70,9 @@ void main() {
     expect(fakeReporter.pings, 3);
   });
 
-  testWidgets('AnalyticsHeartbeat handles app lifecycle changes', (tester) async {
+  testWidgets('AnalyticsHeartbeat handles app lifecycle changes', (
+    tester,
+  ) async {
     final fakeReporter = _FakeReporter();
     final fakeAnalytics = _FakeAnalyticsService();
 
@@ -101,30 +105,33 @@ void main() {
     expect(fakeAnalytics.flushCount, 1);
   });
 
-  testWidgets('AnalyticsHeartbeat swallows initial and periodic ping errors safely', (tester) async {
-    final throwingReporter = _ThrowingReporter();
+  testWidgets(
+    'AnalyticsHeartbeat swallows initial and periodic ping errors safely',
+    (tester) async {
+      final throwingReporter = _ThrowingReporter();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          playbackSessionReporterProvider.overrideWithValue(throwingReporter),
-        ],
-        child: const MaterialApp(
-          home: AnalyticsHeartbeat(
-            interval: Duration(seconds: 1),
-            child: Text('Safe Child'),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            playbackSessionReporterProvider.overrideWithValue(throwingReporter),
+          ],
+          child: const MaterialApp(
+            home: AnalyticsHeartbeat(
+              interval: Duration(seconds: 1),
+              child: Text('Safe Child'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Safe Child'), findsOneWidget);
-    expect(throwingReporter.attempts, 1);
+      expect(find.text('Safe Child'), findsOneWidget);
+      expect(throwingReporter.attempts, 1);
 
-    await tester.pump(const Duration(seconds: 1));
-    expect(throwingReporter.attempts, 2);
-    expect(tester.takeException(), isNull);
-  });
+      await tester.pump(const Duration(seconds: 1));
+      expect(throwingReporter.attempts, 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _ThrowingReporter extends PlaybackSessionReporter {

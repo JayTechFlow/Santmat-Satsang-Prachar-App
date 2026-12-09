@@ -61,12 +61,7 @@ class BookDto {
         imageUrl: authorMap['imageUrl'] as String? ?? '',
       );
     } else if (rawAuthor is String && rawAuthor.isNotEmpty) {
-      author = BookAuthorEntity(
-        id: '',
-        name: rawAuthor,
-        bio: '',
-        imageUrl: '',
-      );
+      author = BookAuthorEntity(id: '', name: rawAuthor, bio: '', imageUrl: '');
     } else {
       author = const BookAuthorEntity(
         id: '',
@@ -86,11 +81,7 @@ class BookDto {
         description: categoryMap['description'] as String? ?? '',
       );
     } else if (rawCategory is String && rawCategory.isNotEmpty) {
-      category = BookCategoryEntity(
-        id: '',
-        name: rawCategory,
-        description: '',
-      );
+      category = BookCategoryEntity(id: '', name: rawCategory, description: '');
     } else {
       category = const BookCategoryEntity(
         id: '',
@@ -109,18 +100,21 @@ class BookDto {
       );
     }).toList();
 
-    final coverImg = data['coverImageUrl'] as String? ??
+    final coverImg =
+        data['coverImageUrl'] as String? ??
         data['coverUrl'] as String? ??
         data['imageUrl'] as String? ??
         '';
 
-    final pdfPath = data['pdfUrlPlaceholder'] as String? ??
+    final pdfPath =
+        data['pdfUrlPlaceholder'] as String? ??
         data['pdfUrl'] as String? ??
         data['storagePath'] as String? ??
         '';
 
     DateTime pubDate;
-    final rawDate = data['publicationDate'] ?? data['publishDate'] ?? data['createdAt'];
+    final rawDate =
+        data['publicationDate'] ?? data['publishDate'] ?? data['createdAt'];
     if (rawDate is Timestamp) {
       pubDate = rawDate.toDate();
     } else if (rawDate is String) {
@@ -139,7 +133,11 @@ class BookDto {
       language: data['language'] as String? ?? 'hi',
       edition: data['edition'] as String? ?? '',
       publicationDate: pubDate,
-      pageCount: data['pageCount'] as int? ?? data['pagesCount'] as int? ?? data['pages'] as int? ?? 0,
+      pageCount:
+          data['pageCount'] as int? ??
+          data['pagesCount'] as int? ??
+          data['pages'] as int? ??
+          0,
       estimatedReadingTime: Duration(
         minutes: data['estimatedReadingTimeMinutes'] as int? ?? 0,
       ),

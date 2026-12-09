@@ -31,7 +31,7 @@ class FirestoreMediaDataSource implements IMediaRemoteDataSource {
   static const String _collection = 'media';
 
   FirestoreMediaDataSource({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _col =>
       _firestore.collection(_collection);

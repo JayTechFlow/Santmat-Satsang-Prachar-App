@@ -23,8 +23,10 @@ void main() {
     required String id,
     String title = 'प्रभु से प्रीत लगाई रे',
     String speaker = 'गुरु वाणी',
-    AudioCategoryEntity category =
-        const AudioCategoryEntity(id: 'shahi_bhajanavali', name: 'शाही भजनावली'),
+    AudioCategoryEntity category = const AudioCategoryEntity(
+      id: 'shahi_bhajanavali',
+      name: 'शाही भजनावली',
+    ),
     String description = '',
     String? lyrics,
   }) {
@@ -54,21 +56,23 @@ void main() {
       results.map((r) => r.id).toList()..sort();
 
   group('C — category filtering with an empty query', () {
-    test('सभी भजन applies no restriction and returns every published bhajan',
-        () {
-      final results = dataSource.searchPublishedAudio(
-        searchPublishedBhajans,
-        query: '',
-      );
-      expect(idsOf(results), [
-        'aarti-1',
-        'padavali-1',
-        'padavali-2',
-        'shahi-1',
-        'shahi-2',
-        'swagat-1',
-      ]);
-    });
+    test(
+      'सभी भजन applies no restriction and returns every published bhajan',
+      () {
+        final results = dataSource.searchPublishedAudio(
+          searchPublishedBhajans,
+          query: '',
+        );
+        expect(idsOf(results), [
+          'aarti-1',
+          'padavali-1',
+          'padavali-2',
+          'shahi-1',
+          'shahi-2',
+          'swagat-1',
+        ]);
+      },
+    );
 
     test('शाही भजनावली returns only the production शाही भजनावली rows', () {
       final results = dataSource.searchPublishedAudio(
@@ -80,26 +84,27 @@ void main() {
     });
 
     test(
-        'शाही भजनावली resolves both canonical "शाही भजनावली" and legacy "शाही भजनवाली" without duplicates',
-        () {
-      final datasetWithBothSpellings = [
-        ...searchPublishedBhajans,
-        buildSearchFixture(
-          id: 'shahi-legacy-1',
-          title: 'शाही भजन संग्रह',
-          categoryId: 'shahi_bhajanavali',
-          categoryName: 'शाही भजनवाली',
-          speaker: 'संत कबीर',
-        ),
-      ];
-      final results = dataSource.searchPublishedAudio(
-        datasetWithBothSpellings,
-        query: '',
-        category: SearchCategories.shahiBhajanavali,
-      );
-      expect(idsOf(results), ['shahi-1', 'shahi-2', 'shahi-legacy-1']);
-      expect(idsOf(results).toSet(), hasLength(3));
-    });
+      'शाही भजनावली resolves both canonical "शाही भजनावली" and legacy "शाही भजनवाली" without duplicates',
+      () {
+        final datasetWithBothSpellings = [
+          ...searchPublishedBhajans,
+          buildSearchFixture(
+            id: 'shahi-legacy-1',
+            title: 'शाही भजन संग्रह',
+            categoryId: 'shahi_bhajanavali',
+            categoryName: 'शाही भजनवाली',
+            speaker: 'संत कबीर',
+          ),
+        ];
+        final results = dataSource.searchPublishedAudio(
+          datasetWithBothSpellings,
+          query: '',
+          category: SearchCategories.shahiBhajanavali,
+        );
+        expect(idsOf(results), ['shahi-1', 'shahi-2', 'shahi-legacy-1']);
+        expect(idsOf(results).toSet(), hasLength(3));
+      },
+    );
 
     test('पदावली भजन returns only the production पदावली भजन rows', () {
       final results = dataSource.searchPublishedAudio(
@@ -123,8 +128,9 @@ void main() {
       // The production dataset contains no "सभी भजन" category value at all;
       // ALL must still return everything.
       expect(
-        searchPublishedBhajans
-            .any((a) => a.category.name == SearchCategories.allBhajan.uiLabel),
+        searchPublishedBhajans.any(
+          (a) => a.category.name == SearchCategories.allBhajan.uiLabel,
+        ),
         isFalse,
       );
       final results = dataSource.searchPublishedAudio(
@@ -159,14 +165,17 @@ void main() {
       expect(idsOf(results), ['padavali-2']);
     });
 
-    test('सभी भजन + "गुरु" searches across all supported published bhajans', () {
-      final results = dataSource.searchPublishedAudio(
-        searchPublishedBhajans,
-        query: 'गुरु',
-        category: SearchCategories.allBhajan,
-      );
-      expect(idsOf(results), ['padavali-2', 'shahi-1', 'shahi-2']);
-    });
+    test(
+      'सभी भजन + "गुरु" searches across all supported published bhajans',
+      () {
+        final results = dataSource.searchPublishedAudio(
+          searchPublishedBhajans,
+          query: 'गुरु',
+          category: SearchCategories.allBhajan,
+        );
+        expect(idsOf(results), ['padavali-2', 'shahi-1', 'shahi-2']);
+      },
+    );
 
     test('शाही भजनावली + "गुरु" never leaks पदावली matches', () {
       final results = dataSource.searchPublishedAudio(
@@ -337,30 +346,34 @@ void main() {
       expect(idsOf(results), ['shahi-1']);
     });
 
-    test('Hindi category values match through the pipeline, not just units',
-        () {
-      final withHindiName = <AudioEntity>[
-        audio(id: 'h1', category: cat('शाही भजनावली', 'शाही भजनावली')),
-      ];
-      final results = dataSource.searchPublishedAudio(
-        withHindiName,
-        query: '',
-        category: SearchCategories.shahiBhajanavali,
-      );
-      expect(idsOf(results), ['h1']);
-    });
+    test(
+      'Hindi category values match through the pipeline, not just units',
+      () {
+        final withHindiName = <AudioEntity>[
+          audio(id: 'h1', category: cat('शाही भजनावली', 'शाही भजनावली')),
+        ];
+        final results = dataSource.searchPublishedAudio(
+          withHindiName,
+          query: '',
+          category: SearchCategories.shahiBhajanavali,
+        );
+        expect(idsOf(results), ['h1']);
+      },
+    );
 
-    test('Latin transliteration of stored text still matches case-insensitively',
-        () {
-      final latin = <AudioEntity>[
-        audio(id: 'l1', title: 'Maharshi Mehi Padavali'),
-      ];
-      final results = dataSource.searchPublishedAudio(
-        latin,
-        query: 'padavali',
-      );
-      expect(idsOf(results), ['l1']);
-    });
+    test(
+      'Latin transliteration of stored text still matches case-insensitively',
+      () {
+        final latin = <AudioEntity>[
+          audio(id: 'l1', title: 'Maharshi Mehi Padavali'),
+        ];
+        final results = dataSource.searchPublishedAudio(
+          latin,
+          query: 'padavali',
+        );
+        expect(idsOf(results), ['l1']);
+      },
+    );
   });
 
   group('L — pre-existing mapping/ranking regression', () {
@@ -412,17 +425,19 @@ void main() {
       );
     });
 
-    test('every mapped result carries the resolved audio entity for the queue',
-        () {
-      final results = dataSource.searchPublishedAudio(
-        searchPublishedBhajans,
-        query: '',
-        category: SearchCategories.swagatGeet,
-      );
-      expect(results, hasLength(1));
-      expect(results.single.audio, isNotNull);
-      expect(results.single.audio!.id, 'swagat-1');
-    });
+    test(
+      'every mapped result carries the resolved audio entity for the queue',
+      () {
+        final results = dataSource.searchPublishedAudio(
+          searchPublishedBhajans,
+          query: '',
+          category: SearchCategories.swagatGeet,
+        );
+        expect(results, hasLength(1));
+        expect(results.single.audio, isNotNull);
+        expect(results.single.audio!.id, 'swagat-1');
+      },
+    );
 
     test('audio entities keep their production category untouched', () {
       final results = dataSource.searchPublishedAudio(
@@ -439,14 +454,8 @@ void main() {
     });
 
     test('K — duplicate audio entities are deduplicated by id', () {
-      final duplicates = [
-        ...searchPublishedBhajans,
-        ...searchPublishedBhajans,
-      ];
-      final results = dataSource.searchPublishedAudio(
-        duplicates,
-        query: '',
-      );
+      final duplicates = [...searchPublishedBhajans, ...searchPublishedBhajans];
+      final results = dataSource.searchPublishedAudio(duplicates, query: '');
       expect(results.length, equals(searchPublishedBhajans.length));
       final ids = results.map((r) => r.id).toSet();
       expect(ids.length, equals(results.length));

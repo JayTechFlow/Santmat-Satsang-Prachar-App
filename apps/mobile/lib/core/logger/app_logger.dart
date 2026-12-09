@@ -26,4 +26,3 @@ final appLogger = Logger(
     dateTimeFormat: DateTimeFormat.dateAndTime,
   ),
 );
-
