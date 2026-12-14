@@ -23,6 +23,7 @@ import '../../domain/entities/audio_category_entity.dart';
 import '../../domain/entities/recently_played_entity.dart';
 import '../../../../features/stuti_vinati/domain/entities/stuti_vinati_entity.dart';
 import 'audio_state.dart';
+import 'sleep_timer_provider.dart';
 
 /// Maps the engine's transport status onto the canonical lifecycle vocabulary
 /// (PHASE 2). The two enums intentionally differ: the lifecycle has an explicit
@@ -424,6 +425,11 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
 
   /// Advances the queue automatically when a track finishes.
   void _handleTrackCompleted() {
+    final sleepState = ref.read(sleepTimerProvider);
+    if (sleepState.endOfTrack) {
+      ref.read(sleepTimerProvider.notifier).cancel();
+      return;
+    }
     if (state.isRepeatEnabled) {
       playFromIndex(_currentIndex);
       return;
@@ -467,6 +473,8 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
       }
     }
 
+    ref.read(queueRevisionProvider.notifier).bump();
+
     if (audio == null && audioId == null) return;
 
     state = state.copyWith(
@@ -486,6 +494,7 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
     _currentIndex = (initialIndex >= 0 && initialIndex < _queue.length)
         ? initialIndex
         : 0;
+    ref.read(queueRevisionProvider.notifier).bump();
     await play(_queue[_currentIndex]);
   }
 
@@ -500,7 +509,34 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
   Future<void> playFromIndex(int index) async {
     if (index < 0 || index >= _queue.length) return;
     _currentIndex = index;
+    ref.read(queueRevisionProvider.notifier).bump();
     await play(_queue[_currentIndex]);
+  }
+
+  /// Removes the track at [index] from the active queue.
+  ///
+  /// Refuses to remove the currently playing track so the active session stays
+  /// consistent; adjusts [_currentIndex] if an earlier item is removed.
+  bool removeFromQueue(int index) {
+    if (index < 0 || index >= _queue.length) return false;
+    if (index == _currentIndex) return false;
+    _queue.removeAt(index);
+    if (index < _currentIndex) {
+      _currentIndex--;
+    }
+    ref.read(queueRevisionProvider.notifier).bump();
+    return true;
+  }
+
+  /// Sets playback speed (e.g. `0.75`, `1.0`, `1.25`, `1.5`, `2.0`).
+  Future<void> setSpeed(double speed) async {
+    final clamped = speed.clamp(0.5, 2.0).toDouble();
+    ref.read(playbackSpeedProvider.notifier).set(clamped);
+    try {
+      await _player?.setSpeed(clamped);
+    } catch (_) {
+      // Ignore engine errors in tests/unsupported states.
+    }
   }
 
   Future<void> play(AudioEntity audio, {bool forceRefreshUrl = false}) =>
@@ -629,6 +665,12 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
       if (!_isActive || currentReqId != _requestId) return;
 
       state = state.copyWith(status: PlaybackStatus.playing);
+      final targetSpeed = ref.read(playbackSpeedProvider);
+      if (targetSpeed != 1.0) {
+        try {
+          unawaited(_player!.setSpeed(targetSpeed));
+        } catch (_) {}
+      }
       unawaited(_player!.play());
       unawaited(_prewarmNextTrack());
 
@@ -925,6 +967,28 @@ final playbackStateProvider =
     NotifierProvider<PlaybackNotifier, PlaybackStateEntity>(
       PlaybackNotifier.new,
     );
+
+class PlaybackSpeedNotifier extends Notifier<double> {
+  @override
+  double build() => 1.0;
+
+  void set(double speed) => state = speed.clamp(0.5, 2.0).toDouble();
+}
+
+final playbackSpeedProvider = NotifierProvider<PlaybackSpeedNotifier, double>(
+  PlaybackSpeedNotifier.new,
+);
+
+class QueueRevisionNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final queueRevisionProvider = NotifierProvider<QueueRevisionNotifier, int>(
+  QueueRevisionNotifier.new,
+);
 
 class UserFavoritesNotifier extends Notifier<Set<String>> {
   @override

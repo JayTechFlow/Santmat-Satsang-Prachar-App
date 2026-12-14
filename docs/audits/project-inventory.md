@@ -241,3 +241,20 @@ Use this project context in later sessions. The owner prefers updates that lead 
   - `dart format --output=none --set-exit-if-changed .`: exited `0` (526 files, 0 changed).
   - `flutter analyze --no-pub`: exited `0` (0 issues).
   - `flutter test --no-pub`: exited `0` (**834** tests passed). No commit, push, or APK/AAB build was performed.
+
+## Storage CDN (`Cache-Control`), `.wav` Audit & Phase 2 Player UX
+
+- **Firebase Storage CDN & `.wav` Status:**
+  - Updated `apps/web/src/services/storage/storageService.ts` (`uploadBytesResumable`) so all future Admin uploads set `{ cacheControl: 'public, max-age=31536000', contentType: file.type }`.
+  - Verified `npm --prefix apps/web run lint` (`tsc --noEmit`) exited `0` and `npm --prefix apps/web test` (`vitest run`) passed all **25 test files (280 tests)**.
+  - Existing Storage object metadata migration (`50/50` audio + `50/50` thumbnails currently `max-age=0, private`) was **blocked** in this environment because `gcloud`, `gsutil`, `GOOGLE_APPLICATION_CREDENTIALS`/ADC, and `firebase-admin` in `node_modules` are absent, and `firebase` CLI (`15.37.0`) has no Storage metadata update command.
+  - Heavy `.wav` transcoding (`3` files: `81.4 MB`, `81.01 MB`, `65.24 MB`) was **skipped** cleanly because `ffmpeg` is not installed on this machine; all original `.wav` files remain untouched.
+- **Phase 2 Player UX (`apps/mobile`):**
+  - Added `apps/mobile/lib/features/audio/presentation/providers/sleep_timer_provider.dart` (`SleepTimerNotifier`: `Off`, `15/30/45/60 min`, `End of track` wired into `PlaybackNotifier._handleTrackCompleted()`).
+  - Added `playbackSpeedProvider`, `queueRevisionProvider`, `PlaybackNotifier.setSpeed(...)` (`0.75x`, `1.0x`, `1.25x`, `1.5x`, `2.0x`), and `PlaybackNotifier.removeFromQueue(...)` in `audio_providers.dart`.
+  - Updated `NowPlayingPage` with a subtle devotional gradient backdrop, isolated `_PlayerUtilityRow` (Sleep Timer, Speed, and Up Next Queue pills + modal bottom sheets), and `320x568` @ `1.5x` `textScaler` overflow fixes (`FittedBox` on primary controls row, `Flexible` on header rows, `SingleChildScrollView` in modal sheets).
+- **Verification (`apps/mobile`):**
+  - Added `test/features/audio/presentation/widgets/phase2_player_ux_test.dart` (5 tests covering Sleep Timer countdown/end-of-track, speed clamping, queue removal, and `320x568` @ `1.5x` `textScaler` zero-overflow rendering).
+  - `dart format --output=none --set-exit-if-changed .`: exited `0` (528 files, 0 changed).
+  - `flutter analyze --no-pub`: exited `0` (0 issues).
+  - `flutter test --no-pub`: exited `0` (**839** tests passed). No commit, push, deploy, or APK/AAB build was performed.

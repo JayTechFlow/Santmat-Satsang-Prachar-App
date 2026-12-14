@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/audio_providers.dart';
+import '../providers/sleep_timer_provider.dart';
 import '../../domain/entities/audio_entity.dart';
 import '../../domain/entities/playback_state_entity.dart';
 import 'package:santmat_satsang_prachar/core/player/canonical_player_controller.dart';
@@ -192,462 +193,518 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          children: [
-            // Large Rounded Track Thumbnail Poster Card (square per image-size
-            // config; shown uncropped).
-            Center(
-              child: SizedBox(
-                height: 300,
-                child: AspectRatio(
-                  aspectRatio: imageConfig.artworkAspectRatio,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.amber.shade900.withValues(alpha: 0.15),
-                          blurRadius: 16,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: SSPImage(
-                        currentTrack.thumbnailUrl,
-                        width: 300,
-                        height: 300,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Track Title & Speaker/Artist
-            Text(
-              currentTrack.title,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: isDark ? Colors.amber.shade400 : const Color(0xFF7F1D1D),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              currentTrack.speaker,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: isDark
-                    ? const Color(0xFFA8A29E)
-                    : const Color(0xFF57534E),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-
-            // Reusable progress bar: tap to seek, drag to scrub,
-            // long-press to hold-scrub. The engine is only touched on release.
-            _NowPlayingProgressSection(
-              totalDuration: totalDuration,
-              isDark: isDark,
-            ),
-            const SizedBox(height: 16),
-
-            // Primary Playback Controls
-            //
-            // * Previous / Next are SMART: they consult the shared policy, so
-            //   Previous restarts the track when the user is already a few
-            //   seconds into it.
-            // * The 5s nudge buttons are HOLD buttons: tap for one 5s step,
-            //   press and hold for a continuous 10s-per-tick seek.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Shuffle
-                IconButton(
-                  icon: Icon(
-                    Icons.shuffle_rounded,
-                    color: isShuffleEnabled
-                        ? Colors.amber.shade600
-                        : const Color(0xFFA8A29E),
-                    size: 20,
-                  ),
-                  onPressed: notifier.toggleShuffle,
-                  tooltip: 'शफल',
-                ),
-
-                // SMART Previous (leaf Consumer so only crossing the 3s
-                // restart threshold rebuilds this button).
-                Consumer(
-                  builder: (context, ref, _) {
-                    final isBeyondRestartThreshold = ref.watch(
-                      playbackStateProvider.select(
-                        (s) => s.position > kSmartPreviousRestartThreshold,
-                      ),
-                    );
-                    return SSPPlayerControlButton(
-                      icon: Icons.skip_previous_rounded,
-                      iconSize: 28,
-                      size: 44,
-                      onPressed: notifier.playPrevious,
-                      enabled: hasPreviousTrack || isBeyondRestartThreshold,
-                      tooltip: 'पिछला ट्रैक',
-                    );
-                  },
-                ),
-
-                // HOLD to seek 5s backwards
-                SSPHoldToSeekButton.backward(
-                  position: Duration.zero,
-                  positionReader: () =>
-                      ref.read(playbackStateProvider).position,
-                  total: totalDuration,
-                  onPressed: notifier.rewind5,
-                  onHoldSeek: notifier.seekTo,
-                  semanticLabel: '5s पीछे',
-                  holdSemanticLabel: 'पकड़कर 10s पीछे',
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          const Icon(Icons.rotate_left_rounded, size: 26),
-                          Positioned(
-                            top: 5,
-                            child: Text(
-                              '5',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1C1917),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Text(
-                        '5s पीछे',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Play/Pause Main Gradient Button
-                SSPPlayerControlButton(
-                  icon: isPlaying
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  iconSize: 32,
-                  size: 58,
-                  iconColor: Colors.white,
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFC2410C),
-                      Color(0xFFEA580C),
-                      Color(0xFFD97706),
-                    ],
-                    begin: Alignment.bottomLeft,
-                    end: Alignment.topRight,
-                  ),
-                  onPressed: notifier.togglePlayPause,
-                  tooltip: isPlaying ? 'रोकें' : 'चलाएँ',
-                ),
-
-                // HOLD to seek 5s forwards
-                SSPHoldToSeekButton.forward(
-                  position: Duration.zero,
-                  positionReader: () =>
-                      ref.read(playbackStateProvider).position,
-                  total: totalDuration,
-                  onPressed: notifier.forward5,
-                  onHoldSeek: notifier.seekTo,
-                  semanticLabel: '5s आगे',
-                  holdSemanticLabel: 'पकड़कर 10s आगे',
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          const Icon(Icons.rotate_right_rounded, size: 26),
-                          Positioned(
-                            top: 5,
-                            child: Text(
-                              '5',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1C1917),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Text(
-                        '5s आगे',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // SMART Next
-                SSPPlayerControlButton(
-                  icon: Icons.skip_next_rounded,
-                  iconSize: 28,
-                  size: 44,
-                  onPressed: notifier.playNext,
-                  enabled: hasNextTrack || isRepeatEnabled,
-                  tooltip: 'अगला ट्रैक',
-                ),
-
-                // Repeat
-                IconButton(
-                  icon: Icon(
-                    Icons.repeat_rounded,
-                    color: isRepeatEnabled
-                        ? Colors.amber.shade600
-                        : const Color(0xFFA8A29E),
-                    size: 20,
-                  ),
-                  onPressed: notifier.toggleRepeat,
-                  tooltip: 'दोहराएँ',
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Secondary Action Grid (Playlist, Favorite, Share, Lyrics)
-            Row(
-              children: [
-                // Add to Playlist
-                Expanded(
-                  child: _buildSecondaryActionButton(
-                    context,
-                    icon: Icons.playlist_add_rounded,
-                    label: 'प्लेलिस्ट में जोड़ें',
-                    iconColor: Colors.amber.shade600,
-                    onTap: () => _showPlaylistModal(context, currentTrack),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Favorite
-                Expanded(
-                  child: _buildSecondaryActionButton(
-                    context,
-                    icon: isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    label: 'पसंदीदा',
-                    iconColor: isFavorite
-                        ? Colors.red
-                        : const Color(0xFF57534E),
-                    onTap: () {
-                      ref
-                          .read(userFavoritesProvider.notifier)
-                          .toggleFavorite(currentTrack.id);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Share
-                Expanded(
-                  child: _buildSecondaryActionButton(
-                    context,
-                    icon: Icons.share_rounded,
-                    label: 'शेयर करें',
-                    iconColor: Colors.blue.shade600,
-                    onTap: () => _handleShare(currentTrack),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Lyrics
-                Expanded(
-                  child: _buildSecondaryActionButton(
-                    context,
-                    icon: Icons.lyrics_rounded,
-                    label: 'बोल (लिरिक्स)',
-                    iconColor: Colors.orange.shade700,
-                    onTap: () => _showLyricsModal(context, currentTrack),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // "आगे सुनें (Up Next)" Queue Section
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'आगे सुनें (Up Next)',
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF1C1917),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () => context.push('/audio/bhajans'),
-                      child: Text(
-                        'सभी भजन देखें →',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.amber.shade700,
-                        ),
-                      ),
-                    ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.45, 1.0],
+            colors: isDark
+                ? const [
+                    Color(0xFF2B2016),
+                    Color(0xFF1C1714),
+                    Color(0xFF141210),
+                  ]
+                : const [
+                    Color(0xFFFFF3E0),
+                    Color(0xFFFFFBF4),
+                    Color(0xFFFFFDF9),
                   ],
-                ),
-                const SizedBox(height: 8),
-
-                // Queue List Items
-                ...upNextList
-                    .take(5)
-                    .map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF221F1C)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF292524)
-                                  : const Color(0xFFF3EBE0),
+          ),
+        ),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            children: [
+              // Large Rounded Track Thumbnail Poster Card (square per image-size
+              // config; shown uncropped).
+              Center(
+                child: SizedBox(
+                  height: 300,
+                  child: AspectRatio(
+                    aspectRatio: imageConfig.artworkAspectRatio,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.amber.shade900.withValues(
+                              alpha: 0.15,
                             ),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
                           ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 2,
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: SSPImage(
+                          currentTrack.thumbnailUrl,
+                          width: 300,
+                          height: 300,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Track Title & Speaker/Artist
+              Text(
+                currentTrack.title,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: isDark
+                      ? Colors.amber.shade400
+                      : const Color(0xFF7F1D1D),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                currentTrack.speaker,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: isDark
+                      ? const Color(0xFFA8A29E)
+                      : const Color(0xFF57534E),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+
+              // Reusable progress bar: tap to seek, drag to scrub,
+              // long-press to hold-scrub. The engine is only touched on release.
+              _NowPlayingProgressSection(
+                totalDuration: totalDuration,
+                isDark: isDark,
+              ),
+              const SizedBox(height: 16),
+
+              // Primary Playback Controls
+              //
+              // * Previous / Next are SMART: they consult the shared policy, so
+              //   Previous restarts the track when the user is already a few
+              //   seconds into it.
+              // * The 5s nudge buttons are HOLD buttons: tap for one 5s step,
+              //   press and hold for a continuous 10s-per-tick seek.
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: constraints.maxWidth,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // Shuffle
+                          IconButton(
+                            icon: Icon(
+                              Icons.shuffle_rounded,
+                              color: isShuffleEnabled
+                                  ? Colors.amber.shade600
+                                  : const Color(0xFFA8A29E),
+                              size: 20,
                             ),
-                            leading: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: SizedBox(
-                                    width: 46,
-                                    height: 46,
-                                    child: SSPImage(
-                                      item.thumbnailUrl,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
+                            onPressed: notifier.toggleShuffle,
+                            tooltip: 'शफल',
+                          ),
+
+                          // SMART Previous (leaf Consumer so only crossing the 3s
+                          // restart threshold rebuilds this button).
+                          Consumer(
+                            builder: (context, ref, _) {
+                              final isBeyondRestartThreshold = ref.watch(
+                                playbackStateProvider.select(
+                                  (s) =>
+                                      s.position >
+                                      kSmartPreviousRestartThreshold,
                                 ),
-                                Container(
-                                  width: 46,
-                                  height: 46,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: Colors.black26,
-                                  ),
-                                  child: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            title: Text(
-                              item.title,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              item.speaker,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF78716C),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _formatTime(item.duration.inSeconds),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFFA8A29E),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.more_vert_rounded,
-                                    size: 18,
-                                  ),
-                                  onPressed: () =>
-                                      _showPlaylistModal(context, item),
-                                ),
-                              ],
-                            ),
-                            onTap: () {
-                              // Already inside the player: the canonical
-                              // controller resolves the "player already
-                              // visible" case, so this can never stack a second
-                              // player, and the track is still swapped in the
-                              // one audio session.
-                              ref.openAudio(
-                                context,
-                                item,
-                                queue: upNextList,
-                                index: upNextList.indexOf(item),
-                                source: 'now-playing-up-next',
+                              );
+                              return SSPPlayerControlButton(
+                                icon: Icons.skip_previous_rounded,
+                                iconSize: 28,
+                                size: 44,
+                                onPressed: notifier.playPrevious,
+                                enabled:
+                                    hasPreviousTrack ||
+                                    isBeyondRestartThreshold,
+                                tooltip: 'पिछला ट्रैक',
                               );
                             },
                           ),
-                        ),
+
+                          // HOLD to seek 5s backwards
+                          SSPHoldToSeekButton.backward(
+                            position: Duration.zero,
+                            positionReader: () =>
+                                ref.read(playbackStateProvider).position,
+                            total: totalDuration,
+                            onPressed: notifier.rewind5,
+                            onHoldSeek: notifier.seekTo,
+                            semanticLabel: '5s पीछे',
+                            holdSemanticLabel: 'पकड़कर 10s पीछे',
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.rotate_left_rounded,
+                                      size: 26,
+                                    ),
+                                    Positioned(
+                                      top: 5,
+                                      child: Text(
+                                        '5',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF1C1917),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Text(
+                                  '5s पीछे',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Play/Pause Main Gradient Button
+                          SSPPlayerControlButton(
+                            icon: isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            iconSize: 32,
+                            size: 58,
+                            iconColor: Colors.white,
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFFC2410C),
+                                Color(0xFFEA580C),
+                                Color(0xFFD97706),
+                              ],
+                              begin: Alignment.bottomLeft,
+                              end: Alignment.topRight,
+                            ),
+                            onPressed: notifier.togglePlayPause,
+                            tooltip: isPlaying ? 'रोकें' : 'चलाएँ',
+                          ),
+
+                          // HOLD to seek 5s forwards
+                          SSPHoldToSeekButton.forward(
+                            position: Duration.zero,
+                            positionReader: () =>
+                                ref.read(playbackStateProvider).position,
+                            total: totalDuration,
+                            onPressed: notifier.forward5,
+                            onHoldSeek: notifier.seekTo,
+                            semanticLabel: '5s आगे',
+                            holdSemanticLabel: 'पकड़कर 10s आगे',
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.rotate_right_rounded,
+                                      size: 26,
+                                    ),
+                                    Positioned(
+                                      top: 5,
+                                      child: Text(
+                                        '5',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? Colors.white
+                                              : const Color(0xFF1C1917),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Text(
+                                  '5s आगे',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // SMART Next
+                          SSPPlayerControlButton(
+                            icon: Icons.skip_next_rounded,
+                            iconSize: 28,
+                            size: 44,
+                            onPressed: notifier.playNext,
+                            enabled: hasNextTrack || isRepeatEnabled,
+                            tooltip: 'अगला ट्रैक',
+                          ),
+
+                          // Repeat
+                          IconButton(
+                            icon: Icon(
+                              Icons.repeat_rounded,
+                              color: isRepeatEnabled
+                                  ? Colors.amber.shade600
+                                  : const Color(0xFFA8A29E),
+                              size: 20,
+                            ),
+                            onPressed: notifier.toggleRepeat,
+                            tooltip: 'दोहराएँ',
+                          ),
+                        ],
                       ),
                     ),
-              ],
-            ),
-            const SizedBox(height: 32),
-          ],
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Player Utility Row: Sleep Timer, Playback Speed, Up Next Queue.
+              // Each pill isolates its own Consumer so countdown ticks or queue
+              // edits never rebuild the surrounding NowPlayingPage.
+              _PlayerUtilityRow(isDark: isDark),
+              const SizedBox(height: 16),
+
+              // Secondary Action Grid (Playlist, Favorite, Share, Lyrics)
+              Row(
+                children: [
+                  // Add to Playlist
+                  Expanded(
+                    child: _buildSecondaryActionButton(
+                      context,
+                      icon: Icons.playlist_add_rounded,
+                      label: 'प्लेलिस्ट में जोड़ें',
+                      iconColor: Colors.amber.shade600,
+                      onTap: () => _showPlaylistModal(context, currentTrack),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Favorite
+                  Expanded(
+                    child: _buildSecondaryActionButton(
+                      context,
+                      icon: isFavorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      label: 'पसंदीदा',
+                      iconColor: isFavorite
+                          ? Colors.red
+                          : const Color(0xFF57534E),
+                      onTap: () {
+                        ref
+                            .read(userFavoritesProvider.notifier)
+                            .toggleFavorite(currentTrack.id);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Share
+                  Expanded(
+                    child: _buildSecondaryActionButton(
+                      context,
+                      icon: Icons.share_rounded,
+                      label: 'शेयर करें',
+                      iconColor: Colors.blue.shade600,
+                      onTap: () => _handleShare(currentTrack),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  // Lyrics
+                  Expanded(
+                    child: _buildSecondaryActionButton(
+                      context,
+                      icon: Icons.lyrics_rounded,
+                      label: 'बोल (लिरिक्स)',
+                      iconColor: Colors.orange.shade700,
+                      onTap: () => _showLyricsModal(context, currentTrack),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // "आगे सुनें (Up Next)" Queue Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'आगे सुनें (Up Next)',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF1C1917),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: TextButton(
+                          onPressed: () => context.push('/audio/bhajans'),
+                          child: Text(
+                            'सभी भजन देखें →',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.amber.shade700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Queue List Items
+                  ...upNextList
+                      .take(5)
+                      .map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? const Color(0xFF221F1C)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0xFF292524)
+                                    : const Color(0xFFF3EBE0),
+                              ),
+                            ),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 2,
+                              ),
+                              leading: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: SizedBox(
+                                      width: 46,
+                                      height: 46,
+                                      child: SSPImage(
+                                        item.thumbnailUrl,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 46,
+                                    height: 46,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Colors.black26,
+                                    ),
+                                    child: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              title: Text(
+                                item.title,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                item.speaker,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF78716C),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _formatTime(item.duration.inSeconds),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFFA8A29E),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.more_vert_rounded,
+                                      size: 18,
+                                    ),
+                                    onPressed: () =>
+                                        _showPlaylistModal(context, item),
+                                  ),
+                                ],
+                              ),
+                              onTap: () {
+                                // Already inside the player: the canonical
+                                // controller resolves the "player already
+                                // visible" case, so this can never stack a second
+                                // player, and the track is still swapped in the
+                                // one audio session.
+                                ref.openAudio(
+                                  context,
+                                  item,
+                                  queue: upNextList,
+                                  index: upNextList.indexOf(item),
+                                  source: 'now-playing-up-next',
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+              ),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
@@ -1304,6 +1361,429 @@ class _NowPlayingProgressSectionState
           scrubbing: _isScrubbing,
         ),
       ],
+    );
+  }
+}
+
+/// Compact, overflow-safe row of Phase 2 player utilities:
+/// Sleep Timer, Playback Speed, and Up Next Queue.
+class _PlayerUtilityRow extends ConsumerWidget {
+  final bool isDark;
+
+  const _PlayerUtilityRow({required this.isDark});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        // 1. Sleep Timer pill (isolated Consumer for 1s countdown)
+        Consumer(
+          builder: (context, ref, _) {
+            final sleepState = ref.watch(sleepTimerProvider);
+            final isActive = sleepState.isActive;
+            return _UtilityPill(
+              key: const ValueKey('now_playing_sleep_timer_btn'),
+              icon: Icons.bedtime_outlined,
+              label: isActive
+                  ? 'टाइमर: ${sleepState.badgeLabel}'
+                  : 'स्लीप टाइमर',
+              isActive: isActive,
+              isDark: isDark,
+              onTap: () => _showSleepTimerModal(context, ref, isDark),
+            );
+          },
+        ),
+
+        // 2. Playback Speed pill (isolated Consumer)
+        Consumer(
+          builder: (context, ref, _) {
+            final speed = ref.watch(playbackSpeedProvider);
+            final isCustom = speed != 1.0;
+            final speedLabel = speed == speed.roundToDouble()
+                ? '${speed.toStringAsFixed(0)}.0x'
+                : '${speed}x';
+            return _UtilityPill(
+              key: const ValueKey('now_playing_speed_btn'),
+              icon: Icons.speed_rounded,
+              label: isCustom ? 'गति: $speedLabel' : '1.0x गति',
+              isActive: isCustom,
+              isDark: isDark,
+              onTap: () => _showPlaybackSpeedModal(context, ref, isDark),
+            );
+          },
+        ),
+
+        // 3. Up Next Queue pill (isolated Consumer)
+        Consumer(
+          builder: (context, ref, _) {
+            ref.watch(queueRevisionProvider);
+            final queueLen = ref
+                .read(playbackStateProvider.notifier)
+                .queue
+                .length;
+            return _UtilityPill(
+              key: const ValueKey('now_playing_queue_btn'),
+              icon: Icons.queue_music_rounded,
+              label: 'कतार ($queueLen)',
+              isActive: false,
+              isDark: isDark,
+              onTap: () => _showUpNextQueueModal(context, ref, isDark),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  void _showSleepTimerModal(BuildContext context, WidgetRef ref, bool isDark) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF201D1A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final sleepState = ref.watch(sleepTimerProvider);
+            final notifier = ref.read(sleepTimerProvider.notifier);
+            final durations = <int>[15, 30, 45, 60];
+
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            'स्लीप टाइमर',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (sleepState.isActive)
+                          Text(
+                            sleepState.endOfTrack
+                                ? 'ट्रैक के अंत में'
+                                : sleepState.badgeLabel,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.amber.shade700,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ListTile(
+                      leading: const Icon(Icons.timer_off_outlined),
+                      title: const Text('बंद करें (Off)'),
+                      trailing: !sleepState.isActive
+                          ? Icon(
+                              Icons.check_rounded,
+                              color: Colors.amber.shade700,
+                            )
+                          : null,
+                      onTap: () {
+                        notifier.cancel();
+                        Navigator.pop(sheetContext);
+                      },
+                    ),
+                    for (final mins in durations)
+                      ListTile(
+                        leading: const Icon(Icons.timer_outlined),
+                        title: Text('$mins मिनट'),
+                        onTap: () {
+                          notifier.startTimer(Duration(minutes: mins));
+                          Navigator.pop(sheetContext);
+                        },
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.music_note_outlined),
+                      title: const Text('वर्तमान ट्रैक के अंत में'),
+                      trailing: sleepState.endOfTrack
+                          ? Icon(
+                              Icons.check_rounded,
+                              color: Colors.amber.shade700,
+                            )
+                          : null,
+                      onTap: () {
+                        notifier.setEndOfTrack();
+                        Navigator.pop(sheetContext);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showPlaybackSpeedModal(
+    BuildContext context,
+    WidgetRef ref,
+    bool isDark,
+  ) {
+    const presets = <double>[0.75, 1.0, 1.25, 1.5, 2.0];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF201D1A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final currentSpeed = ref.watch(playbackSpeedProvider);
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'प्लेबैक गति (Playback Speed)',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final speed in presets)
+                      ListTile(
+                        leading: Icon(
+                          Icons.speed_rounded,
+                          color: currentSpeed == speed
+                              ? Colors.amber.shade700
+                              : null,
+                        ),
+                        title: Text(
+                          speed == 1.0 ? '1.0x (सामान्य)' : '${speed}x',
+                          style: TextStyle(
+                            fontWeight: currentSpeed == speed
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        trailing: currentSpeed == speed
+                            ? Icon(
+                                Icons.check_rounded,
+                                color: Colors.amber.shade700,
+                              )
+                            : null,
+                        onTap: () {
+                          ref
+                              .read(playbackStateProvider.notifier)
+                              .setSpeed(speed);
+                          Navigator.pop(sheetContext);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showUpNextQueueModal(BuildContext context, WidgetRef ref, bool isDark) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: isDark ? const Color(0xFF201D1A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.6,
+          minChildSize: 0.35,
+          maxChildSize: 0.85,
+          expand: false,
+          builder: (context, scrollController) {
+            return Consumer(
+              builder: (context, ref, _) {
+                ref.watch(queueRevisionProvider);
+                final notifier = ref.read(playbackStateProvider.notifier);
+                final queue = notifier.queue;
+                final activeIdx = notifier.currentIndex;
+
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'प्लेइंग कतार (${queue.length})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => Navigator.pop(sheetContext),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: queue.isEmpty
+                          ? const Center(
+                              child: Text('कतार में कोई भजन नहीं है।'),
+                            )
+                          : ListView.builder(
+                              controller: scrollController,
+                              itemCount: queue.length,
+                              itemBuilder: (context, index) {
+                                final item = queue[index];
+                                final isCurrent = index == activeIdx;
+                                return ListTile(
+                                  selected: isCurrent,
+                                  selectedTileColor: isDark
+                                      ? Colors.amber.shade900.withValues(
+                                          alpha: 0.2,
+                                        )
+                                      : Colors.amber.shade50,
+                                  leading: Icon(
+                                    isCurrent
+                                        ? Icons.graphic_eq_rounded
+                                        : Icons.music_note_rounded,
+                                    color: isCurrent
+                                        ? Colors.amber.shade700
+                                        : null,
+                                  ),
+                                  title: Text(
+                                    item.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: isCurrent
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    item.speaker,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  trailing: isCurrent
+                                      ? Text(
+                                          'चल रहा है',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.amber.shade700,
+                                          ),
+                                        )
+                                      : IconButton(
+                                          icon: const Icon(
+                                            Icons.close_rounded,
+                                            size: 18,
+                                          ),
+                                          tooltip: 'कतार से हटाएँ',
+                                          onPressed: () =>
+                                              notifier.removeFromQueue(index),
+                                        ),
+                                  onTap: () {
+                                    notifier.playFromIndex(index);
+                                    Navigator.pop(sheetContext);
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _UtilityPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isActive;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  const _UtilityPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.isActive,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bgColor = isActive
+        ? (isDark
+              ? Colors.amber.shade700.withValues(alpha: 0.25)
+              : Colors.amber.shade100)
+        : (isDark ? const Color(0xFF26221F) : const Color(0xFFF6EFE6));
+    final fgColor = isActive
+        ? (isDark ? Colors.amber.shade300 : Colors.amber.shade900)
+        : (isDark ? const Color(0xFFD6D3D1) : const Color(0xFF44403C));
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: fgColor),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: fgColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
