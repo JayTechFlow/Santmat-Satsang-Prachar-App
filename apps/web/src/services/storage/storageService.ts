@@ -63,7 +63,10 @@ export class StorageService {
       const storagePath = `${folder}/${timestamp}_${sanitizedName}`;
       const storageRef = ref(storage, storagePath);
 
-      const uploadTask = uploadBytesResumable(storageRef, file);
+      const uploadTask = uploadBytesResumable(storageRef, file, {
+        cacheControl: 'public, max-age=31536000',
+        ...(file.type ? { contentType: file.type } : {}),
+      });
 
       return new Promise((resolve) => {
         uploadTask.on(
