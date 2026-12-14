@@ -25,6 +25,7 @@ class SSPHoldToSeekButton extends StatefulWidget {
     required this.onPressed,
     required this.onHoldSeek,
     required this.position,
+    this.positionReader,
     required this.duration,
     this.direction = SeekDirection.forward,
     this.enabled = true,
@@ -39,6 +40,7 @@ class SSPHoldToSeekButton extends StatefulWidget {
     required VoidCallback onPressed,
     required ValueChanged<Duration> onHoldSeek,
     required Duration position,
+    Duration Function()? positionReader,
     required Duration total,
     bool enabled = true,
     String semanticLabel = 'पीछे',
@@ -49,6 +51,7 @@ class SSPHoldToSeekButton extends StatefulWidget {
     onPressed: onPressed,
     onHoldSeek: onHoldSeek,
     position: position,
+    positionReader: positionReader,
     duration: total,
     direction: SeekDirection.backward,
     enabled: enabled,
@@ -63,6 +66,7 @@ class SSPHoldToSeekButton extends StatefulWidget {
     required VoidCallback onPressed,
     required ValueChanged<Duration> onHoldSeek,
     required Duration position,
+    Duration Function()? positionReader,
     required Duration total,
     bool enabled = true,
     String semanticLabel = 'आगे',
@@ -73,6 +77,7 @@ class SSPHoldToSeekButton extends StatefulWidget {
     onPressed: onPressed,
     onHoldSeek: onHoldSeek,
     position: position,
+    positionReader: positionReader,
     duration: total,
     direction: SeekDirection.forward,
     enabled: enabled,
@@ -89,6 +94,11 @@ class SSPHoldToSeekButton extends StatefulWidget {
   final ValueChanged<Duration> onHoldSeek;
 
   final Duration position;
+
+  /// Optional lazy position reader so parents do not have to rebuild on every
+  /// playback position tick just to keep hold-to-seek accurate.
+  final Duration Function()? positionReader;
+
   final Duration duration;
   final SeekDirection direction;
   final bool enabled;
@@ -122,8 +132,9 @@ class _SSPHoldToSeekButtonState extends State<SSPHoldToSeekButton> {
   /// clamp rules cannot drift between surfaces.
   void _emitStep({required bool first}) {
     _step = first ? 1 : _step + 1;
+    final currentPos = widget.positionReader?.call() ?? widget.position;
     final target = resolveHoldSeekTarget(
-      current: widget.position,
+      current: currentPos,
       total: widget.duration,
       direction: widget.direction,
       steps: _step,

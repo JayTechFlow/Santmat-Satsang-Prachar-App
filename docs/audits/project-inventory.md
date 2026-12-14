@@ -201,3 +201,43 @@ Use this project context in later sessions. The owner prefers updates that lead 
 - Verified `apps/mobile/build/app/outputs/bundle/release/app-release.aab`: `56,432,934` bytes (`53.8 MB`), SHA-256 `803C494DB4DB5885ED9592F39EE2F6FC993ACB605E58F199CBB68E5ABEE0EAD3`.
 - `jarsigner -verify -verbose -certs` reported `jar verified.`; `keytool -printcert -jarfile` confirmed signer `CN=Santmat Satsang Prachar, OU=JayTechFlow, O=JayTechFlow, C=IN` with SHA-256 `AD:56:BB:AB:2D:9B:BC:16:EA:E2:DB:B2:A5:BC:CA:CC:0F:45:5A:14:AA:FA:A0:6A:95:64:67:D9:28:DF:0C:0A` (SHA-1 `5C:C0:CA:54:51:36:DE:DA:44:E3:D1:3D:99:6A:27:5B:94:C9:D6:DC`). No commit or push was made.
 - Rebuilt the release APK after the configuration and UI changes. Both `apps/mobile/build/app/outputs/apk/release/app-release.apk` and the Flutter output copy had SHA-256 `C2E30AE18D3E8756B2879D7A6A323627D1ED372492AC5A24F2A3BE983986C87B`, 68,060,583 bytes. `apksigner verify` exited 0 with the registered signer fingerprints. ADB listed `emulator-5554` as `offline`, so direct sign-in success was not reproduced in this session. Do not claim the login issue resolved until the owner retries the new APK on the phone.
+
+## Phase 1: Mobile Performance & Audio Engine Upgrade (`apps/mobile`)
+
+- **Isolated Playback Position Rebuilds:**
+  - Replaced broad `ref.watch(playbackStateProvider)` calls in `MiniPlayer`, `NowPlayingPage`, `AudioHomePage`, `BhajanListPage`, `LatestBhajansSection`, and `StutiVinatiHomePage` with narrow `.select(...)` subscriptions (`currentAudio`, `status`, `isShuffleEnabled`, `isRepeatEnabled`) so 200ms `positionStream` / `bufferedPositionStream` ticks no longer rebuild pages, artwork, or list items.
+  - Extracted leaf progress widgets (`_MiniPlayerProgressBar`, `_NowPlayingProgressSection`, `_StutiBottomProgressRow`) and added optional `positionReader` support to `SSPHoldToSeekButton` / `SSPMiniPlayer` so hold-to-seek reads the latest position without rebuilding parent widgets.
+- **Smooth Scrubbing & Audio Focus (`audio_session`):**
+  - `_NowPlayingProgressSection` and `_StutiBottomProgressRow` maintain local drag state during scrubbing and commit a single `seekTo()` on release.
+  - Added `audio_session: ^0.2.4` to `apps/mobile/pubspec.yaml` and wired `AudioSession.instance` (`AudioSessionConfiguration.music()`) in `PlaybackNotifier` to handle phone call / transient interruptions (pause/duck/resume) and `becomingNoisyEventStream` (pause on headphone unplug).
+- **Bounded Audio Stream Caching & Next-Track Pre-warming:**
+  - Added `apps/mobile/lib/core/player/audio_stream_cache_service.dart` (`AudioStreamCacheService`) using `just_audio`'s `LockCachingAudioSource` with deterministic cache keys and bounded LRU eviction (max 30 files / 150 MB), falling back cleanly to `AudioSource.uri` for local `file://` URIs and web/test environments.
+  - Added best-effort `_prewarmNextTrack()` in `PlaybackNotifier` to pre-resolve the next queued track's download and thumbnail URLs.
+- **Image Decode & Scroll Optimization:**
+  - Added `maxWidthDiskCache` / `maxHeightDiskCache` and fast fade durations in `SSPImage`, passed explicit `300x300` dimensions for `NowPlayingPage` artwork, replaced raw `Image.network` in `HomeBannerCard` with `SSPImage` (`640x360` + static placeholder), and added `RepaintBoundary` to `HomeBannerCard`, `AudioCard`, `BookCard`, and `SSPAudioTile`.
+- **Resume Last Played (Local-Only):**
+  - Added `apps/mobile/lib/core/player/last_played_store.dart` (`LastPlayedStore`) backed by `SharedPreferences` to persist the last played eligible track and position locally (throttled every 5s during playback, immediate on play/pause/seek, cleared on explicit `stop()`/`clear()`). On cold start, `PlaybackNotifier` restores the track into `PlaybackStatus.paused` so the Mini-Player is ready to resume, and `resume()` lazy-loads and seeks to the saved position.
+- **Verification (`apps/mobile`):**
+  - Added unit/widget tests in `test/core/player/audio_stream_cache_service_test.dart`, `test/core/player/last_played_store_test.dart`, and `test/features/audio/presentation/widgets/position_rebuild_isolation_test.dart`.
+  - `dart format --output=none --set-exit-if-changed .`: exited `0` (525 files, 0 changed).
+  - `flutter analyze --no-pub`: exited `0` (0 issues).
+  - `flutter test --no-pub`: exited `0` (**831** tests passed). No commit, push, or APK/AAB build was performed.
+
+## Time-to-First-Audio Diagnosis & Fast-Start Fixes (`apps/mobile`)
+
+- **Diagnosed Root Causes:**
+  - **Code-side:** `PlaybackNotifier._playInternal` awaited `urlResolver.resolveThumbnailUrl` (which could trigger 1–2 sequential Firebase Storage `getDownloadURL` round-trips for non-HTTP paths) and `await _audioSession?.setActive(true)` before/alongside `setAudioSource` + `play()`, `AudioPlayer()` used ExoPlayer's default 2500ms `bufferForPlaybackDuration` / 5000ms `bufferForPlaybackAfterRebufferDuration`, and `AudioStreamCacheService` called `getTemporaryDirectory()` on every track tap.
+  - **Firebase Storage & Media Findings (read-only inspection of `santmat-satsang-prachar.firebasestorage.app`):**
+    - Firestore `audio` docs already store direct `https://firebasestorage.googleapis.com/...` URLs for both `audioUrl` and `imageUrl`.
+    - Sampled 5 published tracks via `HEAD`: 4 MP3s (`7.57 MB`–`15.1 MB`, `audio/mpeg`, ~128 kbps, `TTFB` `1121ms`–`1681ms`) and 1 uncompressed WAV (`1791099647304_1_GURU_HARI_CHARAN_-__-_Output_-_Stereo_Out.wav`, `65.24 MB` / `68,410,554` bytes for 387s, `audio/wav`, ~1,414 kbps, `TTFB` `659ms`).
+    - All 5 objects returned `Cache-Control: private, max-age=0`, preventing edge CDN caching and increasing origin latency on first stream.
+- **Implemented Fixes:**
+  - Fast-pathed direct `http`/`https` `audioUrl` and `thumbnailUrl` without awaiting `getDownloadURL()`; non-HTTP thumbnail paths warm in the background (`unawaited`) so artwork never blocks playback.
+  - Configured `AudioPlayer` with `createFastStartAudioLoadConfiguration()` (`AndroidLoadControl`: `bufferForPlaybackDuration: 600ms`, `bufferForPlaybackAfterRebufferDuration: 1200ms`, `minBufferDuration: 15s`, `maxBufferDuration: 50s`; `DarwinLoadControl`: `preferredForwardBufferDuration: 15s`).
+  - Passed `initialPosition` directly to `setAudioSource(...)`, made `_audioSession?.setActive(true)` non-blocking (`unawaited`), memoized the cache directory in `AudioStreamCacheService`, and raised the bounded LRU stream cache cap to **200 MB** (`40` files).
+  - Added `kDebugMode`-only `[AudioPerf]` `Stopwatch` logs (`prepared`, `setAudioSource`, `playDispatched`, `timeToFirstAudio`).
+- **Verification (`apps/mobile`):**
+  - Added `test/core/player/fast_start_playback_test.dart` (3 tests covering fast-start buffer thresholds, 200 MB cache cap, and non-blocking URL resolution).
+  - `dart format --output=none --set-exit-if-changed .`: exited `0` (526 files, 0 changed).
+  - `flutter analyze --no-pub`: exited `0` (0 issues).
+  - `flutter test --no-pub`: exited `0` (**834** tests passed). No commit, push, or APK/AAB build was performed.

@@ -40,7 +40,6 @@ class NowPlayingPage extends ConsumerStatefulWidget {
 class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
   final TextEditingController _playlistNameController = TextEditingController();
   PlayerSurfaceNotifier? _surface;
-  bool _isScrubbing = false;
 
   @override
   void initState() {
@@ -91,8 +90,10 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final playbackState = ref.watch(playbackStateProvider);
-    if (playbackState.currentAudio == null) {
+    final currentTrack = ref.watch(
+      playbackStateProvider.select((s) => s.currentAudio),
+    );
+    if (currentTrack == null) {
       return const Scaffold(
         body: Center(
           child: Text(
@@ -106,8 +107,14 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
         ),
       );
     }
-    final currentTrack = playbackState.currentAudio!;
-    final isPlaying = playbackState.status == PlaybackStatus.playing;
+    final status = ref.watch(playbackStateProvider.select((s) => s.status));
+    final isShuffleEnabled = ref.watch(
+      playbackStateProvider.select((s) => s.isShuffleEnabled),
+    );
+    final isRepeatEnabled = ref.watch(
+      playbackStateProvider.select((s) => s.isRepeatEnabled),
+    );
+    final isPlaying = status == PlaybackStatus.playing;
     final favorites = ref.watch(userFavoritesProvider);
     final isFavorite = favorites.contains(currentTrack.id);
     final homeState = ref.watch(audioHomeStateProvider);
@@ -127,8 +134,6 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
     final notifier = ref.read(playbackStateProvider.notifier);
     final hasNextTrack = notifier.hasNext;
     final hasPreviousTrack = notifier.hasPrevious;
-    final isBeyondRestartThreshold =
-        playbackState.position > kSmartPreviousRestartThreshold;
     final totalDuration = currentTrack.duration.inSeconds > 0
         ? currentTrack.duration
         : const Duration(seconds: 630);
@@ -214,6 +219,8 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
                       borderRadius: BorderRadius.circular(24),
                       child: SSPImage(
                         currentTrack.thumbnailUrl,
+                        width: 300,
+                        height: 300,
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -249,32 +256,9 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
 
             // Reusable progress bar: tap to seek, drag to scrub,
             // long-press to hold-scrub. The engine is only touched on release.
-            SSPPlayerProgressBar(
-              position: playbackState.position,
-              duration: totalDuration,
-              enabled: true,
-              activeColor: isDark
-                  ? Colors.amber.shade400
-                  : Colors.amber.shade800,
-              inactiveColor: isDark
-                  ? const Color(0xFF292524)
-                  : const Color(0xFFE5DACE),
-              onScrubStart: () => setState(() => _isScrubbing = true),
-              onScrubUpdate: notifier.updateScrub,
-              onScrubEnd: () {
-                notifier.endScrub();
-                if (mounted) setState(() => _isScrubbing = false);
-              },
-              onScrubCancel: () {
-                notifier.cancelScrub();
-                if (mounted) setState(() => _isScrubbing = false);
-              },
-              onSeek: notifier.seekTo,
-            ),
-            SSPPlayerTimeLabels(
-              position: playbackState.position,
-              duration: totalDuration,
-              scrubbing: _isScrubbing,
+            _NowPlayingProgressSection(
+              totalDuration: totalDuration,
+              isDark: isDark,
             ),
             const SizedBox(height: 16),
 
@@ -292,7 +276,7 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
                 IconButton(
                   icon: Icon(
                     Icons.shuffle_rounded,
-                    color: playbackState.isShuffleEnabled
+                    color: isShuffleEnabled
                         ? Colors.amber.shade600
                         : const Color(0xFFA8A29E),
                     size: 20,
@@ -301,19 +285,31 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
                   tooltip: 'शफल',
                 ),
 
-                // SMART Previous
-                SSPPlayerControlButton(
-                  icon: Icons.skip_previous_rounded,
-                  iconSize: 28,
-                  size: 44,
-                  onPressed: notifier.playPrevious,
-                  enabled: hasPreviousTrack || isBeyondRestartThreshold,
-                  tooltip: 'पिछला ट्रैक',
+                // SMART Previous (leaf Consumer so only crossing the 3s
+                // restart threshold rebuilds this button).
+                Consumer(
+                  builder: (context, ref, _) {
+                    final isBeyondRestartThreshold = ref.watch(
+                      playbackStateProvider.select(
+                        (s) => s.position > kSmartPreviousRestartThreshold,
+                      ),
+                    );
+                    return SSPPlayerControlButton(
+                      icon: Icons.skip_previous_rounded,
+                      iconSize: 28,
+                      size: 44,
+                      onPressed: notifier.playPrevious,
+                      enabled: hasPreviousTrack || isBeyondRestartThreshold,
+                      tooltip: 'पिछला ट्रैक',
+                    );
+                  },
                 ),
 
                 // HOLD to seek 5s backwards
                 SSPHoldToSeekButton.backward(
-                  position: playbackState.position,
+                  position: Duration.zero,
+                  positionReader: () =>
+                      ref.read(playbackStateProvider).position,
                   total: totalDuration,
                   onPressed: notifier.rewind5,
                   onHoldSeek: notifier.seekTo,
@@ -375,7 +371,9 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
 
                 // HOLD to seek 5s forwards
                 SSPHoldToSeekButton.forward(
-                  position: playbackState.position,
+                  position: Duration.zero,
+                  positionReader: () =>
+                      ref.read(playbackStateProvider).position,
                   total: totalDuration,
                   onPressed: notifier.forward5,
                   onHoldSeek: notifier.seekTo,
@@ -420,7 +418,7 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
                   iconSize: 28,
                   size: 44,
                   onPressed: notifier.playNext,
-                  enabled: hasNextTrack || playbackState.isRepeatEnabled,
+                  enabled: hasNextTrack || isRepeatEnabled,
                   tooltip: 'अगला ट्रैक',
                 ),
 
@@ -428,7 +426,7 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
                 IconButton(
                   icon: Icon(
                     Icons.repeat_rounded,
-                    color: playbackState.isRepeatEnabled
+                    color: isRepeatEnabled
                         ? Colors.amber.shade600
                         : const Color(0xFFA8A29E),
                     size: 20,
@@ -1218,6 +1216,94 @@ class _NowPlayingPageState extends ConsumerState<NowPlayingPage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Dedicated leaf widget for the Full Player progress bar and time labels.
+///
+/// Isolates 200ms `positionStream` updates and local scrub gestures so the
+/// surrounding [NowPlayingPage] (artwork, title, Up Next list) never rebuilds
+/// on playback ticks or while dragging the slider.
+class _NowPlayingProgressSection extends ConsumerStatefulWidget {
+  final Duration totalDuration;
+  final bool isDark;
+
+  const _NowPlayingProgressSection({
+    required this.totalDuration,
+    required this.isDark,
+  });
+
+  @override
+  ConsumerState<_NowPlayingProgressSection> createState() =>
+      _NowPlayingProgressSectionState();
+}
+
+class _NowPlayingProgressSectionState
+    extends ConsumerState<_NowPlayingProgressSection> {
+  bool _isScrubbing = false;
+  Duration? _scrubPosition;
+
+  @override
+  Widget build(BuildContext context) {
+    final enginePosition = ref.watch(
+      playbackStateProvider.select((s) => s.position),
+    );
+    final notifier = ref.read(playbackStateProvider.notifier);
+    final displayedPosition = _isScrubbing
+        ? (_scrubPosition ?? enginePosition)
+        : enginePosition;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SSPPlayerProgressBar(
+          position: displayedPosition,
+          duration: widget.totalDuration,
+          enabled: true,
+          activeColor: widget.isDark
+              ? Colors.amber.shade400
+              : Colors.amber.shade800,
+          inactiveColor: widget.isDark
+              ? const Color(0xFF292524)
+              : const Color(0xFFE5DACE),
+          onScrubStart: () {
+            notifier.beginScrub();
+            setState(() {
+              _isScrubbing = true;
+              _scrubPosition = enginePosition;
+            });
+          },
+          onScrubUpdate: (pos) {
+            setState(() => _scrubPosition = pos);
+            notifier.updateScrub(pos);
+          },
+          onScrubEnd: () {
+            notifier.endScrub();
+            if (mounted) {
+              setState(() {
+                _isScrubbing = false;
+                _scrubPosition = null;
+              });
+            }
+          },
+          onScrubCancel: () {
+            notifier.cancelScrub();
+            if (mounted) {
+              setState(() {
+                _isScrubbing = false;
+                _scrubPosition = null;
+              });
+            }
+          },
+          onSeek: notifier.seekTo,
+        ),
+        SSPPlayerTimeLabels(
+          position: displayedPosition,
+          duration: widget.totalDuration,
+          scrubbing: _isScrubbing,
+        ),
+      ],
     );
   }
 }

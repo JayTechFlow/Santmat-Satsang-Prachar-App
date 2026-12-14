@@ -1,13 +1,19 @@
+import 'dart:async';
 import 'dart:io';
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:santmat_satsang_prachar/core/di/data_providers.dart';
 import 'package:santmat_satsang_prachar/core/di/service_locator_registrations.dart';
 import 'package:santmat_satsang_prachar/core/media/presentation/providers/media_providers.dart';
+import 'package:santmat_satsang_prachar/core/player/audio_stream_cache_service.dart';
+import 'package:santmat_satsang_prachar/core/player/last_played_store.dart';
 import 'package:santmat_satsang_prachar/core/player/player_lifecycle.dart';
 import 'package:santmat_satsang_prachar/core/player/player_seek_policy.dart';
 import 'package:santmat_satsang_prachar/core/player/player_surface.dart';
+import 'package:santmat_satsang_prachar/core/storage/storage_service.dart';
 import '../../domain/usecases/audio_usecases.dart';
 import '../../domain/entities/audio_entity.dart';
 import '../../domain/mappers/stuti_audio_mapper.dart';
@@ -139,10 +145,50 @@ class AudioHomeNotifier extends Notifier<AudioHomeState> {
 final audioHomeStateProvider =
     NotifierProvider<AudioHomeNotifier, AudioHomeState>(AudioHomeNotifier.new);
 
+/// Fast-start ExoPlayer / AVPlayer buffer configuration.
+///
+/// Reduces Android's default 2500ms playback start threshold to 600ms and
+/// rebuffer threshold to 1200ms so time-to-first-audio drops under ~1s while
+/// maintaining a healthy 15s–50s forward buffer.
+AudioLoadConfiguration createFastStartAudioLoadConfiguration() {
+  return AudioLoadConfiguration(
+    androidLoadControl: AndroidLoadControl(
+      minBufferDuration: const Duration(seconds: 15),
+      maxBufferDuration: const Duration(seconds: 50),
+      bufferForPlaybackDuration: const Duration(milliseconds: 600),
+      bufferForPlaybackAfterRebufferDuration: const Duration(
+        milliseconds: 1200,
+      ),
+    ),
+    darwinLoadControl: DarwinLoadControl(
+      preferredForwardBufferDuration: const Duration(seconds: 15),
+    ),
+  );
+}
+
 final audioPlayerProvider = Provider<AudioPlayer?>((ref) {
-  final player = AudioPlayer();
+  final player = AudioPlayer(
+    audioLoadConfiguration: createFastStartAudioLoadConfiguration(),
+  );
   ref.onDispose(() => player.dispose());
   return player;
+});
+
+final audioStreamCacheServiceProvider = Provider<AudioStreamCacheService>((
+  ref,
+) {
+  return AudioStreamCacheService();
+});
+
+final lastPlayedStoreProvider = Provider<LastPlayedStore?>((ref) {
+  try {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return LastPlayedStore(prefs);
+  } catch (_) {
+    // Tests that do not override sharedPreferencesProvider safely skip
+    // local resume-last-played persistence.
+    return null;
+  }
 });
 
 final audioDetailsProvider = FutureProvider.family<AudioEntity, String>((
@@ -161,12 +207,23 @@ final audioDetailsProvider = FutureProvider.family<AudioEntity, String>((
 /// Both the Full Player and the Mini Player read this one state. There is no
 /// second engine, no duplicate player instance and no per-surface state.
 class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
+  static const Duration _persistInterval = Duration(seconds: 5);
+
   AudioPlayer? _player;
+  AudioSession? _audioSession;
+  StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
+  StreamSubscription<void>? _noisySub;
   bool _isActive = true;
-  int _requestId = 0;
+  bool _hasLoadedEngineSource = false;
+  bool _pausedByInterruption = false;
+  DateTime? _lastPersistedAt;
   List<AudioEntity> _queue = [];
   int _currentIndex = -1;
+  int _requestId = 0;
   bool _isScrubbing = false;
+  Stopwatch? _playPerfWatch;
+  String? _playPerfTrackId;
+  bool _loggedFirstAudioForTrack = false;
 
   List<AudioEntity> get queue => List.unmodifiable(_queue);
   int get currentIndex => _currentIndex;
@@ -198,6 +255,8 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
   PlaybackStateEntity build() {
     _player = ref.watch(audioPlayerProvider);
     _isActive = true;
+    _hasLoadedEngineSource = false;
+    _pausedByInterruption = false;
 
     if (_player != null) {
       final posSub = _player!.positionStream.listen((pos) {
@@ -205,6 +264,10 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
         // the engine position would otherwise fight the gesture.
         if (_isScrubbing) return;
         state = state.copyWith(position: pos);
+        final current = state.currentAudio;
+        if (current != null && state.status == PlaybackStatus.playing) {
+          _persistLastPlayed(current, pos);
+        }
       });
 
       final bufSub = _player!.bufferedPositionStream.listen((buf) {
@@ -233,6 +296,15 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
             state = state.copyWith(status: PlaybackStatus.loading);
           }
         } else if (playerState.playing) {
+          if (kDebugMode &&
+              !_loggedFirstAudioForTrack &&
+              _playPerfWatch != null) {
+            _loggedFirstAudioForTrack = true;
+            debugPrint(
+              '[AudioPerf] track=${_playPerfTrackId ?? '-'} '
+              'timeToFirstAudio=${_playPerfWatch!.elapsedMilliseconds}ms',
+            );
+          }
           state = state.copyWith(status: PlaybackStatus.playing);
         } else if (playerState.processingState == ProcessingState.ready) {
           if (!playerState.playing && state.status == PlaybackStatus.playing) {
@@ -246,15 +318,108 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
         }
       });
 
+      unawaited(_initAudioSession());
+
       ref.onDispose(() {
         _isActive = false;
         posSub.cancel();
         bufSub.cancel();
         stateSub.cancel();
+        _interruptionSub?.cancel();
+        _noisySub?.cancel();
       });
     }
 
+    final restored = ref.read(lastPlayedStoreProvider)?.load();
+    if (restored != null) {
+      _queue = [restored.audio];
+      _currentIndex = 0;
+      return PlaybackStateEntity(
+        currentAudio: restored.audio,
+        status: PlaybackStatus.paused,
+        position: restored.position,
+      );
+    }
+
     return const PlaybackStateEntity();
+  }
+
+  Future<void> _initAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      if (!_isActive) return;
+      _audioSession = session;
+      await session.configure(const AudioSessionConfiguration.music());
+      if (!_isActive) return;
+
+      _noisySub = session.becomingNoisyEventStream.listen((_) {
+        if (state.status == PlaybackStatus.playing) {
+          pause();
+        }
+      });
+
+      _interruptionSub = session.interruptionEventStream.listen((event) {
+        if (event.begin) {
+          switch (event.type) {
+            case AudioInterruptionType.duck:
+              _player?.setVolume(0.3);
+            case AudioInterruptionType.pause:
+            case AudioInterruptionType.unknown:
+              if (state.status == PlaybackStatus.playing) {
+                _pausedByInterruption = true;
+                pause();
+              }
+          }
+        } else {
+          switch (event.type) {
+            case AudioInterruptionType.duck:
+              _player?.setVolume(1.0);
+            case AudioInterruptionType.pause:
+              if (_pausedByInterruption) {
+                _pausedByInterruption = false;
+                resume();
+              }
+            case AudioInterruptionType.unknown:
+              _pausedByInterruption = false;
+          }
+        }
+      });
+    } catch (_) {
+      // Platform channel unavailable in unit tests or unsupported targets.
+    }
+  }
+
+  void _persistLastPlayed(
+    AudioEntity audio,
+    Duration position, {
+    bool force = false,
+  }) {
+    final store = ref.read(lastPlayedStoreProvider);
+    if (store == null) return;
+    final now = DateTime.now();
+    if (!force &&
+        _lastPersistedAt != null &&
+        now.difference(_lastPersistedAt!) < _persistInterval) {
+      return;
+    }
+    _lastPersistedAt = now;
+    unawaited(store.save(audio, position));
+  }
+
+  Future<void> _prewarmNextTrack() async {
+    if (!hasNext) return;
+    final nextAudio = _queue[_currentIndex + 1];
+    try {
+      final urlResolver = ref.read(mediaUrlResolverProvider);
+      if (nextAudio.audioUrl.isNotEmpty) {
+        unawaited(urlResolver.resolveDownloadUrl(nextAudio.audioUrl));
+      }
+      if (nextAudio.thumbnailUrl.isNotEmpty) {
+        unawaited(urlResolver.resolveThumbnailUrl(nextAudio.thumbnailUrl));
+      }
+    } catch (_) {
+      // Pre-warming is best-effort only.
+    }
   }
 
   /// Advances the queue automatically when a track finishes.
@@ -338,11 +503,26 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
     await play(_queue[_currentIndex]);
   }
 
-  Future<void> play(AudioEntity audio, {bool forceRefreshUrl = false}) async {
+  Future<void> play(AudioEntity audio, {bool forceRefreshUrl = false}) =>
+      _playInternal(audio, forceRefreshUrl: forceRefreshUrl);
+
+  Future<void> _playInternal(
+    AudioEntity audio, {
+    bool forceRefreshUrl = false,
+    Duration? initialPosition,
+  }) async {
     final currentReqId = ++_requestId;
+    _pausedByInterruption = false;
+    if (kDebugMode) {
+      _playPerfWatch = Stopwatch()..start();
+      _playPerfTrackId = audio.id;
+      _loggedFirstAudioForTrack = false;
+    }
+
     state = state.copyWith(
       currentAudio: audio,
       status: PlaybackStatus.loading,
+      position: initialPosition ?? Duration.zero,
       errorMessage: null,
     );
 
@@ -353,17 +533,25 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
       _currentIndex = _queue.indexWhere((element) => element.id == audio.id);
     }
 
+    _persistLastPlayed(audio, initialPosition ?? Duration.zero, force: true);
+
     if (_player == null) return;
 
     try {
       final offlineService = ref.read(offlineMediaServiceProvider);
       final urlResolver = ref.read(mediaUrlResolverProvider);
+      final streamCache = ref.read(audioStreamCacheServiceProvider);
 
       File? localFile = offlineService.getDownloadedFile(audio.id);
       Uri audioUri;
 
       if (localFile != null && localFile.existsSync()) {
         audioUri = Uri.file(localFile.path);
+      } else if (!forceRefreshUrl &&
+          (audio.audioUrl.startsWith('http://') ||
+              audio.audioUrl.startsWith('https://'))) {
+        // Fast path: Firestore tracks already store direct HTTPS download URLs.
+        audioUri = Uri.parse(audio.audioUrl);
       } else {
         final resolvedUrlStr = await urlResolver.resolveDownloadUrl(
           audio.audioUrl,
@@ -379,15 +567,18 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
         audioUri = Uri.parse(resolvedUrlStr);
       }
 
+      // Never block audio start on thumbnail Storage resolution: use direct
+      // HTTPS URLs immediately and warm non-HTTP paths in the background.
       Uri? artUri;
-      if (audio.thumbnailUrl.isNotEmpty) {
-        final resolvedArtUrl = await urlResolver.resolveThumbnailUrl(
-          audio.thumbnailUrl,
+      if (audio.thumbnailUrl.startsWith('http://') ||
+          audio.thumbnailUrl.startsWith('https://')) {
+        artUri = Uri.parse(audio.thumbnailUrl);
+      } else if (audio.thumbnailUrl.isNotEmpty) {
+        unawaited(
+          urlResolver
+              .resolveThumbnailUrl(audio.thumbnailUrl)
+              .catchError((_) => ''),
         );
-        if (resolvedArtUrl.startsWith('http://') ||
-            resolvedArtUrl.startsWith('https://')) {
-          artUri = Uri.parse(resolvedArtUrl);
-        }
       }
 
       final mediaItem = MediaItem(
@@ -398,14 +589,55 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
         artUri: artUri,
       );
 
+      final audioSource = await streamCache.buildAudioSource(
+        audioId: audio.id,
+        uri: audioUri,
+        tag: mediaItem,
+      );
+
+      if (kDebugMode && _playPerfWatch != null) {
+        debugPrint(
+          '[AudioPerf] track=${audio.id} '
+          'prepared=${_playPerfWatch!.elapsedMilliseconds}ms',
+        );
+      }
+
       if (!_isActive || currentReqId != _requestId) return;
 
-      await _player!.setAudioSource(AudioSource.uri(audioUri, tag: mediaItem));
+      // Activate audio session in parallel / non-blocking so it never delays
+      // setAudioSource -> play().
+      try {
+        unawaited(_audioSession?.setActive(true));
+      } catch (_) {}
+
+      await _player!.setAudioSource(
+        audioSource,
+        initialPosition:
+            (initialPosition != null && initialPosition > Duration.zero)
+            ? initialPosition
+            : null,
+      );
+      _hasLoadedEngineSource = true;
+
+      if (kDebugMode && _playPerfWatch != null) {
+        debugPrint(
+          '[AudioPerf] track=${audio.id} '
+          'setAudioSource=${_playPerfWatch!.elapsedMilliseconds}ms',
+        );
+      }
 
       if (!_isActive || currentReqId != _requestId) return;
 
       state = state.copyWith(status: PlaybackStatus.playing);
-      _player!.play();
+      unawaited(_player!.play());
+      unawaited(_prewarmNextTrack());
+
+      if (kDebugMode && _playPerfWatch != null) {
+        debugPrint(
+          '[AudioPerf] track=${audio.id} '
+          'playDispatched=${_playPerfWatch!.elapsedMilliseconds}ms',
+        );
+      }
 
       ref
           .read(playbackAnalyticsServiceProvider)
@@ -419,7 +651,11 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
     } catch (e) {
       if (!_isActive || currentReqId != _requestId) return;
       if (!forceRefreshUrl) {
-        return play(audio, forceRefreshUrl: true);
+        return _playInternal(
+          audio,
+          forceRefreshUrl: true,
+          initialPosition: initialPosition,
+        );
       }
 
       state = state.copyWith(
@@ -437,6 +673,7 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
     if (state.currentAudio == null) return;
     state = state.copyWith(status: PlaybackStatus.paused);
     _player?.pause();
+    _persistLastPlayed(state.currentAudio!, state.position, force: true);
     if (state.currentAudio != null) {
       ref
           .read(playbackAnalyticsServiceProvider)
@@ -445,7 +682,15 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
   }
 
   void resume() {
-    if (state.currentAudio == null) return;
+    final current = state.currentAudio;
+    if (current == null) return;
+    if (!_hasLoadedEngineSource && _player != null) {
+      unawaited(_playInternal(current, initialPosition: state.position));
+      return;
+    }
+    try {
+      unawaited(_audioSession?.setActive(true));
+    } catch (_) {}
     state = state.copyWith(status: PlaybackStatus.playing);
     _player?.play();
     if (state.currentAudio != null) {
@@ -479,10 +724,16 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
 
   Future<void> stop() async {
     _requestId++;
+    _hasLoadedEngineSource = false;
+    _pausedByInterruption = false;
     final currentId = state.currentAudio?.id;
     await _player?.stop();
     _queue = [];
     _currentIndex = -1;
+    final store = ref.read(lastPlayedStoreProvider);
+    if (store != null) {
+      unawaited(store.clear());
+    }
     ref.read(playerSurfaceProvider.notifier).collapse();
     if (currentId != null) {
       ref.read(playbackAnalyticsServiceProvider).logMediaStop(id: currentId);
@@ -519,8 +770,11 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
         ? Duration.zero
         : (total > Duration.zero && position > total ? total : position);
     state = state.copyWith(position: target);
-    _player?.seek(target);
+    if (_hasLoadedEngineSource) {
+      _player?.seek(target);
+    }
     if (state.currentAudio != null) {
+      _persistLastPlayed(state.currentAudio!, target, force: true);
       ref
           .read(playbackAnalyticsServiceProvider)
           .logMediaSeek(id: state.currentAudio!.id, targetPosition: target);
@@ -580,7 +834,12 @@ class PlaybackNotifier extends Notifier<PlaybackStateEntity> {
     if (!_isScrubbing) return;
     _isScrubbing = false;
     final committed = state.position;
-    _player?.seek(committed);
+    if (_hasLoadedEngineSource) {
+      _player?.seek(committed);
+    }
+    if (state.currentAudio != null) {
+      _persistLastPlayed(state.currentAudio!, committed, force: true);
+    }
   }
 
   /// Abandons the scrub, restoring the engine's real position.

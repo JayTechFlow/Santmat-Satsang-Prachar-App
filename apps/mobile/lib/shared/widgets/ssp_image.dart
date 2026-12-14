@@ -57,12 +57,16 @@ class SSPImage extends ConsumerWidget {
   Widget _buildCachedImage(BuildContext context, String targetUrl) {
     final devicePixelRatio =
         MediaQuery.maybeOf(context)?.devicePixelRatio ?? 2.0;
-    final memWidth = width != null && width! > 0 && width! < 2000
+    final memWidth =
+        width != null && width!.isFinite && width! > 0 && width! < 2000
         ? (width! * devicePixelRatio).toInt()
         : null;
-    final memHeight = height != null && height! > 0 && height! < 2000
+    final memHeight =
+        height != null && height!.isFinite && height! > 0 && height! < 2000
         ? (height! * devicePixelRatio).toInt()
         : null;
+    final diskWidth = memWidth?.clamp(120, 1200) ?? 1200;
+    final diskHeight = memHeight?.clamp(120, 1200);
 
     return CachedNetworkImage(
       imageUrl: targetUrl,
@@ -71,6 +75,10 @@ class SSPImage extends ConsumerWidget {
       height: height,
       memCacheWidth: memWidth,
       memCacheHeight: memHeight,
+      maxWidthDiskCache: diskWidth,
+      maxHeightDiskCache: diskHeight,
+      fadeInDuration: const Duration(milliseconds: 150),
+      fadeOutDuration: const Duration(milliseconds: 100),
       alignment: alignment is Alignment
           ? alignment as Alignment
           : Alignment.center,

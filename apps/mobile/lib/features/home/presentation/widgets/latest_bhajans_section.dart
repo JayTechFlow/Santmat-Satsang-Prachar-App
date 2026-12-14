@@ -59,7 +59,11 @@ class LatestBhajansSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final playbackState = ref.watch(playbackStateProvider);
+    final playbackTrackAndStatus = ref.watch(
+      playbackStateProvider.select((s) => (s.currentAudio?.id, s.status)),
+    );
+    final currentAudioId = playbackTrackAndStatus.$1;
+    final playbackStatus = playbackTrackAndStatus.$2;
     final playbackNotifier = ref.read(playbackStateProvider.notifier);
 
     // Also check if audio home provider has latest audios
@@ -134,11 +138,9 @@ class LatestBhajansSection extends ConsumerWidget {
           separatorBuilder: (context, index) => const SizedBox(height: 8.0),
           itemBuilder: (context, index) {
             final bhajan = bhajansToDisplay[index];
-            final bool isCurrentTrack =
-                playbackState.currentAudio?.id == bhajan.id;
+            final bool isCurrentTrack = currentAudioId == bhajan.id;
             final bool isPlaying =
-                isCurrentTrack &&
-                playbackState.status == PlaybackStatus.playing;
+                isCurrentTrack && playbackStatus == PlaybackStatus.playing;
 
             final Color itemBg = isCurrentTrack
                 ? (isDark ? const Color(0x33F59E0B) : const Color(0xFFFFF7ED))

@@ -75,90 +75,98 @@ class SSPAudioTile extends StatelessWidget {
           ),
         );
 
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: true,
-      selected: isPlaying,
-      label: title,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: SSPRadius.brMedium,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SSPSpacing.md,
-            vertical: SSPSpacing.sm,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: SSPSpacing.xxxl),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                ClipRRect(
-                  borderRadius: SSPRadius.brMedium,
-                  child: SizedBox(width: 56, height: 56, child: artworkWidget),
-                ),
-                SSPSpacing.gapW16,
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: SSPTypography.titleMedium.copyWith(
-                            color: SSPColors.textPrimary(context),
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (subtitle != null) ...[
-                          SSPSpacing.gapH4,
+    return RepaintBoundary(
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: true,
+        selected: isPlaying,
+        label: title,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: SSPRadius.brMedium,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SSPSpacing.md,
+              vertical: SSPSpacing.sm,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: SSPSpacing.xxxl),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: SSPRadius.brMedium,
+                    child: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: artworkWidget,
+                    ),
+                  ),
+                  SSPSpacing.gapW16,
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            subtitle!,
-                            style: SSPTypography.bodySmall.copyWith(
-                              color: SSPColors.textSecondary(context),
+                            title,
+                            style: SSPTypography.titleMedium.copyWith(
+                              color: SSPColors.textPrimary(context),
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          if (subtitle != null) ...[
+                            SSPSpacing.gapH4,
+                            Text(
+                              subtitle!,
+                              style: SSPTypography.bodySmall.copyWith(
+                                color: SSPColors.textSecondary(context),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                if (durationText != null) ...[
-                  SSPSpacing.gapW8,
-                  Text(
-                    durationText!,
-                    style: SSPTypography.labelSmall.copyWith(
-                      color: SSPColors.textTertiary(context),
+                  if (durationText != null) ...[
+                    SSPSpacing.gapW8,
+                    Text(
+                      durationText!,
+                      style: SSPTypography.labelSmall.copyWith(
+                        color: SSPColors.textTertiary(context),
+                      ),
                     ),
-                  ),
-                ],
-                if (onPlayPause != null) ...[
-                  SSPSpacing.gapW8,
-                  SSPIconButton(
-                    icon: Icon(isPlaying ? SSPIcons.pause : SSPIcons.play),
-                    semanticLabel: isPlaying ? 'Pause' : 'Play',
-                    onPressed: onPlayPause,
-                    iconSize: 40,
-                  ),
-                ],
-                if (onFavorite != null) ...[
-                  SSPSpacing.gapW4,
-                  SSPIconButton(
-                    icon: Icon(
-                      isFavorite ? SSPIcons.favorite : SSPIcons.favoriteOutline,
+                  ],
+                  if (onPlayPause != null) ...[
+                    SSPSpacing.gapW8,
+                    SSPIconButton(
+                      icon: Icon(isPlaying ? SSPIcons.pause : SSPIcons.play),
+                      semanticLabel: isPlaying ? 'Pause' : 'Play',
+                      onPressed: onPlayPause,
+                      iconSize: 40,
                     ),
-                    semanticLabel: isFavorite
-                        ? 'Remove from favorites'
-                        : 'Add to favorites',
-                    onPressed: onFavorite,
-                  ),
+                  ],
+                  if (onFavorite != null) ...[
+                    SSPSpacing.gapW4,
+                    SSPIconButton(
+                      icon: Icon(
+                        isFavorite
+                            ? SSPIcons.favorite
+                            : SSPIcons.favoriteOutline,
+                      ),
+                      semanticLabel: isFavorite
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
+                      onPressed: onFavorite,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

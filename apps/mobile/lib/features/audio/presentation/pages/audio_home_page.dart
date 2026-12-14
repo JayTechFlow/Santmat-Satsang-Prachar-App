@@ -55,7 +55,11 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(audioHomeStateProvider);
-    final playbackState = ref.watch(playbackStateProvider);
+    final playbackTrackAndStatus = ref.watch(
+      playbackStateProvider.select((s) => (s.currentAudio?.id, s.status)),
+    );
+    final currentAudioId = playbackTrackAndStatus.$1;
+    final playbackStatus = playbackTrackAndStatus.$2;
     final favorites = ref.watch(userFavoritesProvider);
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -239,11 +243,10 @@ class _AudioHomePageState extends ConsumerState<AudioHomePage> {
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final bhajan = filteredList[index];
-                      final isSelected =
-                          playbackState.currentAudio?.id == bhajan.id;
+                      final isSelected = currentAudioId == bhajan.id;
                       final isPlayingThis =
                           isSelected &&
-                          playbackState.status == PlaybackStatus.playing;
+                          playbackStatus == PlaybackStatus.playing;
                       final isFav = favorites.contains(bhajan.id);
 
                       return Container(

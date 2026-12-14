@@ -29,7 +29,9 @@ class SSPMiniPlayer extends StatelessWidget {
   final ValueChanged<Duration>? onHoldSeek;
 
   final Duration position;
+  final Duration Function()? positionReader;
   final Duration duration;
+  final Widget? progressBar;
 
   final VoidCallback? onClose;
   final VoidCallback? onTap;
@@ -46,7 +48,9 @@ class SSPMiniPlayer extends StatelessWidget {
     this.onSkipPrevious,
     this.onHoldSeek,
     this.position = Duration.zero,
+    this.positionReader,
     this.duration = Duration.zero,
+    this.progressBar,
     this.onClose,
     this.onTap,
   });
@@ -177,6 +181,7 @@ class SSPMiniPlayer extends StatelessWidget {
                             if (onSkipPrevious != null)
                               SSPHoldToSeekButton.backward(
                                 position: position,
+                                positionReader: positionReader,
                                 total: duration,
                                 semanticLabel: 'पिछला ट्रैक',
                                 holdSemanticLabel: 'पकड़कर 10 सेकंड पीछे',
@@ -225,6 +230,7 @@ class SSPMiniPlayer extends StatelessWidget {
                             if (onSkipNext != null)
                               SSPHoldToSeekButton.forward(
                                 position: position,
+                                positionReader: positionReader,
                                 total: duration,
                                 semanticLabel: 'अगला ट्रैक',
                                 holdSemanticLabel: 'पकड़कर 10 सेकंड आगे',
@@ -274,16 +280,20 @@ class SSPMiniPlayer extends StatelessWidget {
                       bottomLeft: Radius.circular(16),
                       bottomRight: Radius.circular(16),
                     ),
-                    child: LinearProgressIndicator(
-                      value: clampedProgress,
-                      minHeight: 2.5,
-                      backgroundColor: isDark
-                          ? const Color(0xFF292524)
-                          : Colors.amber.shade200,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? Colors.amber.shade400 : Colors.amber.shade800,
-                      ),
-                    ),
+                    child:
+                        progressBar ??
+                        LinearProgressIndicator(
+                          value: clampedProgress,
+                          minHeight: 2.5,
+                          backgroundColor: isDark
+                              ? const Color(0xFF292524)
+                              : Colors.amber.shade200,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            isDark
+                                ? Colors.amber.shade400
+                                : Colors.amber.shade800,
+                          ),
+                        ),
                   ),
                 ],
               ),

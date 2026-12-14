@@ -57,7 +57,13 @@ class _StutiVinatiHomePageState extends ConsumerState<StutiVinatiHomePage> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final prayersAsync = ref.watch(stutiVinatiListProvider);
-    final playbackState = ref.watch(playbackStateProvider);
+    final playbackTrackAndStatus = ref.watch(
+      playbackStateProvider.select((s) => (s.currentAudio, s.status)),
+    );
+    final playbackState = PlaybackStateEntity(
+      currentAudio: playbackTrackAndStatus.$1,
+      status: playbackTrackAndStatus.$2,
+    );
     final favorites = ref.watch(stutiFavoritesProvider);
 
     return Scaffold(
@@ -599,7 +605,6 @@ class _StutiVinatiHomePageState extends ConsumerState<StutiVinatiHomePage> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final isPlaying = playbackState.status == PlaybackStatus.playing;
     final duration = currentAudio.duration;
-    final position = playbackState.position;
 
     return Container(
       width: double.infinity,
@@ -627,67 +632,7 @@ class _StutiVinatiHomePageState extends ConsumerState<StutiVinatiHomePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Text(
-                  _formatDuration(position),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? const Color(0xFFA8A29E)
-                        : const Color(0xFF57534E),
-                  ),
-                ),
-                Expanded(
-                  child: SliderTheme(
-                    data: SliderThemeData(
-                      trackHeight: 3,
-                      thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 6,
-                      ),
-                      activeTrackColor: isDark
-                          ? Colors.amber.shade500
-                          : const Color(0xFFB45309),
-                      inactiveTrackColor: isDark
-                          ? const Color(0xFF292524)
-                          : const Color(0xFFE5E7EB),
-                      thumbColor: isDark
-                          ? Colors.amber.shade400
-                          : const Color(0xFFB45309),
-                    ),
-                    child: Slider(
-                      value: duration.inMilliseconds > 0
-                          ? position.inMilliseconds.toDouble().clamp(
-                              0.0,
-                              duration.inMilliseconds.toDouble(),
-                            )
-                          : 0.0,
-                      max: duration.inMilliseconds > 0
-                          ? duration.inMilliseconds.toDouble()
-                          : 1.0,
-                      onChanged: (val) {
-                        ref
-                            .read(playbackStateProvider.notifier)
-                            .seekTo(Duration(milliseconds: val.toInt()));
-                      },
-                    ),
-                  ),
-                ),
-                Text(
-                  duration.inMilliseconds > 0
-                      ? _formatDuration(duration)
-                      : '00:00',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? const Color(0xFFA8A29E)
-                        : const Color(0xFF57534E),
-                  ),
-                ),
-              ],
-            ),
+            _StutiBottomProgressRow(duration: duration, isDark: isDark),
             Row(
               children: [
                 Container(
@@ -756,7 +701,7 @@ class _StutiVinatiHomePageState extends ConsumerState<StutiVinatiHomePage> {
                   onPressed: () {
                     // Toggle play/pause - if currentAudio is the same as what would be played,
                     // toggle; otherwise, play the current audio
-                    if (ref.watch(playbackStateProvider).currentAudio?.id ==
+                    if (ref.read(playbackStateProvider).currentAudio?.id ==
                         currentAudio.id) {
                       ref.read(playbackStateProvider.notifier).pause();
                     } else {
@@ -771,6 +716,96 @@ class _StutiVinatiHomePageState extends ConsumerState<StutiVinatiHomePage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StutiBottomProgressRow extends ConsumerStatefulWidget {
+  final Duration duration;
+  final bool isDark;
+
+  const _StutiBottomProgressRow({required this.duration, required this.isDark});
+
+  @override
+  ConsumerState<_StutiBottomProgressRow> createState() =>
+      _StutiBottomProgressRowState();
+}
+
+class _StutiBottomProgressRowState
+    extends ConsumerState<_StutiBottomProgressRow> {
+  double? _dragMs;
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enginePosition = ref.watch(
+      playbackStateProvider.select((s) => s.position),
+    );
+    final maxMs = widget.duration.inMilliseconds > 0
+        ? widget.duration.inMilliseconds.toDouble()
+        : 1.0;
+    final currentMs = (_dragMs ?? enginePosition.inMilliseconds.toDouble())
+        .clamp(0.0, maxMs);
+    final displayPosition = Duration(milliseconds: currentMs.round());
+
+    return Row(
+      children: [
+        Text(
+          _formatDuration(displayPosition),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: widget.isDark
+                ? const Color(0xFFA8A29E)
+                : const Color(0xFF57534E),
+          ),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 3,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              activeTrackColor: widget.isDark
+                  ? Colors.amber.shade500
+                  : const Color(0xFFB45309),
+              inactiveTrackColor: widget.isDark
+                  ? const Color(0xFF292524)
+                  : const Color(0xFFE5E7EB),
+              thumbColor: widget.isDark
+                  ? Colors.amber.shade400
+                  : const Color(0xFFB45309),
+            ),
+            child: Slider(
+              value: widget.duration.inMilliseconds > 0 ? currentMs : 0.0,
+              max: maxMs,
+              onChanged: (val) => setState(() => _dragMs = val),
+              onChangeEnd: (val) {
+                setState(() => _dragMs = null);
+                ref
+                    .read(playbackStateProvider.notifier)
+                    .seekTo(Duration(milliseconds: val.round()));
+              },
+            ),
+          ),
+        ),
+        Text(
+          widget.duration.inMilliseconds > 0
+              ? _formatDuration(widget.duration)
+              : '00:00',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: widget.isDark
+                ? const Color(0xFFA8A29E)
+                : const Color(0xFF57534E),
+          ),
+        ),
+      ],
     );
   }
 }

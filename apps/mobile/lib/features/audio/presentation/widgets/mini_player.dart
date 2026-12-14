@@ -24,15 +24,21 @@ class MiniPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final playbackState = ref.watch(playbackStateProvider);
+    final currentAudio = ref.watch(
+      playbackStateProvider.select((s) => s.currentAudio),
+    );
+    final status = ref.watch(playbackStateProvider.select((s) => s.status));
     final surface = ref.watch(playerSurfaceProvider);
     final excluded = ref.watch(miniPlayerExcludedPathsProvider);
     final currentPath = GoRouter.of(context).state.uri.path;
 
+    final playbackStatus = playbackStatusOf(
+      PlaybackStateEntity(currentAudio: currentAudio, status: status),
+    );
     final lifecycle = PlayerLifecycle.from(
-      playback: playbackStatusOf(playbackState),
+      playback: playbackStatus,
       surface: surface,
-      hasTrack: playbackState.currentAudio != null,
+      hasTrack: currentAudio != null,
     );
 
     final visibility = resolveMiniPlayerVisibility(
@@ -47,14 +53,10 @@ class MiniPlayer extends ConsumerWidget {
 
     if (!visibility.visible) return const SizedBox.shrink();
 
-    final audio = playbackState.currentAudio!;
+    final audio = currentAudio!;
     final notifier = ref.read(playbackStateProvider.notifier);
-    final isPlaying = playbackState.status == PlaybackStatus.playing;
+    final isPlaying = status == PlaybackStatus.playing;
     final duration = audio.duration;
-    final progress = duration.inMilliseconds > 0
-        ? (playbackState.position.inMilliseconds / duration.inMilliseconds)
-              .clamp(0.0, 1.0)
-        : 0.0;
 
     return SSPMiniPlayer(
       title: audio.title,
@@ -68,9 +70,9 @@ class MiniPlayer extends ConsumerWidget {
             )
           : null,
       isPlaying: isPlaying,
-      progress: progress,
-      position: playbackState.position,
       duration: duration,
+      positionReader: () => ref.read(playbackStateProvider).position,
+      progressBar: _MiniPlayerProgressBar(duration: duration),
       onPlayPause: notifier.togglePlayPause,
       onSkipPrevious: notifier.playPrevious,
       onSkipNext: notifier.playNext,
@@ -80,6 +82,32 @@ class MiniPlayer extends ConsumerWidget {
       // no separate "hide" that would leave a zombie audio session behind.
       onClose: notifier.clear,
       onTap: () => ref.openCurrentPlayer(context),
+    );
+  }
+}
+
+/// Leaf progress indicator that isolates 200ms position ticks from the rest of
+/// [MiniPlayer] and [SSPMiniPlayer].
+class _MiniPlayerProgressBar extends ConsumerWidget {
+  final Duration duration;
+
+  const _MiniPlayerProgressBar({required this.duration});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final position = ref.watch(playbackStateProvider.select((s) => s.position));
+    final progress = duration.inMilliseconds > 0
+        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return LinearProgressIndicator(
+      value: progress,
+      minHeight: 2.5,
+      backgroundColor: isDark ? const Color(0xFF292524) : Colors.amber.shade200,
+      valueColor: AlwaysStoppedAnimation<Color>(
+        isDark ? Colors.amber.shade400 : Colors.amber.shade800,
+      ),
     );
   }
 }
